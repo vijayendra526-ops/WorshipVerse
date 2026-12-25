@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from 'react';
 
 import { createClient } from '@/lib/supabase/client';
 import {
+  getAllOfflineSongs,
   getOfflineSong,
   saveSong,
   type OfflineSong,
@@ -23,6 +24,14 @@ type SongDetail = OfflineSong & {
   category?: string | null;
   chords?: string | null;
   musical_key?: string | null;
+};
+
+type RelatedSong = {
+  id: string;
+  title: string;
+  artist: string | null;
+  category?: string | null;
+  created_at?: string | null;
 };
 
 const DEFAULT_FONT_SIZE = 20;
@@ -114,6 +123,7 @@ export default function SongDetailClient({ id }: Props) {
   const [loading, setLoading] = useState(true);
   const [offline, setOffline] = useState(false);
   const [error, setError] = useState('');
+  const [relatedSongs, setRelatedSongs] = useState<RelatedSong[]>([]);
 
   const [lyricsView, setLyricsView] = useState<'te' | 'en'>('te');
   const [pageUrl, setPageUrl] = useState('');
@@ -135,6 +145,86 @@ export default function SongDetailClient({ id }: Props) {
       });
     }
   }, [song]);
+
+  // More songs: same language, same category first, then latest.
+  useEffect(() => {
+    if (!song) return;
+    let active = true;
+    const current = song;
+
+    function pickRelated(candidates: RelatedSong[]) {
+      const others = candidates.filter((item) => item.id !== current.id);
+      const sameCategory = current.category?.trim()
+        ? others.filter(
+            (item) => item.category?.trim() === current.category?.trim()
+          )
+        : [];
+      const rest = others.filter((item) => !sameCategory.includes(item));
+      const byLatest = (a: RelatedSong, b: RelatedSong) =>
+        new Date(b.created_at ?? 0).getTime() -
+        new Date(a.created_at ?? 0).getTime();
+      return [...sameCategory.sort(byLatest), ...rest.sort(byLatest)].slice(
+        0,
+        5
+      );
+    }
+
+    async function loadRelated() {
+      if (!navigator.onLine) {
+        try {
+          const cached = await getAllOfflineSongs();
+          if (active) {
+            setRelatedSongs(
+              pickRelated(
+                cached.filter((item) => item.language === current.language)
+              )
+            );
+          }
+        } catch {
+          if (active) setRelatedSongs([]);
+        }
+        return;
+      }
+
+      try {
+        const supabase = createClient();
+        let { data, error: fetchError }: {
+          data: RelatedSong[] | null;
+          error: { message: string } | null;
+        } = await supabase
+          .from('songs')
+          .select('id, title, artist, category, created_at')
+          .eq('language', current.language)
+          .eq('status', 'published')
+          .neq('id', current.id)
+          .order('created_at', { ascending: false })
+          .limit(24);
+
+        if (fetchError) {
+          ({ data, error: fetchError } = await supabase
+            .from('songs')
+            .select('id, title, artist, created_at')
+            .eq('language', current.language)
+            .neq('id', current.id)
+            .order('created_at', { ascending: false })
+            .limit(24));
+        }
+
+        if (active && !fetchError && data) {
+          setRelatedSongs(pickRelated(data as RelatedSong[]));
+        }
+      } catch {
+        if (active) setRelatedSongs([]);
+      }
+    }
+
+    void loadRelated();
+    return () => {
+      active = false;
+    };
+    // Re-run only when a different song loads, not on every song refresh.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [song?.id]);
 
   // Load the saved lyrics font size.
   useEffect(() => {
@@ -738,6 +828,38 @@ export default function SongDetailClient({ id }: Props) {
             YouTube requires an internet connection. Your downloaded lyrics
             are still available offline.
           </p>
+        )}
+
+        {/* More songs */}
+        {relatedSongs.length > 0 && (
+          <section className="mx-auto mt-12 w-full max-w-3xl">
+            <h2 className={labelClass}>
+              {isTelugu ? 'ఇంకా పాటలు' : 'More songs'}
+            </h2>
+            <ol className="mt-3 border-t border-[#DDD2BE]">
+              {relatedSongs.map((item, index) => (
+                <li
+                  key={item.id}
+                  className="flex items-center gap-4 border-b border-[#E7DCC8] py-3.5"
+                >
+                  <span className="w-8 shrink-0 text-right font-serif text-sm text-[#A87F35] italic tabular-nums">
+                    {String(index + 1).padStart(2, '0')}
+                  </span>
+                  <Link href={`/songs/${item.id}`} className="group min-w-0 flex-1">
+                    <span className="block font-serif text-lg leading-snug font-bold break-words group-hover:text-[#6B2D4F] group-hover:underline group-hover:underline-offset-4">
+                      {item.title}
+                    </span>
+                    <span className="mt-0.5 block truncate text-xs tracking-[0.08em] text-[#8A7A68] uppercase">
+                      {item.artist || 'WorshipVerse'}
+                      {item.category?.trim()
+                        ? `  ·  ${item.category.trim()}`
+                        : ''}
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ol>
+          </section>
         )}
 
         {/* Footer */}
