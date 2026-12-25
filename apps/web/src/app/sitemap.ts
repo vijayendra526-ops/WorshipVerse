@@ -10,6 +10,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${baseUrl}/download`, changeFrequency: 'monthly', priority: 0.7 },
     { url: `${baseUrl}/login`, changeFrequency: 'monthly', priority: 0.5 },
     { url: `${baseUrl}/offline`, changeFrequency: 'monthly', priority: 0.5 },
+    { url: `${baseUrl}/request`, changeFrequency: 'monthly', priority: 0.4 },
   ];
 
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
