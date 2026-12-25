@@ -26,6 +26,59 @@ import {
 
 type SongLanguage = 'te' | 'en';
 
+type SongStatus = 'published' | 'draft';
+
+const CATEGORIES = [
+  'Worship',
+  'Praise',
+  'Christmas',
+  'Easter',
+  'Good Friday',
+  'Wedding',
+  'Funeral',
+  'Other',
+];
+
+type LoadedSong = {
+  title: string | null;
+  language: string | null;
+  lyrics: string | null;
+  lyrics_transliteration: string | null;
+  youtube_url: string | null;
+  artist?: string | null;
+  category?: string | null;
+  chords?: string | null;
+  musical_key?: string | null;
+  status?: string | null;
+};
+
+/**
+ * True when an update failed only because the category / chords /
+ * musical_key / status columns do not exist yet (migration pending),
+ * so the caller can retry once without those fields.
+ */
+function isMissingNewColumnError(error: {
+  message?: string;
+  code?: string;
+}): boolean {
+  const message = (error.message ?? '').toLowerCase();
+  const mentionsNewColumn = [
+    'category',
+    'chords',
+    'musical_key',
+    'status',
+  ].some((column) => message.includes(column));
+
+  return (
+    mentionsNewColumn &&
+    (error.code === '42703' ||
+      error.code === 'PGRST204' ||
+      message.includes('does not exist') ||
+      message.includes('schema cache') ||
+      message.includes('could not find'))
+  );
+}
+
 const inputClass =
   'min-h-[48px] w-full border border-[#C9B995] bg-[#FFFDF8] px-4 py-3.5 text-sm text-[#2E1537] transition-colors outline-none placeholder:text-[#8A7A68] focus:border-[#2E1537] focus:ring-2 focus:ring-[#A87F35]/40';
 
@@ -43,6 +96,12 @@ export default function EditSongClient() {
   const [lyricsTransliteration, setLyricsTransliteration] =
     useState('');
   const [youtubeUrl, setYoutubeUrl] = useState('');
+  const [artist, setArtist] = useState('');
+  const [category, setCategory] = useState('');
+  const [musicalKey, setMusicalKey] = useState('');
+  const [chords, setChords] = useState('');
+  const [status, setStatus] =
+    useState<SongStatus>('published');
 
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
@@ -87,13 +146,26 @@ export default function EditSongClient() {
           return;
         }
 
-        const { data: song, error } = await supabase
+        // Include the new columns once the migration adding them
+        // has run; before that, fall back to the old column list
+        // (plus artist, which already exists) so editing still works.
+        let { data: song, error } = await supabase
           .from('songs')
           .select(
-            'title, language, lyrics, lyrics_transliteration, youtube_url'
+            'title, language, lyrics, lyrics_transliteration, youtube_url, artist, category, chords, musical_key, status'
           )
           .eq('id', songId)
           .single();
+
+        if (error) {
+          ({ data: song, error } = await supabase
+            .from('songs')
+            .select(
+              'title, language, lyrics, lyrics_transliteration, youtube_url, artist'
+            )
+            .eq('id', songId)
+            .single());
+        }
 
         if (error) throw error;
 
@@ -112,6 +184,15 @@ export default function EditSongClient() {
           song.lyrics_transliteration ?? ''
         );
         setYoutubeUrl(song.youtube_url ?? '');
+
+        const loaded = song as LoadedSong;
+        setArtist(loaded.artist ?? '');
+        setCategory(loaded.category ?? '');
+        setChords(loaded.chords ?? '');
+        setMusicalKey(loaded.musical_key ?? '');
+        setStatus(
+          loaded.status === 'draft' ? 'draft' : 'published'
+        );
       } catch (error) {
         if (!cancelled) {
           setLoadError(
@@ -143,12 +224,13 @@ export default function EditSongClient() {
 
   const titleReady = title.trim().length > 0;
   const lyricsReady = lyrics.trim().length > 0;
+  // Transliteration is optional: it only completes its checklist
+  // item when filled, and never blocks saving.
   const transliterationReady =
     language === 'en' ||
     lyricsTransliteration.trim().length > 0;
 
-  const readyToSave =
-    titleReady && lyricsReady && transliterationReady;
+  const readyToSave = titleReady && lyricsReady;
 
   async function handleSubmit(
     event: FormEvent<HTMLFormElement>
@@ -172,15 +254,6 @@ export default function EditSongClient() {
 
       if (!lyrics.trim()) {
         throw new Error('Please enter the song lyrics.');
-      }
-
-      if (
-        language === 'te' &&
-        !lyricsTransliteration.trim()
-      ) {
-        throw new Error(
-          'Please enter the English transliteration of Telugu lyrics.'
-        );
       }
 
       // Validate the optional YouTube URL.
@@ -241,23 +314,46 @@ export default function EditSongClient() {
         );
       }
 
+      const basePayload = {
+        title: title.trim(),
+        artist: artist.trim() || null,
+        language,
+        lyrics: lyrics.trim(),
+        lyrics_transliteration:
+          language === 'te'
+            ? lyricsTransliteration.trim() || null
+            : null,
+        youtube_url: cleanYoutubeUrl || null,
+        updated_at: new Date().toISOString(),
+      };
+
       // Update the existing song only.
-      const { data: updatedSong, error } = await supabase
+      let { data: updatedSong, error } = await supabase
         .from('songs')
         .update({
-          title: title.trim(),
-          language,
-          lyrics: lyrics.trim(),
-          lyrics_transliteration:
-            language === 'te'
-              ? lyricsTransliteration.trim()
-              : null,
-          youtube_url: cleanYoutubeUrl || null,
-          updated_at: new Date().toISOString(),
+          ...basePayload,
+          category: category || null,
+          chords: chords.trim() || null,
+          musical_key: musicalKey.trim() || null,
+          status,
         })
         .eq('id', songId)
         .select('id')
         .maybeSingle();
+
+      // Before the migration adding the new columns has run,
+      // retry once without them so saving still works.
+      let extraFieldsSkipped = false;
+
+      if (error && isMissingNewColumnError(error)) {
+        extraFieldsSkipped = true;
+        ({ data: updatedSong, error } = await supabase
+          .from('songs')
+          .update(basePayload)
+          .eq('id', songId)
+          .select('id')
+          .maybeSingle());
+      }
 
       if (error) throw error;
 
@@ -268,7 +364,12 @@ export default function EditSongClient() {
       }
 
       setSuccess(true);
-      setMessage('Song updated successfully!');
+      setMessage(
+        'Song updated successfully!' +
+          (extraFieldsSkipped
+            ? ' Note: category, chords, musical key and status need the database update, so those extra fields were not saved.'
+            : '')
+      );
 
       router.refresh();
     } catch (error) {
@@ -548,6 +649,117 @@ export default function EditSongClient() {
                     </button>
                   </div>
                 </div>
+
+                <div className="grid gap-6 sm:grid-cols-2">
+                  <div>
+                    <label
+                      htmlFor="edit-song-artist"
+                      className="mb-2 block text-[11px] font-semibold uppercase tracking-[0.2em] text-[#5C4A63]"
+                    >
+                      Artist
+                      <span className="ml-2 text-[10px] font-normal tracking-[0.14em] text-[#8A7A68] normal-case">
+                        Optional
+                      </span>
+                    </label>
+
+                    <input
+                      id="edit-song-artist"
+                      type="text"
+                      value={artist}
+                      onChange={(event) => {
+                        markEdited();
+                        setArtist(event.target.value);
+                      }}
+                      placeholder="Singer or writer name"
+                      className={inputClass}
+                    />
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="edit-song-category"
+                      className="mb-2 block text-[11px] font-semibold uppercase tracking-[0.2em] text-[#5C4A63]"
+                    >
+                      Category
+                      <span className="ml-2 text-[10px] font-normal tracking-[0.14em] text-[#8A7A68] normal-case">
+                        Optional
+                      </span>
+                    </label>
+
+                    <select
+                      id="edit-song-category"
+                      value={category}
+                      onChange={(event) => {
+                        markEdited();
+                        setCategory(event.target.value);
+                      }}
+                      className={inputClass}
+                    >
+                      <option value="">No category</option>
+                      {category &&
+                        !CATEGORIES.includes(category) && (
+                          <option value={category}>
+                            {category}
+                          </option>
+                        )}
+                      {CATEGORIES.map((option) => (
+                        <option key={option} value={option}>
+                          {option}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="edit-song-musical-key"
+                      className="mb-2 block text-[11px] font-semibold uppercase tracking-[0.2em] text-[#5C4A63]"
+                    >
+                      Musical Key
+                      <span className="ml-2 text-[10px] font-normal tracking-[0.14em] text-[#8A7A68] normal-case">
+                        Optional
+                      </span>
+                    </label>
+
+                    <input
+                      id="edit-song-musical-key"
+                      type="text"
+                      value={musicalKey}
+                      onChange={(event) => {
+                        markEdited();
+                        setMusicalKey(event.target.value);
+                      }}
+                      placeholder="e.g. G, D, Am"
+                      className={inputClass}
+                    />
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="edit-song-status"
+                      className="mb-2 block text-[11px] font-semibold uppercase tracking-[0.2em] text-[#5C4A63]"
+                    >
+                      Status
+                    </label>
+
+                    <select
+                      id="edit-song-status"
+                      value={status}
+                      onChange={(event) => {
+                        markEdited();
+                        setStatus(
+                          event.target.value as SongStatus
+                        );
+                      }}
+                      className={inputClass}
+                    >
+                      <option value="published">
+                        Published
+                      </option>
+                      <option value="draft">Draft</option>
+                    </select>
+                  </div>
+                </div>
               </div>
             </section>
 
@@ -617,7 +829,9 @@ export default function EditSongClient() {
                       className="mb-2 block text-[11px] font-semibold uppercase tracking-[0.2em] text-[#5C4A63]"
                     >
                       English Transliteration
-                      <span className="ml-1 text-[#9B2C2C]">*</span>
+                      <span className="ml-2 text-[10px] font-normal tracking-[0.14em] text-[#8A7A68] normal-case">
+                        Optional
+                      </span>
                     </label>
 
                     <p className="mb-3 text-xs leading-5 text-[#5C4A63]">
@@ -628,7 +842,6 @@ export default function EditSongClient() {
 
                     <textarea
                       id="edit-song-transliteration"
-                      required
                       rows={12}
                       value={lyricsTransliteration}
                       onChange={(event) => {
@@ -649,6 +862,37 @@ export default function EditSongClient() {
                     </p>
                   </div>
                 )}
+
+                <div>
+                  <label
+                    htmlFor="edit-song-chords"
+                    className="mb-2 block text-[11px] font-semibold uppercase tracking-[0.2em] text-[#5C4A63]"
+                  >
+                    Chords
+                    <span className="ml-2 text-[10px] font-normal tracking-[0.14em] text-[#8A7A68] normal-case">
+                      Optional
+                    </span>
+                  </label>
+
+                  <textarea
+                    id="edit-song-chords"
+                    rows={8}
+                    value={chords}
+                    onChange={(event) => {
+                      markEdited();
+                      setChords(event.target.value);
+                    }}
+                    placeholder={
+                      '[G] Amazing grace, how [C] sweet the [G] sound'
+                    }
+                    className={`${textareaClass} font-mono`}
+                  />
+
+                  <p className="mt-2 text-xs text-[#8A7A68]">
+                    Write chords in brackets above or within
+                    the lyric lines.
+                  </p>
+                </div>
               </div>
             </section>
 
@@ -810,6 +1054,20 @@ export default function EditSongClient() {
                     : 'English'}
                 </span>
 
+                {status === 'draft' && (
+                  <span className="mt-2 ml-2 inline-block border border-[#6B2D4F] bg-[#6B2D4F] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#FAF6EE]">
+                    Draft
+                  </span>
+                )}
+
+                {(artist.trim() || category) && (
+                  <p className="mt-2 text-xs text-[#5C4A63]">
+                    {[artist.trim(), category]
+                      .filter(Boolean)
+                      .join(' · ')}
+                  </p>
+                )}
+
                 <p className="mt-4 line-clamp-6 text-xs leading-6 break-words whitespace-pre-line text-[#5C4A63]">
                   {lyrics.trim() ||
                     'Your song lyrics will appear here.'}
@@ -840,7 +1098,7 @@ export default function EditSongClient() {
                   {
                     label:
                       language === 'te'
-                        ? 'English transliteration'
+                        ? 'English transliteration (optional)'
                         : 'Language selected',
                     complete: transliterationReady,
                   },
