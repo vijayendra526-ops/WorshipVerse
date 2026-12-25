@@ -15,7 +15,7 @@ export default async function SongsPage({
 }: SongsPageProps) {
   const { language, q } = await searchParams;
 
-  const selectedLanguage = language === 'te' ? 'te' : 'en';
+  const selectedLanguage = language === 'en' ? 'en' : 'te';
 
   return (
     <SongsLibraryClient
