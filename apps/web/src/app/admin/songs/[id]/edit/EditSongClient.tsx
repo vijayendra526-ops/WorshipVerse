@@ -27,10 +27,10 @@ import {
 type SongLanguage = 'te' | 'en';
 
 const inputClass =
-  'w-full rounded-xl border border-[#E5DFD5] bg-[#FAF8F4] px-4 py-3.5 text-sm text-[#32165C] outline-none transition placeholder:text-gray-400 focus:border-[#D8B66C] focus:ring-2 focus:ring-[#D8B66C]/20';
+  'min-h-[48px] w-full border border-[#C9B995] bg-[#FFFDF8] px-4 py-3.5 text-sm text-[#2E1537] transition-colors outline-none placeholder:text-[#8A7A68] focus:border-[#2E1537] focus:ring-2 focus:ring-[#A87F35]/40';
 
 const textareaClass =
-  'w-full resize-y rounded-xl border border-[#E5DFD5] bg-[#FAF8F4] px-4 py-3.5 text-sm leading-7 text-[#32165C] outline-none transition placeholder:text-gray-400 focus:border-[#D8B66C] focus:ring-2 focus:ring-[#D8B66C]/20';
+  'w-full resize-y border border-[#C9B995] bg-[#FFFDF8] px-4 py-3.5 text-sm leading-7 text-[#2E1537] transition-colors outline-none placeholder:text-[#8A7A68] focus:border-[#2E1537] focus:ring-2 focus:ring-[#A87F35]/40';
 
 export default function EditSongClient() {
   const params = useParams<{ id: string }>();
@@ -286,26 +286,26 @@ export default function EditSongClient() {
   // Loading screen inside the shared admin layout.
   if (loading) {
     return (
-      <main className="flex min-h-[75vh] items-center justify-center px-5 text-white">
+      <main className="flex min-h-[75vh] items-center justify-center bg-[#FAF6EE] px-5 text-[#2E1537]">
         <div
           role="status"
-          className="w-full max-w-md rounded-2xl border border-[#D8B66C]/20 bg-[#321950] p-8 text-center shadow-xl"
+          className="w-full max-w-md border border-[#DDD2BE] bg-[#FFFDF8] text-[#2E1537] border-t-2 border-t-[#A87F35] p-8 text-center"
         >
-          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-[#D8B66C]/10 text-[#D8B66C]">
+          <div className="mx-auto flex justify-center text-[#A87F35]">
             <Music2 size={28} />
           </div>
 
-          <h1 className="mt-5 text-xl font-bold">
+          <h1 className="mt-5 font-serif text-2xl font-bold">
             Loading Song
           </h1>
 
-          <p className="mt-2 text-sm text-white/55">
+          <p className="mt-2 text-sm text-[#5C4A63]">
             Fetching your worship song details...
           </p>
 
           <LoaderCircle
             size={23}
-            className="mx-auto mt-6 animate-spin text-[#D8B66C]"
+            className="mx-auto mt-6 animate-spin text-[#A87F35]"
           />
         </div>
       </main>
@@ -315,27 +315,27 @@ export default function EditSongClient() {
   // Loading errors.
   if (loadError) {
     return (
-      <main className="flex min-h-[75vh] items-center justify-center px-5 text-white">
-        <div className="w-full max-w-md rounded-2xl border border-red-400/20 bg-[#321950] p-8 text-center">
+      <main className="flex min-h-[75vh] items-center justify-center bg-[#FAF6EE] px-5 text-[#2E1537]">
+        <div className="w-full max-w-md border border-[#D8A7A7] bg-[#FFFDF8] p-8 text-center">
           <AlertCircle
             size={32}
-            className="mx-auto text-red-300"
+            className="mx-auto text-[#9B2C2C]"
           />
 
-          <h1 className="mt-4 text-xl font-bold">
+          <h1 className="mt-4 font-serif text-2xl font-bold">
             Unable to Load Song
           </h1>
 
           <p
             role="alert"
-            className="mt-3 text-sm text-white/65"
+            className="mt-3 text-sm text-[#5C4A63]"
           >
             {loadError}
           </p>
 
           <Link
             href="/admin/songs"
-            className="mt-6 inline-flex items-center gap-2 rounded-xl bg-[#D8B66C] px-5 py-3 text-sm font-bold text-[#24103F]"
+            className="mt-6 inline-flex min-h-[44px] items-center gap-2 bg-[#2E1537] px-4 py-3 text-sm font-semibold text-[#FAF6EE] transition-colors hover:bg-[#43204F] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A87F35] px-5"
           >
             <ArrowLeft size={16} />
             Back to Manage Songs
@@ -346,18 +346,18 @@ export default function EditSongClient() {
   }
 
   return (
-    <main className="min-h-screen min-w-0 text-white">
+    <main className="min-h-screen min-w-0 bg-[#FAF6EE] text-[#2E1537]">
       {/* Header */}
-      <header className="border-b border-white/10 bg-[#24103F]/55 px-4 py-5 backdrop-blur-xl sm:px-7">
+      <header className="border-b border-[#DDD2BE] bg-[#FAF6EE] px-4 py-5 sm:px-7">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <nav
               aria-label="Breadcrumb"
-              className="flex flex-wrap items-center gap-2 text-[11px] text-white/45"
+              className="flex flex-wrap items-center gap-2 text-[11px] font-medium uppercase tracking-[0.14em] text-[#8A7A68]"
             >
               <Link
                 href="/admin"
-                className="inline-flex items-center gap-1.5 hover:text-[#D8B66C]"
+                className="inline-flex min-h-[40px] items-center gap-1.5 transition-colors hover:text-[#6B2D4F] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A87F35]"
               >
                 <LayoutDashboard size={13} />
                 Dashboard
@@ -367,30 +367,30 @@ export default function EditSongClient() {
 
               <Link
                 href="/admin/songs"
-                className="hover:text-[#D8B66C]"
+                className="inline-flex min-h-[40px] items-center gap-1.5 transition-colors hover:text-[#6B2D4F] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A87F35]"
               >
                 Manage Songs
               </Link>
 
               <ChevronRight size={13} />
 
-              <span className="font-semibold text-[#D8B66C]">
+              <span className="font-semibold text-[#A87F35]">
                 Edit Song
               </span>
             </nav>
 
-            <h1 className="mt-3 text-2xl font-bold tracking-tight sm:text-[29px]">
+            <h1 className="mt-3 font-serif text-3xl font-bold tracking-tight text-[#2E1537] sm:text-4xl">
               Edit Song
             </h1>
 
-            <p className="mt-1 text-xs text-white/55 sm:text-sm">
+            <p className="mt-1 text-sm text-[#5C4A63]">
               Update your song details and worship lyrics.
             </p>
           </div>
 
           <Link
             href="/admin/songs"
-            className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/[0.06] px-4 py-3 text-xs font-semibold text-white transition hover:bg-white/10"
+            className="inline-flex min-h-[44px] items-center gap-2 border border-[#2E1537] px-4 py-3 text-sm font-semibold text-[#2E1537] transition-colors hover:bg-[#F3ECDD] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A87F35]"
           >
             <ArrowLeft size={16} />
             Manage Songs
@@ -400,22 +400,22 @@ export default function EditSongClient() {
 
       <div className="mx-auto max-w-[1180px] space-y-6 px-4 py-6 sm:px-7 sm:py-8">
         {/* Introduction */}
-        <section className="relative overflow-hidden rounded-2xl border border-[#D8B66C]/20 bg-gradient-to-r from-[#39205C] via-[#321950] to-[#27133F] p-5 shadow-lg sm:p-6">
-          <div className="relative flex items-center gap-4">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-[#D8B66C]/25 bg-[#D8B66C]/10 text-[#D8B66C]">
+        <section className="border border-[#DDD2BE] bg-[#FFFDF8] text-[#2E1537] border-t-2 border-t-[#A87F35] p-5 sm:p-6">
+          <div className="flex items-center gap-4">
+            <div className="shrink-0 text-[#A87F35]">
               <Sparkles size={22} />
             </div>
 
             <div className="min-w-0">
-              <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#D8B66C]">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#A87F35]">
                 WorshipVerse Song Editor
               </p>
 
-              <h2 className="mt-1.5 text-lg font-bold sm:text-xl">
+              <h2 className="mt-1.5 font-serif text-xl font-bold tracking-tight sm:text-2xl">
                 Every Verse, A Praise.
               </h2>
 
-              <p className="mt-1 text-xs leading-5 text-white/60 sm:text-sm">
+              <p className="mt-1 text-sm leading-6 text-[#5C4A63]">
                 Refine your published worship song while
                 keeping its meaning and lyrics intact.
               </p>
@@ -427,21 +427,21 @@ export default function EditSongClient() {
           {/* Edit form */}
           <form
             onSubmit={handleSubmit}
-            className="min-w-0 overflow-hidden rounded-2xl border border-[#EAE2D7] bg-[#FAF8F4] text-[#24103F] shadow-xl"
+            className="min-w-0 border border-[#DDD2BE] bg-[#FFFDF8] text-[#2E1537]"
           >
             {/* Song details */}
-            <section className="border-b border-[#EAE3DA] p-5 sm:p-7">
+            <section className="border-b border-[#DDD2BE] p-5 sm:p-7">
               <div className="mb-6 flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#F1E9F7] text-[#7043A1]">
+                <div className="shrink-0 text-[#A87F35]">
                   <Pencil size={19} />
                 </div>
 
                 <div>
-                  <h3 className="text-base font-bold text-[#32165C]">
+                  <h3 className="font-serif text-lg font-bold tracking-tight">
                     Song Details
                   </h3>
 
-                  <p className="mt-1 text-xs text-gray-500">
+                  <p className="mt-1 text-xs text-[#5C4A63]">
                     Edit the song title and language.
                   </p>
                 </div>
@@ -451,10 +451,10 @@ export default function EditSongClient() {
                 <div>
                   <label
                     htmlFor="edit-song-title"
-                    className="mb-2 block text-sm font-bold text-[#32165C]"
+                    className="mb-2 block text-[11px] font-semibold uppercase tracking-[0.2em] text-[#5C4A63]"
                   >
                     Song Title
-                    <span className="ml-1 text-red-500">*</span>
+                    <span className="ml-1 text-[#9B2C2C]">*</span>
                   </label>
 
                   <input
@@ -474,10 +474,10 @@ export default function EditSongClient() {
                 <div>
                   <p
                     id="edit-language-label"
-                    className="mb-3 text-sm font-bold text-[#32165C]"
+                    className="mb-3 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#5C4A63]"
                   >
                     Song Language
-                    <span className="ml-1 text-red-500">*</span>
+                    <span className="ml-1 text-[#9B2C2C]">*</span>
                   </p>
 
                   <div
@@ -492,10 +492,10 @@ export default function EditSongClient() {
                         setLanguage('te');
                       }}
                       aria-pressed={language === 'te'}
-                      className={`rounded-xl border p-4 text-left transition ${
+                      className={`min-h-[44px] border p-4 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A87F35] ${
                         language === 'te'
-                          ? 'border-[#D8B66C] bg-[#32165C] text-white shadow-md'
-                          : 'border-[#E5DFD5] bg-white text-[#32165C] hover:border-[#D8B66C]'
+                          ? 'border-[#2E1537] bg-[#2E1537] text-[#FAF6EE]'
+                          : 'border-[#DDD2BE] bg-[#FFFDF8] text-[#2E1537] hover:border-[#A87F35] hover:bg-[#F3ECDD]'
                       }`}
                     >
                       <Languages
@@ -503,7 +503,7 @@ export default function EditSongClient() {
                         className={
                           language === 'te'
                             ? 'text-[#D8B66C]'
-                            : 'text-[#8A6E3B]'
+                            : 'text-[#A87F35]'
                         }
                       />
 
@@ -523,10 +523,10 @@ export default function EditSongClient() {
                         setLanguage('en');
                       }}
                       aria-pressed={language === 'en'}
-                      className={`rounded-xl border p-4 text-left transition ${
+                      className={`min-h-[44px] border p-4 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A87F35] ${
                         language === 'en'
-                          ? 'border-[#D8B66C] bg-[#32165C] text-white shadow-md'
-                          : 'border-[#E5DFD5] bg-white text-[#32165C] hover:border-[#D8B66C]'
+                          ? 'border-[#2E1537] bg-[#2E1537] text-[#FAF6EE]'
+                          : 'border-[#DDD2BE] bg-[#FFFDF8] text-[#2E1537] hover:border-[#A87F35] hover:bg-[#F3ECDD]'
                       }`}
                     >
                       <Languages
@@ -534,7 +534,7 @@ export default function EditSongClient() {
                         className={
                           language === 'en'
                             ? 'text-[#D8B66C]'
-                            : 'text-[#8A6E3B]'
+                            : 'text-[#A87F35]'
                         }
                       />
 
@@ -552,18 +552,18 @@ export default function EditSongClient() {
             </section>
 
             {/* Lyrics section */}
-            <section className="border-b border-[#EAE3DA] p-5 sm:p-7">
+            <section className="border-b border-[#DDD2BE] p-5 sm:p-7">
               <div className="mb-6 flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#F7ECD5] text-[#A17B38]">
+                <div className="shrink-0 text-[#A87F35]">
                   <FileText size={19} />
                 </div>
 
                 <div>
-                  <h3 className="text-base font-bold text-[#32165C]">
+                  <h3 className="font-serif text-lg font-bold tracking-tight">
                     Song Lyrics
                   </h3>
 
-                  <p className="mt-1 text-xs text-gray-500">
+                  <p className="mt-1 text-xs text-[#5C4A63]">
                     Update lyrics while preserving verse formatting.
                   </p>
                 </div>
@@ -573,13 +573,13 @@ export default function EditSongClient() {
                 <div>
                   <label
                     htmlFor="edit-song-lyrics"
-                    className="mb-2 block text-sm font-bold text-[#32165C]"
+                    className="mb-2 block text-[11px] font-semibold uppercase tracking-[0.2em] text-[#5C4A63]"
                   >
                     {language === 'te'
                       ? 'Telugu Lyrics'
                       : 'English Lyrics'}
 
-                    <span className="ml-1 text-red-500">*</span>
+                    <span className="ml-1 text-[#9B2C2C]">*</span>
                   </label>
 
                   <textarea
@@ -599,7 +599,7 @@ export default function EditSongClient() {
                     className={textareaClass}
                   />
 
-                  <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-gray-400">
+                  <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-[#8A7A68]">
                     <span>
                       Preserve the original line breaks.
                     </span>
@@ -614,13 +614,13 @@ export default function EditSongClient() {
                   <div>
                     <label
                       htmlFor="edit-song-transliteration"
-                      className="mb-2 block text-sm font-bold text-[#32165C]"
+                      className="mb-2 block text-[11px] font-semibold uppercase tracking-[0.2em] text-[#5C4A63]"
                     >
                       English Transliteration
-                      <span className="ml-1 text-red-500">*</span>
+                      <span className="ml-1 text-[#9B2C2C]">*</span>
                     </label>
 
-                    <p className="mb-3 text-xs leading-5 text-gray-500">
+                    <p className="mb-3 text-xs leading-5 text-[#5C4A63]">
                       Enter the same Telugu lyrics using
                       English letters. Do not translate
                       them into English.
@@ -643,7 +643,7 @@ export default function EditSongClient() {
                       className={textareaClass}
                     />
 
-                    <p className="mt-2 text-xs text-gray-400">
+                    <p className="mt-2 text-xs text-[#8A7A68]">
                       Keep the same line breaks as the
                       Telugu lyrics.
                     </p>
@@ -653,18 +653,18 @@ export default function EditSongClient() {
             </section>
 
             {/* YouTube section */}
-            <section className="border-b border-[#EAE3DA] p-5 sm:p-7">
+            <section className="border-b border-[#DDD2BE] p-5 sm:p-7">
               <div className="mb-5 flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#FCE8E7] text-[#B94C48]">
+                <div className="shrink-0 text-[#A87F35]">
                   <Video size={20} />
                 </div>
 
                 <div>
-                  <h3 className="text-base font-bold text-[#32165C]">
+                  <h3 className="font-serif text-lg font-bold tracking-tight">
                     YouTube Video
                   </h3>
 
-                  <p className="mt-1 text-xs text-gray-500">
+                  <p className="mt-1 text-xs text-[#5C4A63]">
                     Update the associated video link.
                   </p>
                 </div>
@@ -672,11 +672,11 @@ export default function EditSongClient() {
 
               <label
                 htmlFor="edit-song-youtube"
-                className="mb-2 block text-sm font-bold text-[#32165C]"
+                className="mb-2 block text-[11px] font-semibold uppercase tracking-[0.2em] text-[#5C4A63]"
               >
                 YouTube Link
 
-                <span className="ml-2 text-xs font-normal text-gray-400">
+                <span className="ml-2 text-[10px] font-normal tracking-[0.14em] text-[#8A7A68] normal-case">
                   Optional
                 </span>
               </label>
@@ -693,7 +693,7 @@ export default function EditSongClient() {
                 className={inputClass}
               />
 
-              <p className="mt-2 text-xs text-gray-400">
+              <p className="mt-2 text-xs text-[#8A7A68]">
                 Leave this empty to remove an existing video link.
               </p>
             </section>
@@ -703,10 +703,10 @@ export default function EditSongClient() {
               {message && (
                 <div
                   role={success ? 'status' : 'alert'}
-                  className={`flex items-start gap-3 rounded-xl border p-4 text-sm ${
+                  className={`flex items-start gap-3 border p-4 text-sm ${
                     success
-                      ? 'border-green-200 bg-green-50 text-green-800'
-                      : 'border-red-200 bg-red-50 text-red-700'
+                      ? 'border-[#A87F35] bg-[#F3ECDD] text-[#2E1537]'
+                      : 'border-[#D8A7A7] bg-[#F9EFEA] text-[#9B2C2C]'
                   }`}
                 >
                   {success ? (
@@ -735,7 +735,7 @@ export default function EditSongClient() {
                     {success && (
                       <Link
                         href="/admin/songs"
-                        className="mt-2 inline-block font-semibold underline"
+                        className="mt-1 inline-flex min-h-[40px] items-center font-semibold text-[#6B2D4F] underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A87F35]"
                       >
                         Return to Manage Songs
                       </Link>
@@ -748,7 +748,7 @@ export default function EditSongClient() {
                 <button
                   type="submit"
                   disabled={saving}
-                  className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#32165C] px-5 py-3.5 text-sm font-bold text-white shadow-md transition hover:bg-[#48247C] disabled:cursor-not-allowed disabled:opacity-60"
+                  className="inline-flex min-h-[48px] flex-1 items-center justify-center gap-2 bg-[#2E1537] px-5 py-3.5 text-sm font-semibold text-[#FAF6EE] transition-colors hover:bg-[#43204F] disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A87F35]"
                 >
                   {saving ? (
                     <>
@@ -768,13 +768,13 @@ export default function EditSongClient() {
 
                 <Link
                   href="/admin/songs"
-                  className="rounded-xl border border-[#E5DFD5] bg-white px-5 py-3.5 text-center text-sm font-semibold text-[#32165C] transition hover:bg-[#F4EFF9]"
+                  className="inline-flex min-h-[48px] items-center justify-center border border-[#2E1537] px-5 py-3.5 text-center text-sm font-semibold text-[#2E1537] transition-colors hover:bg-[#F3ECDD] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A87F35]"
                 >
                   Cancel
                 </Link>
               </div>
 
-              <p className="text-center text-xs text-gray-400">
+              <p className="text-center text-xs text-[#8A7A68]">
                 Changes are saved only when you click Save Changes.
               </p>
             </section>
@@ -782,35 +782,35 @@ export default function EditSongClient() {
 
           {/* Sidebar preview */}
           <aside className="min-w-0 space-y-4">
-            <div className="overflow-hidden rounded-2xl border border-[#D8B66C]/20 bg-[#321950] p-5 shadow-lg">
-              <div className="flex items-center gap-2 text-[#D8B66C]">
+            <div className="border border-[#DDD2BE] bg-[#FFFDF8] text-[#2E1537] border-t-2 border-t-[#A87F35] p-5">
+              <div className="flex items-center gap-2 text-[#A87F35]">
                 <BookOpen size={17} />
 
-                <h3 className="text-sm font-bold">
+                <h3 className="font-serif text-base font-bold text-[#2E1537]">
                   Song Preview
                 </h3>
               </div>
 
-              <p className="mt-2 text-xs text-white/45">
+              <p className="mt-2 text-xs text-[#5C4A63]">
                 Preview your changes before saving.
               </p>
 
-              <div className="mt-5 rounded-xl border border-white/10 bg-white/[0.05] p-4">
-                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#D8B66C]/15 text-[#D8B66C]">
+              <div className="mt-5 border border-[#DDD2BE] bg-[#FAF6EE] p-4">
+                <div className="text-[#A87F35]">
                   <Music2 size={22} />
                 </div>
 
-                <h4 className="mt-3 break-words text-sm font-bold leading-6">
+                <h4 className="mt-3 font-serif text-base leading-snug font-bold break-words">
                   {title.trim() || 'Your song title'}
                 </h4>
 
-                <span className="mt-2 inline-block rounded-full border border-[#D8B66C]/25 bg-[#D8B66C]/10 px-2.5 py-1 text-[11px] font-semibold text-[#E8CA88]">
+                <span className="mt-2 inline-block border border-[#DDD2BE] bg-[#F3ECDD] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#6B2D4F]">
                   {language === 'te'
                     ? 'తెలుగు · Telugu'
                     : 'English'}
                 </span>
 
-                <p className="mt-4 line-clamp-6 whitespace-pre-line break-words text-xs leading-6 text-white/55">
+                <p className="mt-4 line-clamp-6 text-xs leading-6 break-words whitespace-pre-line text-[#5C4A63]">
                   {lyrics.trim() ||
                     'Your song lyrics will appear here.'}
                 </p>
@@ -818,11 +818,11 @@ export default function EditSongClient() {
             </div>
 
             {/* Checklist */}
-            <div className="rounded-2xl border border-white/10 bg-[#2C174A] p-5">
-              <div className="flex items-center gap-2 text-[#D8B66C]">
+            <div className="border border-[#DDD2BE] bg-[#FFFDF8] text-[#2E1537] p-5">
+              <div className="flex items-center gap-2 text-[#A87F35]">
                 <ShieldCheck size={17} />
 
-                <h3 className="text-sm font-bold">
+                <h3 className="font-serif text-base font-bold text-[#2E1537]">
                   Editing Checklist
                 </h3>
               </div>
@@ -853,16 +853,16 @@ export default function EditSongClient() {
                       size={17}
                       className={
                         item.complete
-                          ? 'text-[#D8B66C]'
-                          : 'text-white/25'
+                          ? 'text-[#A87F35]'
+                          : 'text-[#DDD2BE]'
                       }
                     />
 
                     <span
                       className={`text-xs ${
                         item.complete
-                          ? 'text-white/85'
-                          : 'text-white/45'
+                          ? 'text-[#2E1537]'
+                          : 'text-[#8A7A68]'
                       }`}
                     >
                       {item.label}
@@ -871,30 +871,30 @@ export default function EditSongClient() {
                 ))}
               </div>
 
-              <div className="mt-5 border-t border-white/10 pt-4">
-                <p className="text-xs font-semibold text-[#D8B66C]">
+              <div className="mt-5 border-t border-[#DDD2BE] pt-4">
+                <p className="text-xs font-semibold text-[#6B2D4F]">
                   {readyToSave
                     ? 'Required fields complete'
                     : 'Complete required fields'}
                 </p>
 
-                <p className="mt-1 text-xs leading-5 text-white/45">
+                <p className="mt-1 text-xs leading-5 text-[#5C4A63]">
                   Review your changes before saving.
                 </p>
               </div>
             </div>
 
             {/* Security information */}
-            <div className="rounded-2xl border border-[#D8B66C]/15 bg-[#2C174A] p-5">
-              <div className="flex items-center gap-2 text-[#D8B66C]">
+            <div className="border border-[#DDD2BE] bg-[#FFFDF8] text-[#2E1537] p-5">
+              <div className="flex items-center gap-2 text-[#A87F35]">
                 <CalendarCheck size={17} />
 
-                <h3 className="text-sm font-bold">
+                <h3 className="font-serif text-base font-bold text-[#2E1537]">
                   Song Management
                 </h3>
               </div>
 
-              <p className="mt-3 text-xs leading-6 text-white/55">
+              <p className="mt-3 text-xs leading-6 text-[#5C4A63]">
                 Saving updates the existing song in
                 WorshipVerse. It does not create a
                 duplicate entry.
