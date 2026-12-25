@@ -8,6 +8,7 @@ import { connection } from 'next/server';
 import { House, ShieldCheck } from 'lucide-react';
 import { createClient } from '@/lib/supabase/server';
 import AdminNav from './AdminNav';
+import AdminSignOut from './AdminSignOut';
 
 export default async function AdminLayout({
   children,
@@ -59,7 +60,7 @@ export default async function AdminLayout({
           {/* Branding */}
           <Link
             href="/admin"
-            className="flex min-h-[44px] items-center justify-center gap-3 px-2 py-7 md:justify-start md:px-5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A87F35]"
+            className="flex min-h-[44px] items-center justify-center gap-3 px-2 py-3 md:justify-start md:px-5 md:py-7 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A87F35]"
           >
             <Image
               src="/images/worshipverse-logo.png"
@@ -88,7 +89,7 @@ export default async function AdminLayout({
           {/* Active navigation */}
           <Suspense
             fallback={
-              <div className="mt-7 px-4 text-xs text-[#D9CBDD]">
+              <div className="mt-3 px-4 text-xs text-[#D9CBDD] md:mt-7">
                 Loading navigation...
               </div>
             }
@@ -97,7 +98,7 @@ export default async function AdminLayout({
           </Suspense>
 
           {/* Footer */}
-          <div className="mt-auto px-2 pb-6 md:px-4">
+          <div className="mt-auto px-1 pt-3 pb-3 md:px-4 md:pb-6">
             <div className="hidden border border-[#5C4A63] p-4 md:block">
               <div className="flex items-center gap-2 text-[#D8B66C]">
                 <ShieldCheck size={17} />
@@ -117,7 +118,7 @@ export default async function AdminLayout({
             <Link
               href="/"
               title="View Website"
-              className="mt-4 flex min-h-[44px] items-center justify-center gap-3 px-2 py-3 text-[#D9CBDD] transition-colors hover:bg-[#43204F] hover:text-[#FAF6EE] md:justify-start md:px-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A87F35]"
+              className="mt-1 flex min-h-[44px] items-center justify-center gap-3 px-2 py-2.5 text-[#D9CBDD] transition-colors hover:bg-[#43204F] hover:text-[#FAF6EE] md:mt-4 md:justify-start md:px-4 md:py-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A87F35]"
             >
               <House size={18} className="shrink-0" />
 
@@ -125,6 +126,8 @@ export default async function AdminLayout({
                 View Website
               </span>
             </Link>
+
+            <AdminSignOut />
           </div>
         </aside>
 

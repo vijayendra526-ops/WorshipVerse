@@ -7,6 +7,7 @@ import {
   LayoutDashboard,
   Music2,
   CirclePlus,
+  Inbox,
 } from 'lucide-react';
 
 const navigation = [
@@ -19,6 +20,11 @@ const navigation = [
     label: 'Manage Songs',
     href: '/admin/songs',
     icon: Music2,
+  },
+  {
+    label: 'Song Requests',
+    href: '/admin/requests',
+    icon: Inbox,
   },
   {
     label: 'Publish Song',
@@ -51,13 +57,13 @@ export default function AdminNav() {
       );
     }
 
-    return false;
+    return pathname === href || pathname.startsWith(`${href}/`);
   }
 
   return (
     <nav
       aria-label="Admin navigation"
-      className="mt-7 gap-2 px-2 md:px-3"
+      className="mt-3 gap-1 px-1 md:mt-7 md:gap-2 md:px-3"
       style={{
         display: 'flex',
         flexDirection: 'column',
@@ -73,7 +79,7 @@ export default function AdminNav() {
             href={item.href}
             title={item.label}
             aria-current={active ? 'page' : undefined}
-            className={`relative flex min-h-[44px] flex-col items-center justify-center gap-2 border px-2 py-3 text-center text-[10px] font-medium tracking-[0.08em] uppercase transition-colors md:flex-row md:justify-start md:gap-3 md:px-4 md:text-left md:text-[12px] md:tracking-[0.14em] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A87F35] ${
+            className={`relative flex min-h-[44px] min-w-0 flex-col items-center justify-center gap-1.5 border px-1 py-2.5 text-center text-[9px] leading-tight font-medium tracking-normal uppercase transition-colors md:flex-row md:justify-start md:gap-3 md:px-4 md:py-3 md:text-left md:text-[12px] md:leading-normal md:tracking-[0.14em] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A87F35] ${
               active
                 ? 'border-[#5C4A63] bg-[#43204F] text-[#FAF6EE]'
                 : 'border-transparent text-[#D9CBDD] hover:bg-[#43204F] hover:text-[#FAF6EE]'
@@ -89,7 +95,9 @@ export default function AdminNav() {
               className="shrink-0"
             />
 
-            <span>{item.label}</span>
+            <span className="max-w-full break-words [overflow-wrap:anywhere] md:[overflow-wrap:normal]">
+              {item.label}
+            </span>
 
             {active && (
               <span className="ml-auto hidden h-1.5 w-1.5 rounded-full bg-[#D8B66C] md:block" />

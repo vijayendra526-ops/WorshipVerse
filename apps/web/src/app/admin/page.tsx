@@ -12,6 +12,8 @@ import {
   Sparkles,
   CalendarDays,
   ArrowRight,
+  FilePen,
+  Inbox,
 } from 'lucide-react';
 
 export default async function AdminPage() {
@@ -34,6 +36,8 @@ export default async function AdminPage() {
     { count: totalSongs },
     { count: teluguSongs },
     { count: englishSongs },
+    { count: draftSongs },
+    { count: newRequests },
     { data: recentSongs, error: songsError },
   ] = await Promise.all([
     supabase.from('songs').select('*', {
@@ -48,6 +52,16 @@ export default async function AdminPage() {
       .from('songs')
       .select('*', { count: 'exact', head: true })
       .eq('language', 'en'),
+    // Degrades to a null count (shown as 0) until the status column exists.
+    supabase
+      .from('songs')
+      .select('*', { count: 'exact', head: true })
+      .eq('status', 'draft'),
+    // Degrades to a null count (shown as 0) until song_requests exists.
+    supabase
+      .from('song_requests')
+      .select('*', { count: 'exact', head: true })
+      .eq('status', 'new'),
     supabase
       .from('songs')
       .select('id, title, language, created_at')
@@ -55,7 +69,13 @@ export default async function AdminPage() {
       .limit(5),
   ]);
 
-  const stats = [
+  const stats: {
+    label: string;
+    value: number;
+    subtitle: string;
+    icon: typeof Library;
+    href?: string;
+  }[] = [
     {
       label: 'Total Songs',
       value: totalSongs ?? 0,
@@ -73,6 +93,20 @@ export default async function AdminPage() {
       value: englishSongs ?? 0,
       subtitle: 'English worship lyrics',
       icon: Music2,
+    },
+    {
+      label: 'Draft Songs',
+      value: draftSongs ?? 0,
+      subtitle: 'Drafts awaiting publish',
+      icon: FilePen,
+      href: '/admin/songs',
+    },
+    {
+      label: 'New Requests',
+      value: newRequests ?? 0,
+      subtitle: 'Song requests to review',
+      icon: Inbox,
+      href: '/admin/requests',
     },
   ];
 
@@ -165,15 +199,13 @@ export default async function AdminPage() {
             </span>
           </div>
 
-          <div className="grid gap-px border border-[#DDD2BE] bg-[#DDD2BE] sm:grid-cols-3">
+          <div className="grid gap-px border border-[#DDD2BE] bg-[#DDD2BE] sm:grid-cols-2 lg:grid-cols-5">
             {stats.map((stat) => {
               const Icon = stat.icon;
 
-              return (
-                <div
-                  key={stat.label}
-                  className="bg-[#FFFDF8] p-5 text-[#2E1537]"
-                >
+              const card = (
+                <>
+
 
                   <div className="flex items-start justify-between gap-3">
                     <div>
@@ -194,6 +226,23 @@ export default async function AdminPage() {
                   <p className="mt-3 text-xs text-[#5C4A63]">
                     {stat.subtitle}
                   </p>
+                </>
+              );
+
+              return stat.href ? (
+                <Link
+                  key={stat.label}
+                  href={stat.href}
+                  className="block bg-[#FFFDF8] p-5 text-[#2E1537] transition-colors hover:bg-[#F3ECDD] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#A87F35]"
+                >
+                  {card}
+                </Link>
+              ) : (
+                <div
+                  key={stat.label}
+                  className="bg-[#FFFDF8] p-5 text-[#2E1537]"
+                >
+                  {card}
                 </div>
               );
             })}
@@ -206,7 +255,7 @@ export default async function AdminPage() {
             Quick Actions
           </h2>
 
-          <div className="grid gap-px border border-[#DDD2BE] bg-[#DDD2BE] xl:grid-cols-2">
+          <div className="grid gap-px border border-[#DDD2BE] bg-[#DDD2BE] xl:grid-cols-3">
             <Link
               href="/admin/songs"
               className="group flex min-h-[44px] items-center gap-4 bg-[#FFFDF8] p-4 transition-colors hover:bg-[#F3ECDD] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A87F35]"
@@ -244,6 +293,29 @@ export default async function AdminPage() {
                 </h3>
                 <p className="mt-1 text-xs text-[#5C4A63]">
                   Add new worship lyrics.
+                </p>
+              </div>
+
+              <ChevronRight
+                size={17}
+                className="shrink-0 text-[#8A7A68]"
+              />
+            </Link>
+
+            <Link
+              href="/admin/requests"
+              className="group flex min-h-[44px] items-center gap-4 bg-[#FFFDF8] p-4 transition-colors hover:bg-[#F3ECDD] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A87F35]"
+            >
+              <span className="shrink-0 text-[#A87F35]">
+                <Inbox size={21} />
+              </span>
+
+              <div className="min-w-0 flex-1">
+                <h3 className="font-serif text-base font-bold">
+                  Song Requests
+                </h3>
+                <p className="mt-1 text-xs text-[#5C4A63]">
+                  Review songs visitors asked for.
                 </p>
               </div>
 
