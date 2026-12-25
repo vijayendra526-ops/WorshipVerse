@@ -20,10 +20,10 @@ const COLORS = {
   purple: '#32165C',
   deepPurple: '#24103F',
   gold: '#D8B66C',
-  ivory: '#FAF8F4',
+  ivory: '#FAF6EE',
   white: '#FFFFFF',
   muted: '#77717F',
-  border: '#EEE9F2',
+  border: '#E3D9C6',
 };
 
 type Language = 'te' | 'en';
@@ -36,6 +36,10 @@ type Song = {
   lyrics: string;
   lyrics_transliteration: string | null;
   youtube_url: string | null;
+  category: string | null;
+  chords: string | null;
+  musical_key: string | null;
+  status: string | null;
   created_at: string;
 };
 
@@ -57,6 +61,10 @@ export default function ManageSongsScreen({ onBack }: Props) {
   const [lyricsTransliteration, setLyricsTransliteration] =
     useState('');
   const [youtubeUrl, setYoutubeUrl] = useState('');
+  const [category, setCategory] = useState('');
+  const [chords, setChords] = useState('');
+  const [musicalKey, setMusicalKey] = useState('');
+  const [status, setStatus] = useState<'published' | 'draft'>('published');
 
   const [saving, setSaving] = useState(false);
   const [deletingId, setDeletingId] = useState<string | null>(null);
@@ -93,7 +101,7 @@ export default function ManageSongsScreen({ onBack }: Props) {
       const { data, error } = await supabase
         .from('songs')
         .select(
-          'id, title, language, lyrics, lyrics_transliteration, youtube_url, created_at'
+          'id, title, language, lyrics, lyrics_transliteration, youtube_url, category, chords, musical_key, status, created_at'
         )
         .order('created_at', { ascending: false });
 
@@ -119,6 +127,10 @@ export default function ManageSongsScreen({ onBack }: Props) {
       song.lyrics_transliteration ?? ''
     );
     setYoutubeUrl(song.youtube_url ?? '');
+    setCategory(song.category ?? '');
+    setChords(song.chords ?? '');
+    setMusicalKey(song.musical_key ?? '');
+    setStatus(song.status === 'draft' ? 'draft' : 'published');
   }
 
   function closeEditor() {
@@ -167,13 +179,6 @@ export default function ManageSongsScreen({ onBack }: Props) {
       return;
     }
 
-    if (language === 'te' && !lyricsTransliteration.trim()) {
-      Alert.alert(
-        'Missing Details',
-        'Please enter the Telugu transliteration.'
-      );
-      return;
-    }
 
     if (!validateYouTubeUrl(youtubeUrl)) {
       Alert.alert('Invalid Link', 'Please enter a valid YouTube link.');
@@ -193,9 +198,13 @@ export default function ManageSongsScreen({ onBack }: Props) {
           lyrics: lyrics.trim(),
           lyrics_transliteration:
             language === 'te'
-              ? lyricsTransliteration.trim()
+              ? lyricsTransliteration.trim() || null
               : null,
           youtube_url: youtubeUrl.trim() || null,
+          category: category.trim() || null,
+          chords: chords.trim() || null,
+          musical_key: musicalKey.trim() || null,
+          status,
           updated_at: new Date().toISOString(),
         })
         .eq('id', selectedSong.id);
@@ -333,7 +342,7 @@ export default function ManageSongsScreen({ onBack }: Props) {
           <TextInput
             style={styles.searchInput}
             placeholder="Search songs by title..."
-            placeholderTextColor="#A49BAA"
+            placeholderTextColor="#77717F"
             value={search}
             onChangeText={setSearch}
           />
@@ -500,7 +509,7 @@ export default function ManageSongsScreen({ onBack }: Props) {
                 value={title}
                 onChangeText={setTitle}
                 placeholder="Enter song title"
-                placeholderTextColor="#A49BAA"
+                placeholderTextColor="#77717F"
               />
 
               <Text style={styles.inputLabel}>Song Language *</Text>
@@ -548,7 +557,7 @@ export default function ManageSongsScreen({ onBack }: Props) {
                 value={lyrics}
                 onChangeText={setLyrics}
                 placeholder="Enter the original song lyrics..."
-                placeholderTextColor="#A49BAA"
+                placeholderTextColor="#77717F"
                 multiline
                 textAlignVertical="top"
               />
@@ -569,7 +578,7 @@ export default function ManageSongsScreen({ onBack }: Props) {
                     value={lyricsTransliteration}
                     onChangeText={setLyricsTransliteration}
                     placeholder={'Example:\nYesu Naa Rakshakudu\nNannu Preminchina Devudu'}
-                    placeholderTextColor="#A49BAA"
+                    placeholderTextColor="#77717F"
                     multiline
                     textAlignVertical="top"
                   />
@@ -585,10 +594,43 @@ export default function ManageSongsScreen({ onBack }: Props) {
                 value={youtubeUrl}
                 onChangeText={setYoutubeUrl}
                 placeholder="https://www.youtube.com/..."
-                placeholderTextColor="#A49BAA"
+                placeholderTextColor="#77717F"
                 autoCapitalize="none"
                 keyboardType="url"
               />
+
+
+              <Text style={styles.inputLabel}>Category (Christmas / Praise / Worship)</Text>
+              <TextInput style={styles.input} placeholder="Worship"
+                placeholderTextColor="#77717F" value={category}
+                onChangeText={setCategory} autoCapitalize="words" />
+
+              <Text style={styles.inputLabel}>Musical Key (Optional)</Text>
+              <TextInput style={styles.input} placeholder="G"
+                placeholderTextColor="#77717F" value={musicalKey}
+                onChangeText={setMusicalKey} autoCapitalize="characters" />
+
+              <Text style={styles.inputLabel}>Chords (Optional)</Text>
+              <TextInput style={[styles.input, styles.lyricsInput]}
+                placeholder={'[G] Amazing [C] grace'}
+                placeholderTextColor="#77717F" value={chords}
+                onChangeText={setChords} multiline textAlignVertical="top" />
+
+              <Text style={styles.inputLabel}>Status</Text>
+              <View style={{ flexDirection: 'row', gap: 10, marginBottom: 16 }}>
+                {(['published', 'draft'] as const).map((value) => (
+                  <TouchableOpacity key={value} onPress={() => setStatus(value)}
+                    style={{
+                      borderWidth: 1, borderColor: '#32165C',
+                      paddingHorizontal: 16, paddingVertical: 9,
+                      backgroundColor: status === value ? '#32165C' : '#FFFFFF',
+                    }}>
+                    <Text style={{ color: status === value ? '#FAF6EE' : '#32165C', fontWeight: '700' }}>
+                      {value === 'published' ? 'Published' : 'Draft'}
+                    </Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
 
               <TouchableOpacity
                 style={[
@@ -646,6 +688,7 @@ const styles = StyleSheet.create({
     fontSize: 34,
   },
   brand: {
+    fontFamily: 'serif',
     color: COLORS.white,
     fontSize: 18,
     fontWeight: '800',
@@ -661,7 +704,7 @@ const styles = StyleSheet.create({
     color: COLORS.gold,
     borderWidth: 1,
     borderColor: COLORS.gold,
-    borderRadius: 20,
+    borderRadius: 0,
     paddingHorizontal: 10,
     paddingVertical: 6,
     fontSize: 9,
@@ -679,12 +722,14 @@ const styles = StyleSheet.create({
     letterSpacing: 2,
   },
   heading: {
+    fontFamily: 'serif',
     color: COLORS.purple,
     fontSize: 29,
     fontWeight: '800',
     marginTop: 7,
   },
   subtitle: {
+    fontFamily: 'serif',
     color: COLORS.muted,
     fontSize: 13,
     marginTop: 6,
@@ -697,7 +742,7 @@ const styles = StyleSheet.create({
   statCard: {
     flex: 1,
     backgroundColor: COLORS.white,
-    borderRadius: 14,
+    borderRadius: 0,
     padding: 13,
     borderWidth: 1,
     borderColor: COLORS.border,
@@ -718,7 +763,7 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.white,
     borderWidth: 1,
     borderColor: COLORS.border,
-    borderRadius: 13,
+    borderRadius: 0,
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: 14,
@@ -745,7 +790,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: 11,
     backgroundColor: COLORS.white,
-    borderRadius: 10,
+    borderRadius: 0,
     borderWidth: 1,
     borderColor: COLORS.border,
   },
@@ -770,6 +815,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   libraryTitle: {
+    fontFamily: 'serif',
     color: COLORS.purple,
     fontSize: 17,
     fontWeight: '800',
@@ -790,7 +836,7 @@ const styles = StyleSheet.create({
   },
   songCard: {
     backgroundColor: COLORS.white,
-    borderRadius: 16,
+    borderRadius: 0,
     padding: 15,
     borderWidth: 1,
     borderColor: COLORS.border,
@@ -802,8 +848,8 @@ const styles = StyleSheet.create({
   songIcon: {
     width: 43,
     height: 43,
-    borderRadius: 13,
-    backgroundColor: '#F1EAF8',
+    borderRadius: 0,
+    backgroundColor: '#FAF6EE',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -816,6 +862,7 @@ const styles = StyleSheet.create({
     marginLeft: 12,
   },
   songTitle: {
+    fontFamily: 'serif',
     color: COLORS.purple,
     fontSize: 14,
     fontWeight: '800',
@@ -841,7 +888,7 @@ const styles = StyleSheet.create({
   editButton: {
     flex: 1,
     backgroundColor: COLORS.purple,
-    borderRadius: 9,
+    borderRadius: 0,
     padding: 11,
     alignItems: 'center',
   },
@@ -853,7 +900,7 @@ const styles = StyleSheet.create({
   deleteButton: {
     flex: 1,
     backgroundColor: '#FFF1F0',
-    borderRadius: 9,
+    borderRadius: 0,
     padding: 11,
     alignItems: 'center',
   },
@@ -867,7 +914,7 @@ const styles = StyleSheet.create({
     marginTop: 8,
     padding: 30,
     backgroundColor: COLORS.white,
-    borderRadius: 16,
+    borderRadius: 0,
     alignItems: 'center',
     borderWidth: 1,
     borderColor: COLORS.border,
@@ -877,6 +924,7 @@ const styles = StyleSheet.create({
     fontSize: 35,
   },
   emptyTitle: {
+    fontFamily: 'serif',
     color: COLORS.purple,
     fontSize: 16,
     fontWeight: '800',
@@ -895,7 +943,7 @@ const styles = StyleSheet.create({
     padding: 15,
     borderWidth: 1,
     borderColor: '#D9CBE5',
-    borderRadius: 12,
+    borderRadius: 0,
     alignItems: 'center',
   },
   backDashboardText: {
@@ -904,7 +952,7 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   footer: {
-    color: '#A49BAA',
+    color: '#77717F',
     fontSize: 9,
     textAlign: 'center',
     letterSpacing: 1.5,
@@ -932,6 +980,7 @@ const styles = StyleSheet.create({
     marginBottom: 15,
   },
   modalTitle: {
+    fontFamily: 'serif',
     color: COLORS.purple,
     fontSize: 25,
     fontWeight: '800',
@@ -940,8 +989,8 @@ const styles = StyleSheet.create({
   closeButton: {
     width: 36,
     height: 36,
-    borderRadius: 18,
-    backgroundColor: '#F0EAF5',
+    borderRadius: 0,
+    backgroundColor: '#FAF6EE',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -961,7 +1010,7 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.white,
     borderWidth: 1,
     borderColor: COLORS.border,
-    borderRadius: 12,
+    borderRadius: 0,
     paddingHorizontal: 14,
     paddingVertical: 14,
     color: COLORS.purple,
@@ -981,7 +1030,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: COLORS.border,
     backgroundColor: COLORS.white,
-    borderRadius: 12,
+    borderRadius: 0,
     alignItems: 'center',
   },
   languageSelected: {
@@ -1004,7 +1053,7 @@ const styles = StyleSheet.create({
   },
   saveButton: {
     backgroundColor: COLORS.purple,
-    borderRadius: 13,
+    borderRadius: 0,
     padding: 16,
     alignItems: 'center',
     marginTop: 25,
