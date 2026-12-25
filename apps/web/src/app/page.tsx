@@ -161,27 +161,27 @@ export default function HomePage() {
     <main className="min-h-screen bg-[#FAF6EE] text-[#2E1537]">
       {/* Masthead */}
       <header className="sticky top-0 z-50 border-b border-[#DDD2BE] bg-[#FAF6EE]">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-5 py-3 sm:px-8">
-          <Link href="/" className="flex items-center gap-3">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-3.5 py-3 sm:gap-3 sm:px-8">
+          <Link href="/" className="flex min-w-0 items-center gap-2.5 sm:gap-3">
             <Image
               src="/images/worshipverse-logo.png"
               alt="WorshipVerse logo"
               width={40}
               height={40}
               priority
-              className="object-contain"
+              className="h-8 w-8 object-contain sm:h-10 sm:w-10"
             />
             <span>
-              <span className="block font-serif text-xl leading-none font-bold tracking-tight">
+              <span className="block font-serif text-base leading-none font-bold tracking-tight whitespace-nowrap sm:text-xl">
                 WorshipVerse
               </span>
-              <span className="mt-1 block text-[9px] tracking-[0.28em] text-[#A87F35]">
+              <span className="mt-1 hidden text-[9px] tracking-[0.16em] whitespace-nowrap text-[#A87F35] min-[420px]:block sm:tracking-[0.28em]">
                 SHARON A.G. CHURCH
               </span>
             </span>
           </Link>
 
-          <nav className="hidden items-center gap-8 text-[12px] font-medium tracking-[0.14em] text-[#5C4A63] uppercase md:flex">
+          <nav className="hidden items-center gap-8 text-[12px] font-medium tracking-[0.14em] text-[#5C4A63] uppercase lg:flex">
             <Link href="#home" className="hover:text-[#2E1537] hover:underline hover:underline-offset-4">
               Home
             </Link>
@@ -196,13 +196,20 @@ export default function HomePage() {
             </Link>
           </nav>
 
-          <div className="flex items-center gap-4">
+          <div className="flex shrink-0 items-center gap-2.5 sm:gap-4">
             <button
               type="button"
               onClick={() => setLanguage(isTelugu ? 'en' : 'te')}
-              className="border-b border-[#A87F35] pb-0.5 text-sm font-medium text-[#2E1537]"
+              className="border-b border-[#A87F35] pb-0.5 text-[13px] font-medium whitespace-nowrap text-[#2E1537] sm:text-sm"
             >
-              {isTelugu ? 'English' : 'తెలుగు'}
+              {isTelugu ? (
+                <>
+                  <span className="sm:hidden">EN</span>
+                  <span className="hidden sm:inline">English</span>
+                </>
+              ) : (
+                'తెలుగు'
+              )}
             </button>
 
             {userEmail ? (
@@ -268,7 +275,7 @@ export default function HomePage() {
             ) : (
               <Link
                 href="/login"
-                className="bg-[#2E1537] px-4 py-2.5 text-sm font-semibold text-[#FAF6EE] hover:bg-[#43204F]"
+                className="bg-[#2E1537] px-2.5 py-2.5 text-[13px] font-semibold whitespace-nowrap sm:px-4 sm:text-sm text-[#FAF6EE] hover:bg-[#43204F]"
               >
                 Sign In
               </Link>
@@ -276,7 +283,7 @@ export default function HomePage() {
           </div>
         </div>
 
-        <nav className="flex items-center gap-7 border-t border-[#E7DCC8] px-5 py-2.5 text-[11px] font-medium tracking-[0.14em] text-[#5C4A63] uppercase md:hidden">
+        <nav className="flex items-center gap-7 border-t border-[#E7DCC8] px-5 py-2.5 text-[11px] font-medium tracking-[0.14em] text-[#5C4A63] uppercase lg:hidden">
           <Link href="#languages">Languages</Link>
           <Link href="#features">Features</Link>
           <Link href="/download">Download</Link>

@@ -176,8 +176,8 @@ export default function OfflinePage() {
 
         {/* Index strip */}
         <dl className="mt-8 grid grid-cols-3 border border-[#DDD2BE] bg-[#FFFDF8]">
-          <div className="border-r border-[#E7DCC8] px-4 py-5 sm:px-6">
-            <dt className="text-[11px] font-semibold tracking-[0.18em] text-[#A87F35] uppercase">
+          <div className="min-w-0 border-r border-[#E7DCC8] px-3 py-5 sm:px-6">
+            <dt className="text-[10px] font-semibold tracking-[0.06em] whitespace-nowrap text-[#A87F35] uppercase sm:text-[11px] sm:tracking-[0.18em]">
               Downloaded
             </dt>
             <dd className="mt-1.5 font-serif text-3xl font-bold tabular-nums">
@@ -185,8 +185,8 @@ export default function OfflinePage() {
             </dd>
           </div>
 
-          <div className="border-r border-[#E7DCC8] px-4 py-5 sm:px-6">
-            <dt className="text-[11px] font-semibold tracking-[0.18em] text-[#A87F35] uppercase">
+          <div className="min-w-0 border-r border-[#E7DCC8] px-3 py-5 sm:px-6">
+            <dt className="text-[10px] font-semibold tracking-[0.06em] whitespace-nowrap text-[#A87F35] uppercase sm:text-[11px] sm:tracking-[0.18em]">
               తెలుగు
             </dt>
             <dd className="mt-1.5 font-serif text-3xl font-bold tabular-nums">
@@ -194,8 +194,8 @@ export default function OfflinePage() {
             </dd>
           </div>
 
-          <div className="px-4 py-5 sm:px-6">
-            <dt className="text-[11px] font-semibold tracking-[0.18em] text-[#A87F35] uppercase">
+          <div className="min-w-0 px-3 py-5 sm:px-6">
+            <dt className="text-[10px] font-semibold tracking-[0.06em] whitespace-nowrap text-[#A87F35] uppercase sm:text-[11px] sm:tracking-[0.18em]">
               English
             </dt>
             <dd className="mt-1.5 font-serif text-3xl font-bold tabular-nums">
@@ -269,12 +269,12 @@ export default function OfflinePage() {
                   key={song.id}
                   className="border-b border-[#E7DCC8] py-4"
                 >
-                  <div className="flex items-start gap-4 sm:items-center sm:gap-6">
-                    <span className="w-10 shrink-0 pt-1 text-right font-serif text-sm text-[#A87F35] italic tabular-nums sm:pt-0">
+                  <div className="flex flex-wrap items-start gap-x-3 gap-y-3 sm:flex-nowrap sm:items-center sm:gap-6">
+                    <span className="w-8 shrink-0 pt-1 text-right font-serif text-sm sm:w-10 text-[#A87F35] italic tabular-nums sm:pt-0">
                       {String(index + 1).padStart(2, '0')}
                     </span>
 
-                    <div className="min-w-0 flex-1">
+                    <div className="min-w-0 flex-1 basis-[calc(100%-2.75rem)] sm:basis-auto">
                       <h2 className="font-serif text-lg leading-snug font-bold break-words sm:text-xl">
                         {song.title}
                       </h2>
@@ -299,7 +299,7 @@ export default function OfflinePage() {
                         )
                       }
                       aria-expanded={expandedId === song.id}
-                      className="min-h-[40px] shrink-0 border border-[#2E1537] px-4 py-2 text-sm font-semibold hover:bg-[#F3ECDD] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#A87F35]"
+                      className="ml-11 min-h-[40px] shrink-0 border border-[#2E1537] px-4 py-2 text-sm font-semibold sm:ml-0 hover:bg-[#F3ECDD] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#A87F35]"
                     >
                       {expandedId === song.id
                         ? 'Hide Lyrics'
