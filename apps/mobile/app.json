@@ -1,7 +1,7 @@
 {
   "expo": {
-    "name": "mobile",
-    "slug": "mobile",
+    "name": "WorshipVerse",
+    "slug": "worshipverse",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -11,7 +11,8 @@
       "infoPlist": {
         "NSSpeechRecognitionUsageDescription": "Allow WorshipVerse to recognize your voice when searching for songs.",
         "NSMicrophoneUsageDescription": "Allow WorshipVerse to use your microphone for song voice search."
-      }
+      },
+      "bundleIdentifier": "com.sharonagchurch.worshipverse"
     },
     "android": {
       "adaptiveIcon": {
@@ -24,7 +25,8 @@
       "permissions": [
         "android.permission.RECORD_AUDIO"
       ],
-      "package": "com.anonymous.mobile"
+      "package": "com.sharonagchurch.worshipverse",
+      "versionCode": 1
     },
     "web": {
       "favicon": "./assets/favicon.png"
