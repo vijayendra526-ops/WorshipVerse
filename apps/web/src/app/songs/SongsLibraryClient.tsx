@@ -41,6 +41,22 @@ function normalizeRomanText(value: string) {
   return normalizeSearchText(value);
 }
 
+// First letter of a title, for alphabet browsing. Uses the first
+// code point so Telugu titles group under their base letter.
+function firstLetter(title: string) {
+  const trimmed = title.trim().normalize('NFC');
+  if (!trimmed) return '';
+  return [...trimmed][0].toUpperCase();
+}
+
+function isNewSong(createdAt?: string | null) {
+  if (!createdAt) return false;
+  const created = new Date(createdAt).getTime();
+  if (!Number.isFinite(created)) return false;
+  const ageMs = Date.now() - created;
+  return ageMs >= 0 && ageMs <= 30 * 24 * 60 * 60 * 1000;
+}
+
 export default function SongsLibraryClient({
   language,
   search,
@@ -50,6 +66,7 @@ export default function SongsLibraryClient({
   const [error, setError] = useState('');
   const [online, setOnline] = useState(true);
   const [manualSearch, setManualSearch] = useState(search);
+  const [selectedLetter, setSelectedLetter] = useState('');
 
   const isTelugu = language === 'te';
 
@@ -57,6 +74,11 @@ export default function SongsLibraryClient({
   useEffect(() => {
     setManualSearch(search);
   }, [search]);
+
+  // Clear the letter filter when the language changes.
+  useEffect(() => {
+    setSelectedLetter('');
+  }, [language]);
 
   // Prepare original and Telugu-converted search terms.
   const searchCandidates = useMemo(() => {
@@ -75,7 +97,7 @@ export default function SongsLibraryClient({
   }, [manualSearch, language]);
 
   // Search Telugu song titles and Roman-English versions.
-  const filteredSongs = useMemo(() => {
+  const searchFilteredSongs = useMemo(() => {
     if (searchCandidates.length === 0) {
       return songs;
     }
@@ -112,6 +134,25 @@ export default function SongsLibraryClient({
       .sort((a, b) => b.score - a.score)
       .map((item) => item.song);
   }, [songs, searchCandidates]);
+
+  // Distinct first letters present in the loaded titles.
+  const letters = useMemo(() => {
+    const distinct = new Set<string>();
+    for (const song of songs) {
+      const letter = firstLetter(song.title);
+      if (letter) distinct.add(letter);
+    }
+    return [...distinct].sort((a, b) =>
+      a.localeCompare(b, isTelugu ? 'te' : 'en')
+    );
+  }, [songs, isTelugu]);
+
+  const filteredSongs = useMemo(() => {
+    if (!selectedLetter) return searchFilteredSongs;
+    return searchFilteredSongs.filter(
+      (song) => firstLetter(song.title) === selectedLetter
+    );
+  }, [searchFilteredSongs, selectedLetter]);
 
   // Load cached songs first, then refresh from Supabase.
   useEffect(() => {
@@ -175,7 +216,7 @@ export default function SongsLibraryClient({
         const { data, error: fetchError } = await supabase
           .from('songs')
           .select(
-            'id, title, artist, language, lyrics, lyrics_transliteration, youtube_url'
+            'id, title, artist, language, lyrics, lyrics_transliteration, youtube_url, created_at'
           )
           .eq('language', language)
           .order('created_at', { ascending: false });
@@ -376,8 +417,50 @@ export default function SongsLibraryClient({
           </div>
         )}
 
+        {/* Alphabet browse */}
+        {!loading && letters.length > 1 && (
+          <div className="mt-10">
+            <p className="text-[11px] font-semibold tracking-[0.22em] text-[#A87F35] uppercase">
+              {isTelugu ? 'అక్షరం ద్వారా' : 'Browse by letter'}
+            </p>
+            <div className="mt-2 flex flex-wrap gap-x-1 gap-y-1 border-y border-[#DDD2BE] py-2">
+              <button
+                type="button"
+                onClick={() => setSelectedLetter('')}
+                aria-pressed={!selectedLetter}
+                className={`min-h-[40px] px-2.5 font-serif text-base ${
+                  !selectedLetter
+                    ? 'font-bold text-[#2E1537] underline decoration-[#A87F35] decoration-2 underline-offset-6'
+                    : 'text-[#8A7A68] hover:text-[#2E1537]'
+                }`}
+              >
+                {isTelugu ? 'అన్నీ' : 'All'}
+              </button>
+              {letters.map((letter) => (
+                <button
+                  key={letter}
+                  type="button"
+                  onClick={() =>
+                    setSelectedLetter((current) =>
+                      current === letter ? '' : letter
+                    )
+                  }
+                  aria-pressed={selectedLetter === letter}
+                  className={`min-h-[40px] min-w-[40px] px-1.5 font-serif text-lg ${
+                    selectedLetter === letter
+                      ? 'font-bold text-[#2E1537] underline decoration-[#A87F35] decoration-2 underline-offset-6'
+                      : 'text-[#5C4A63] hover:text-[#2E1537]'
+                  }`}
+                >
+                  {letter}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
         {/* Song index */}
-        <div className="mt-10">
+        <div className="mt-6">
           {loading ? (
             <p className="border-t border-[#DDD2BE] py-12 font-serif text-lg text-[#5C4A63] italic">
               Loading songs...
@@ -399,6 +482,11 @@ export default function SongsLibraryClient({
                   <Link href={`/songs/${song.id}`} className="group min-w-0 flex-1">
                     <span className="block font-serif text-lg leading-snug font-bold break-words group-hover:text-[#6B2D4F] group-hover:underline group-hover:underline-offset-4 sm:text-xl">
                       {song.title}
+                      {isNewSong(song.created_at) && (
+                        <span className="ml-2.5 align-middle font-sans text-[10px] font-semibold tracking-[0.22em] text-[#A87F35] uppercase">
+                          New
+                        </span>
+                      )}
                     </span>
                     <span className="mt-0.5 block truncate text-xs tracking-[0.08em] text-[#8A7A68] uppercase">
                       {song.artist || 'WorshipVerse'}
@@ -420,10 +508,13 @@ export default function SongsLibraryClient({
                   ? 'No songs found. Try another search.'
                   : 'No downloaded songs are available in this language.'}
               </p>
-              {manualSearch && (
+              {(manualSearch || selectedLetter) && (
                 <button
                   type="button"
-                  onClick={() => setManualSearch('')}
+                  onClick={() => {
+                    setManualSearch('');
+                    setSelectedLetter('');
+                  }}
                   className="mt-6 border border-[#2E1537] px-5 py-2.5 text-sm font-semibold hover:bg-[#F3ECDD]"
                 >
                   {isTelugu ? 'వెతుకులాట తొలగించండి' : 'Clear Search'}

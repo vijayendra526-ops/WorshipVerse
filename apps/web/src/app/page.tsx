@@ -6,10 +6,60 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { createClient } from '@/lib/supabase/client';
 
+type LatestSong = {
+  id: string;
+  title: string;
+  artist: string | null;
+  language: 'te' | 'en';
+  created_at: string;
+};
+
+// World English Bible (public domain), rotated by day of year.
+const VERSES_OF_THE_DAY = [
+  {
+    text: 'This is the day that Yahweh has made. We will rejoice and be glad in it!',
+    reference: 'Psalm 118:24',
+  },
+  {
+    text: 'God is our refuge and strength, a very present help in trouble.',
+    reference: 'Psalm 46:1',
+  },
+  {
+    text: 'I can do all things through Christ, who strengthens me.',
+    reference: 'Philippians 4:13',
+  },
+  {
+    text: 'They are new every morning. Great is your faithfulness.',
+    reference: 'Lamentations 3:23',
+  },
+  {
+    text: 'Let the words of my mouth and the meditation of my heart be acceptable in your sight, Yahweh, my rock, and my redeemer.',
+    reference: 'Psalm 19:14',
+  },
+  {
+    text: 'Sing to Yahweh a new song! Sing to Yahweh, all the earth.',
+    reference: 'Psalm 96:1',
+  },
+  {
+    text: 'Rejoice in the Lord always! Again I will say, “Rejoice!”',
+    reference: 'Philippians 4:4',
+  },
+];
+
+function isNewSong(createdAt?: string | null) {
+  if (!createdAt) return false;
+  const created = new Date(createdAt).getTime();
+  if (!Number.isFinite(created)) return false;
+  const ageMs = Date.now() - created;
+  return ageMs >= 0 && ageMs <= 30 * 24 * 60 * 60 * 1000;
+}
+
 export default function HomePage() {
   const [language, setLanguage] = useState<'en' | 'te'>('te');
   const [userEmail, setUserEmail] = useState('');
   const [profileOpen, setProfileOpen] = useState(false);
+  const [latestSongs, setLatestSongs] = useState<LatestSong[]>([]);
+  const [verseIndex, setVerseIndex] = useState<number | null>(null);
 
   const isTelugu = language === 'te';
 
@@ -35,6 +85,33 @@ export default function HomePage() {
     return () => {
       active = false;
       listener.subscription.unsubscribe();
+    };
+  }, []);
+
+  // Latest additions and verse of the day, loaded after mount.
+  useEffect(() => {
+    const now = new Date();
+    const startOfYear = new Date(now.getFullYear(), 0, 0);
+    const dayOfYear = Math.floor(
+      (now.getTime() - startOfYear.getTime()) / 86400000
+    );
+    setVerseIndex(dayOfYear % VERSES_OF_THE_DAY.length);
+
+    let active = true;
+    const supabase = createClient();
+    supabase
+      .from('songs')
+      .select('id, title, artist, language, created_at')
+      .order('created_at', { ascending: false })
+      .limit(6)
+      .then(({ data, error }) => {
+        if (active && !error && data) {
+          setLatestSongs((data as LatestSong[]).slice(0, 6));
+        }
+      });
+
+    return () => {
+      active = false;
     };
   }, []);
 
@@ -285,6 +362,23 @@ export default function HomePage() {
         </dl>
       </section>
 
+      {/* Verse of the day */}
+      {verseIndex !== null && (
+        <section className="border-b border-[#DDD2BE]">
+          <div className="mx-auto max-w-6xl px-5 py-12 sm:px-8 sm:py-14">
+            <p className={labelClass}>Verse of the Day</p>
+            <blockquote className="mt-5 border-l-2 border-[#A87F35] pl-5 sm:pl-7">
+              <p className="max-w-2xl font-serif text-2xl leading-snug text-[#2E1537] italic sm:text-3xl">
+                “{VERSES_OF_THE_DAY[verseIndex].text}”
+              </p>
+              <footer className="mt-4 text-[11px] font-semibold tracking-[0.22em] text-[#8A7A68] uppercase">
+                {VERSES_OF_THE_DAY[verseIndex].reference} · World English Bible
+              </footer>
+            </blockquote>
+          </div>
+        </section>
+      )}
+
       {/* Language collections */}
       <section id="languages" className="mx-auto max-w-6xl px-5 py-14 sm:px-8 sm:py-20">
         <div className="flex items-baseline justify-between gap-4 border-b-2 border-[#2E1537] pb-4">
@@ -348,6 +442,65 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* Latest additions */}
+      {latestSongs.length > 0 && (
+        <section className="mx-auto max-w-6xl px-5 pb-14 sm:px-8 sm:pb-20">
+          <div className="flex items-baseline justify-between gap-4 border-b-2 border-[#2E1537] pb-4">
+            <div>
+              <p className={labelClass}>
+                {isTelugu ? 'Latest additions' : 'New in the library'}
+              </p>
+              <h2 className="mt-2 font-serif text-3xl font-bold tracking-tight sm:text-4xl">
+                {isTelugu ? 'కొత్త పాటలు' : 'Latest additions'}
+              </h2>
+            </div>
+            <p className="hidden font-serif text-lg text-[#A87F35] italic sm:block">02</p>
+          </div>
+
+          <ol className="border-b border-[#DDD2BE]">
+            {latestSongs.map((song, index) => (
+              <li
+                key={song.id}
+                className="flex items-baseline gap-4 border-b border-[#E7DCC8] py-4 last:border-b-0 sm:gap-6"
+              >
+                <span className="w-10 shrink-0 text-right font-serif text-sm text-[#A87F35] italic tabular-nums">
+                  {String(index + 1).padStart(2, '0')}
+                </span>
+                <Link href={`/songs/${song.id}`} className="group min-w-0 flex-1">
+                  <span className="block font-serif text-lg leading-snug font-bold break-words group-hover:text-[#6B2D4F] group-hover:underline group-hover:underline-offset-4 sm:text-xl">
+                    {song.title}
+                    {isNewSong(song.created_at) && (
+                      <span className="ml-2.5 align-middle font-sans text-[10px] font-semibold tracking-[0.22em] text-[#A87F35] uppercase">
+                        New
+                      </span>
+                    )}
+                  </span>
+                  <span className="mt-0.5 block text-xs tracking-[0.08em] text-[#8A7A68] uppercase">
+                    {song.artist || 'WorshipVerse'}
+                    {'  ·  '}
+                    {song.language === 'te' ? 'తెలుగు' : 'English'}
+                  </span>
+                </Link>
+                <span className="hidden shrink-0 text-xs text-[#8A7A68] tabular-nums sm:block">
+                  {new Date(song.created_at).toLocaleDateString('en-GB', {
+                    day: 'numeric',
+                    month: 'short',
+                    year: 'numeric',
+                  })}
+                </span>
+              </li>
+            ))}
+          </ol>
+
+          <Link
+            href="/songs?language=te"
+            className="mt-6 inline-block border-b border-[#A87F35] pb-0.5 text-sm font-semibold text-[#6B2D4F] hover:text-[#2E1537]"
+          >
+            {isTelugu ? 'అన్ని పాటలు చూడండి' : 'View all songs'} →
+          </Link>
+        </section>
+      )}
+
       {/* Features — numbered index */}
       <section id="features" className="border-y border-[#DDD2BE] bg-[#FFFDF8]">
         <div className="mx-auto max-w-6xl px-5 py-14 sm:px-8 sm:py-20">
@@ -365,7 +518,7 @@ export default function HomePage() {
                   : 'Thoughtful features to make your worship experience simple and meaningful.'}
               </p>
             </div>
-            <p className="hidden font-serif text-lg text-[#A87F35] italic sm:block">02</p>
+            <p className="hidden font-serif text-lg text-[#A87F35] italic sm:block">03</p>
           </div>
 
           <ol className="mt-10 border-t border-[#DDD2BE]">
