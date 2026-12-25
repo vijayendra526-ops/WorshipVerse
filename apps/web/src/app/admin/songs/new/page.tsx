@@ -23,6 +23,46 @@ import {
 
 type SongLanguage = 'te' | 'en';
 
+type SongStatus = 'published' | 'draft';
+
+const CATEGORIES = [
+  'Worship',
+  'Praise',
+  'Christmas',
+  'Easter',
+  'Good Friday',
+  'Wedding',
+  'Funeral',
+  'Other',
+];
+
+/**
+ * True when an insert failed only because the category / chords /
+ * musical_key / status columns do not exist yet (migration pending),
+ * so the caller can retry once without those fields.
+ */
+function isMissingNewColumnError(error: {
+  message?: string;
+  code?: string;
+}): boolean {
+  const message = (error.message ?? '').toLowerCase();
+  const mentionsNewColumn = [
+    'category',
+    'chords',
+    'musical_key',
+    'status',
+  ].some((column) => message.includes(column));
+
+  return (
+    mentionsNewColumn &&
+    (error.code === '42703' ||
+      error.code === 'PGRST204' ||
+      message.includes('does not exist') ||
+      message.includes('schema cache') ||
+      message.includes('could not find'))
+  );
+}
+
 const inputClass =
   'min-h-[48px] w-full border border-[#C9B995] bg-[#FFFDF8] px-4 py-3.5 text-sm text-[#2E1537] transition-colors outline-none placeholder:text-[#8A7A68] focus:border-[#2E1537] focus:ring-2 focus:ring-[#A87F35]/40';
 
@@ -37,6 +77,12 @@ export default function NewSongPage() {
   const [lyricsTransliteration, setLyricsTransliteration] =
     useState('');
   const [youtubeUrl, setYoutubeUrl] = useState('');
+  const [artist, setArtist] = useState('');
+  const [category, setCategory] = useState('');
+  const [musicalKey, setMusicalKey] = useState('');
+  const [chords, setChords] = useState('');
+  const [status, setStatus] =
+    useState<SongStatus>('published');
 
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState('');
@@ -44,18 +90,22 @@ export default function NewSongPage() {
 
   const titleReady = title.trim().length > 0;
   const lyricsReady = lyrics.trim().length > 0;
+  // Transliteration is optional: it only completes its checklist
+  // item when filled, and never blocks publishing.
   const transliterationReady =
     language === 'en' ||
     lyricsTransliteration.trim().length > 0;
 
-  const readyToPublish =
-    titleReady && lyricsReady && transliterationReady;
+  const readyToPublish = titleReady && lyricsReady;
 
-  async function handleSubmit(
+  function handleSubmit(
     event: FormEvent<HTMLFormElement>
   ) {
     event.preventDefault();
+    void saveSong(status);
+  }
 
+  async function saveSong(statusToSave: SongStatus) {
     if (loading) return;
 
     setMessage('');
@@ -63,7 +113,7 @@ export default function NewSongPage() {
 
     if (!readyToPublish) {
       setMessage(
-        'Please complete all required fields before publishing.'
+        'Please complete all required fields before saving.'
       );
       return;
     }
@@ -90,15 +140,6 @@ export default function NewSongPage() {
       ) {
         throw new Error(
           'You are not authorized to publish songs.'
-        );
-      }
-
-      if (
-        language === 'te' &&
-        !lyricsTransliteration.trim()
-      ) {
-        throw new Error(
-          'Please enter the English transliteration of Telugu lyrics.'
         );
       }
 
@@ -136,19 +177,37 @@ export default function NewSongPage() {
         }
       }
 
-      const { error } = await supabase
-        .from('songs')
-        .insert({
-          title: title.trim(),
-          language,
-          lyrics: lyrics.trim(),
-          lyrics_transliteration:
-            language === 'te'
-              ? lyricsTransliteration.trim()
-              : null,
-          youtube_url: cleanYoutubeUrl || null,
-          created_by: user.id,
-        });
+      const basePayload = {
+        title: title.trim(),
+        artist: artist.trim() || null,
+        language,
+        lyrics: lyrics.trim(),
+        lyrics_transliteration:
+          language === 'te'
+            ? lyricsTransliteration.trim() || null
+            : null,
+        youtube_url: cleanYoutubeUrl || null,
+        created_by: user.id,
+      };
+
+      let { error } = await supabase.from('songs').insert({
+        ...basePayload,
+        category: category || null,
+        chords: chords.trim() || null,
+        musical_key: musicalKey.trim() || null,
+        status: statusToSave,
+      });
+
+      // Before the migration adding the new columns has run,
+      // retry once without them so publishing still works.
+      let extraFieldsSkipped = false;
+
+      if (error && isMissingNewColumnError(error)) {
+        extraFieldsSkipped = true;
+        ({ error } = await supabase
+          .from('songs')
+          .insert(basePayload));
+      }
 
       if (error) {
         throw error;
@@ -156,7 +215,12 @@ export default function NewSongPage() {
 
       setSuccess(true);
       setMessage(
-        'Your worship song has been published successfully!'
+        (statusToSave === 'draft' && !extraFieldsSkipped
+          ? 'Your song has been saved as a draft.'
+          : 'Your worship song has been published successfully!') +
+          (extraFieldsSkipped
+            ? ' Note: category, chords, musical key and status need the database update, so those extra fields were not saved.'
+            : '')
       );
 
       setTitle('');
@@ -164,12 +228,17 @@ export default function NewSongPage() {
       setLyrics('');
       setLyricsTransliteration('');
       setYoutubeUrl('');
+      setArtist('');
+      setCategory('');
+      setMusicalKey('');
+      setChords('');
+      setStatus('published');
     } catch (error) {
       setSuccess(false);
       setMessage(
         error instanceof Error
           ? error.message
-          : 'Unable to publish song.'
+          : 'Unable to save song.'
       );
     } finally {
       setLoading(false);
@@ -379,6 +448,107 @@ export default function NewSongPage() {
                     </button>
                   </div>
                 </div>
+
+                <div className="grid gap-6 sm:grid-cols-2">
+                  <div>
+                    <label
+                      htmlFor="song-artist"
+                      className="mb-2 block text-[11px] font-semibold uppercase tracking-[0.2em] text-[#5C4A63]"
+                    >
+                      Artist
+                      <span className="ml-2 text-[10px] font-normal tracking-[0.14em] text-[#8A7A68] normal-case">
+                        Optional
+                      </span>
+                    </label>
+
+                    <input
+                      id="song-artist"
+                      type="text"
+                      value={artist}
+                      onChange={(event) =>
+                        setArtist(event.target.value)
+                      }
+                      placeholder="Singer or writer name"
+                      className={inputClass}
+                    />
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="song-category"
+                      className="mb-2 block text-[11px] font-semibold uppercase tracking-[0.2em] text-[#5C4A63]"
+                    >
+                      Category
+                      <span className="ml-2 text-[10px] font-normal tracking-[0.14em] text-[#8A7A68] normal-case">
+                        Optional
+                      </span>
+                    </label>
+
+                    <select
+                      id="song-category"
+                      value={category}
+                      onChange={(event) =>
+                        setCategory(event.target.value)
+                      }
+                      className={inputClass}
+                    >
+                      <option value="">No category</option>
+                      {CATEGORIES.map((option) => (
+                        <option key={option} value={option}>
+                          {option}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="song-musical-key"
+                      className="mb-2 block text-[11px] font-semibold uppercase tracking-[0.2em] text-[#5C4A63]"
+                    >
+                      Musical Key
+                      <span className="ml-2 text-[10px] font-normal tracking-[0.14em] text-[#8A7A68] normal-case">
+                        Optional
+                      </span>
+                    </label>
+
+                    <input
+                      id="song-musical-key"
+                      type="text"
+                      value={musicalKey}
+                      onChange={(event) =>
+                        setMusicalKey(event.target.value)
+                      }
+                      placeholder="e.g. G, D, Am"
+                      className={inputClass}
+                    />
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="song-status"
+                      className="mb-2 block text-[11px] font-semibold uppercase tracking-[0.2em] text-[#5C4A63]"
+                    >
+                      Status
+                    </label>
+
+                    <select
+                      id="song-status"
+                      value={status}
+                      onChange={(event) =>
+                        setStatus(
+                          event.target.value as SongStatus
+                        )
+                      }
+                      className={inputClass}
+                    >
+                      <option value="published">
+                        Published
+                      </option>
+                      <option value="draft">Draft</option>
+                    </select>
+                  </div>
+                </div>
               </div>
             </section>
 
@@ -449,9 +619,8 @@ export default function NewSongPage() {
                       className="mb-2 block text-[11px] font-semibold uppercase tracking-[0.2em] text-[#5C4A63]"
                     >
                       English Transliteration
-
-                      <span className="ml-1 text-[#9B2C2C]">
-                        *
+                      <span className="ml-2 text-[10px] font-normal tracking-[0.14em] text-[#8A7A68] normal-case">
+                        Optional
                       </span>
                     </label>
 
@@ -463,7 +632,6 @@ export default function NewSongPage() {
 
                     <textarea
                       id="song-transliteration"
-                      required
                       rows={12}
                       value={lyricsTransliteration}
                       onChange={(event) =>
@@ -483,6 +651,36 @@ export default function NewSongPage() {
                     </p>
                   </div>
                 )}
+
+                <div>
+                  <label
+                    htmlFor="song-chords"
+                    className="mb-2 block text-[11px] font-semibold uppercase tracking-[0.2em] text-[#5C4A63]"
+                  >
+                    Chords
+                    <span className="ml-2 text-[10px] font-normal tracking-[0.14em] text-[#8A7A68] normal-case">
+                      Optional
+                    </span>
+                  </label>
+
+                  <textarea
+                    id="song-chords"
+                    rows={8}
+                    value={chords}
+                    onChange={(event) =>
+                      setChords(event.target.value)
+                    }
+                    placeholder={
+                      '[G] Amazing grace, how [C] sweet the [G] sound'
+                    }
+                    className={`${textAreaClass} font-mono`}
+                  />
+
+                  <p className="mt-2 text-xs text-[#8A7A68]">
+                    Write chords in brackets above or within
+                    the lyric lines.
+                  </p>
+                </div>
               </div>
             </section>
 
@@ -557,8 +755,8 @@ export default function NewSongPage() {
                   <div>
                     <p className="font-semibold">
                       {success
-                        ? 'Successfully published'
-                        : 'Unable to publish'}
+                        ? 'Song saved'
+                        : 'Unable to save'}
                     </p>
 
                     <p className="mt-1">
@@ -589,14 +787,25 @@ export default function NewSongPage() {
                         size={18}
                         className="animate-spin"
                       />
-                      Publishing...
+                      Saving...
                     </>
                   ) : (
                     <>
                       <CirclePlus size={18} />
-                      Publish Song
+                      {status === 'published'
+                        ? 'Publish Song'
+                        : 'Save Draft'}
                     </>
                   )}
+                </button>
+
+                <button
+                  type="button"
+                  disabled={loading}
+                  onClick={() => void saveSong('draft')}
+                  className="inline-flex min-h-[48px] items-center justify-center border border-[#A87F35] px-5 py-3.5 text-center text-sm font-semibold text-[#6B2D4F] transition-colors hover:bg-[#F3ECDD] disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A87F35]"
+                >
+                  Save as Draft
                 </button>
 
                 <Link
@@ -643,6 +852,20 @@ export default function NewSongPage() {
                     : 'English'}
                 </span>
 
+                {status === 'draft' && (
+                  <span className="mt-2 ml-2 inline-block border border-[#6B2D4F] bg-[#6B2D4F] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#FAF6EE]">
+                    Draft
+                  </span>
+                )}
+
+                {(artist.trim() || category) && (
+                  <p className="mt-2 text-xs text-[#5C4A63]">
+                    {[artist.trim(), category]
+                      .filter(Boolean)
+                      .join(' · ')}
+                  </p>
+                )}
+
                 <p className="mt-4 line-clamp-5 text-xs leading-6 break-words whitespace-pre-line text-[#5C4A63]">
                   {lyrics.trim() ||
                     'Your worship song lyrics will appear here as you type.'}
@@ -672,7 +895,7 @@ export default function NewSongPage() {
                   {
                     label:
                       language === 'te'
-                        ? 'English transliteration'
+                        ? 'English transliteration (optional)'
                         : 'Language selected',
                     complete: transliterationReady,
                   },
@@ -706,7 +929,9 @@ export default function NewSongPage() {
               <div className="mt-5 border-t border-[#DDD2BE] pt-4">
                 <p className="text-xs font-semibold text-[#6B2D4F]">
                   {readyToPublish
-                    ? 'Ready to publish'
+                    ? status === 'draft'
+                      ? 'Ready to save as draft'
+                      : 'Ready to publish'
                     : 'Complete the required fields'}
                 </p>
 
