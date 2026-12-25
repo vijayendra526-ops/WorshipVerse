@@ -22,15 +22,36 @@ export default function DownloadAllSongs() {
       const pageSize = 500;
       let offset = 0;
 
+      // Published songs only; before the admin-features migration there is
+      // no status column, so fall back to the unfiltered query on error.
+      let useStatusFilter = true;
+
       while (true) {
-        const { data, error } = await supabase
+        const query = supabase
           .from('songs')
           .select(
             'id, title, artist, language, lyrics, lyrics_transliteration, youtube_url, created_at'
           )
-          .in('language', ['te', 'en'])
+          .in('language', ['te', 'en']);
+
+        let { data, error } = await (useStatusFilter
+          ? query.eq('status', 'published')
+          : query
+        )
           .order('created_at', { ascending: false })
           .range(offset, offset + pageSize - 1);
+
+        if (error && useStatusFilter) {
+          useStatusFilter = false;
+          ({ data, error } = await supabase
+            .from('songs')
+            .select(
+              'id, title, artist, language, lyrics, lyrics_transliteration, youtube_url, created_at'
+            )
+            .in('language', ['te', 'en'])
+            .order('created_at', { ascending: false })
+            .range(offset, offset + pageSize - 1));
+        }
 
         if (error) throw error;
 

@@ -19,11 +19,22 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   try {
     const supabase = createClient(supabaseUrl, supabaseAnonKey);
-    const { data, error } = await supabase
+    // Published songs only; retry without the filter before the
+    // admin-features migration adds the status column.
+    let { data, error } = await supabase
       .from('songs')
       .select('id, created_at')
+      .eq('status', 'published')
       .order('created_at', { ascending: false })
       .limit(5000);
+
+    if (error) {
+      ({ data, error } = await supabase
+        .from('songs')
+        .select('id, created_at')
+        .order('created_at', { ascending: false })
+        .limit(5000));
+    }
 
     if (error || !data) return staticRoutes;
 

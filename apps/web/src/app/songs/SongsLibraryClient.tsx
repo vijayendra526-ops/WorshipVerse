@@ -349,13 +349,26 @@ export default function SongsLibraryClient({
       try {
         const supabase = createClient();
 
-        const { data, error: fetchError } = await supabase
+        // Published songs only. Before the admin-features migration runs
+        // there is no status column, so retry without the filter on error.
+        let { data, error: fetchError } = await supabase
           .from('songs')
           .select(
             'id, title, artist, language, lyrics, lyrics_transliteration, youtube_url, created_at'
           )
           .eq('language', language)
+          .eq('status', 'published')
           .order('created_at', { ascending: false });
+
+        if (fetchError) {
+          ({ data, error: fetchError } = await supabase
+            .from('songs')
+            .select(
+              'id, title, artist, language, lyrics, lyrics_transliteration, youtube_url, created_at'
+            )
+            .eq('language', language)
+            .order('created_at', { ascending: false }));
+        }
 
         if (fetchError) throw fetchError;
 
