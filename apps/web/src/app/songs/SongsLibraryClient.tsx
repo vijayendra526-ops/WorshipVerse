@@ -15,6 +15,8 @@ import {
   toRomanSearchQuery,
 } from '@/lib/indic-transliteration';
 
+import VerseOfDay from '@/components/VerseOfDay';
+
 import VoiceSearchForm from './VoiceSearchForm';
 import DownloadAllSongs from './DownloadAllSongs';
 import FavouriteButton from './FavouriteButton';
@@ -298,25 +300,48 @@ export default function SongsLibraryClient({
     <main className="min-h-screen bg-[#FAF6EE] text-[#2E1537]">
       {/* Masthead */}
       <header className="sticky top-0 z-30 border-b border-[#DDD2BE] bg-[#FAF6EE]">
-        <div className="mx-auto flex max-w-5xl items-center justify-between px-5 py-3.5 sm:px-8">
+        <div className="mx-auto max-w-5xl px-5 pt-3.5 sm:px-8">
           <Link href="/" className="font-serif text-xl font-bold tracking-tight">
             WorshipVerse
             <span className="mt-0.5 block text-[9px] font-sans font-medium tracking-[0.28em] text-[#A87F35] uppercase">
               Sharon A.G. Church
             </span>
           </Link>
-          <Link
-            href="/"
-            className="border-b border-[#A87F35] pb-0.5 text-sm font-medium hover:text-[#6B2D4F]"
+          {/* Menu */}
+          <nav
+            aria-label="Main"
+            className="mt-2 flex flex-wrap gap-x-2.5 gap-y-0.5 sm:gap-x-6"
           >
-            Home
-          </Link>
+            {[
+              { label: 'Songs', href: '/', current: true },
+              { label: 'Favourites', href: '/favourites', current: false },
+              { label: 'Playlists', href: '/playlists', current: false },
+              { label: 'Download', href: '/download', current: false },
+              { label: 'Sign In', href: '/login', current: false },
+            ].map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                aria-current={item.current ? 'page' : undefined}
+                className={`inline-flex min-h-[40px] items-center border-b-2 text-[10px] font-semibold tracking-[0.06em] uppercase sm:text-[11px] sm:tracking-[0.14em] ${
+                  item.current
+                    ? 'border-[#A87F35] text-[#2E1537]'
+                    : 'border-transparent text-[#8A7A68] hover:text-[#2E1537]'
+                }`}
+              >
+                {item.label}
+              </Link>
+            ))}
+          </nav>
         </div>
       </header>
 
-      <section className="mx-auto min-h-[75vh] max-w-5xl px-5 py-10 sm:px-8 sm:py-14">
+      <section className="mx-auto min-h-[75vh] max-w-5xl px-5 py-8 sm:px-8 sm:py-12">
+        {/* Verse of the Day */}
+        <VerseOfDay />
+
         {/* Heading */}
-        <p className="text-[11px] font-semibold tracking-[0.22em] text-[#A87F35] uppercase">
+        <p className="mt-8 text-[11px] font-semibold tracking-[0.22em] text-[#A87F35] uppercase">
           {isTelugu ? 'పాటల సూచిక' : 'Song index'}
         </p>
         <div className="mt-3 flex flex-wrap items-end justify-between gap-4 border-b-2 border-[#2E1537] pb-5">
@@ -341,7 +366,7 @@ export default function SongsLibraryClient({
         {/* Language tabs */}
         <div className="mt-6 flex gap-8 border-b border-[#DDD2BE]">
           <Link
-            href="/songs?language=te"
+            href="/?language=te"
             aria-current={isTelugu ? 'page' : undefined}
             className={`-mb-px border-b-2 pb-2.5 text-base ${
               isTelugu
@@ -352,7 +377,7 @@ export default function SongsLibraryClient({
             తెలుగు
           </Link>
           <Link
-            href="/songs?language=en"
+            href="/?language=en"
             aria-current={!isTelugu ? 'page' : undefined}
             className={`-mb-px border-b-2 pb-2.5 text-base ${
               !isTelugu
@@ -533,6 +558,26 @@ export default function SongsLibraryClient({
             Every song, a prayer. Every lyric, an offering.
           </p>
         </div>
+        <nav
+          aria-label="Footer"
+          className="mx-auto flex max-w-5xl flex-wrap gap-x-5 gap-y-1 px-5 pb-8 sm:px-8"
+        >
+          {[
+            { label: 'Songs', href: '/' },
+            { label: 'Favourites', href: '/favourites' },
+            { label: 'Playlists', href: '/playlists' },
+            { label: 'Download', href: '/download' },
+            { label: 'Sign In', href: '/login' },
+          ].map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              className="inline-flex min-h-[40px] items-center text-[11px] font-semibold tracking-[0.14em] text-[#8A7A68] uppercase hover:text-[#2E1537]"
+            >
+              {item.label}
+            </Link>
+          ))}
+        </nav>
       </footer>
     </main>
   );
