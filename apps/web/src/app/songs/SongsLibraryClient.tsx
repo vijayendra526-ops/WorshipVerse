@@ -98,8 +98,52 @@ export default function SongsLibraryClient({
   const [recentlyViewed, setRecentlyViewed] = useState<
     RecentlyViewedSong[]
   >([]);
+  const [userEmail, setUserEmail] = useState('');
+  const [signingOut, setSigningOut] = useState(false);
 
   const isTelugu = language === 'te';
+
+  // Track sign-in state so the menu can show My Account / Sign Out
+  // instead of Sign In once the user is signed in.
+  useEffect(() => {
+    const supabase = createClient();
+    let active = true;
+
+    supabase.auth.getUser().then(({ data }) => {
+      if (active) {
+        setUserEmail(data.user?.email ?? '');
+      }
+    });
+
+    const { data: listener } = supabase.auth.onAuthStateChange(
+      (_event, session) => {
+        if (active) {
+          setUserEmail(session?.user?.email ?? '');
+        }
+      }
+    );
+
+    return () => {
+      active = false;
+      listener.subscription.unsubscribe();
+    };
+  }, []);
+
+  async function handleSignOut() {
+    if (signingOut) return;
+    setSigningOut(true);
+
+    const supabase = createClient();
+    const { error } = await supabase.auth.signOut();
+
+    if (error) {
+      alert(error.message);
+      setSigningOut(false);
+      return;
+    }
+
+    window.location.href = '/';
+  }
 
   // Keep search synchronized with URL updates.
   useEffect(() => {
@@ -381,7 +425,9 @@ export default function SongsLibraryClient({
               { label: 'Favourites', href: '/favourites', current: false },
               { label: 'Playlists', href: '/playlists', current: false },
               { label: 'Download', href: '/download', current: false },
-              { label: 'Sign In', href: '/login', current: false },
+              userEmail
+                ? { label: 'My Account', href: '/profile', current: false }
+                : { label: 'Sign In', href: '/login', current: false },
             ].map((item) => (
               <Link
                 key={item.href}
@@ -396,6 +442,16 @@ export default function SongsLibraryClient({
                 {item.label}
               </Link>
             ))}
+            {userEmail && (
+              <button
+                type="button"
+                onClick={handleSignOut}
+                disabled={signingOut}
+                className="inline-flex min-h-[40px] items-center border-b-2 border-transparent text-[10px] font-semibold tracking-[0.06em] text-[#8A7A68] uppercase hover:text-[#2E1537] disabled:opacity-60 sm:text-[11px] sm:tracking-[0.14em]"
+              >
+                {signingOut ? 'Signing Out...' : 'Sign Out'}
+              </button>
+            )}
           </nav>
         </div>
       </header>
@@ -712,7 +768,9 @@ export default function SongsLibraryClient({
             { label: 'Favourites', href: '/favourites' },
             { label: 'Playlists', href: '/playlists' },
             { label: 'Download', href: '/download' },
-            { label: 'Sign In', href: '/login' },
+            userEmail
+              ? { label: 'My Account', href: '/profile' }
+              : { label: 'Sign In', href: '/login' },
           ].map((item) => (
             <Link
               key={item.href}
@@ -722,6 +780,16 @@ export default function SongsLibraryClient({
               {item.label}
             </Link>
           ))}
+          {userEmail && (
+            <button
+              type="button"
+              onClick={handleSignOut}
+              disabled={signingOut}
+              className="inline-flex min-h-[40px] items-center text-[11px] font-semibold tracking-[0.14em] text-[#8A7A68] uppercase hover:text-[#2E1537] disabled:opacity-60"
+            >
+              {signingOut ? 'Signing Out...' : 'Sign Out'}
+            </button>
+          )}
         </nav>
       </footer>
     </main>
