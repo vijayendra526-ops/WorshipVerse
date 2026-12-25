@@ -17,6 +17,14 @@ type Props = {
   id: string;
 };
 
+// OfflineSong plus the optional admin-features columns (present only after
+// the migration runs and the song is refreshed from Supabase).
+type SongDetail = OfflineSong & {
+  category?: string | null;
+  chords?: string | null;
+  musical_key?: string | null;
+};
+
 const DEFAULT_FONT_SIZE = 20;
 const MIN_FONT_SIZE = 14;
 const MAX_FONT_SIZE = 34;
@@ -102,7 +110,7 @@ function getSafeYouTubeUrl(value?: string | null): string | null {
 }
 
 export default function SongDetailClient({ id }: Props) {
-  const [song, setSong] = useState<OfflineSong | null>(null);
+  const [song, setSong] = useState<SongDetail | null>(null);
   const [loading, setLoading] = useState(true);
   const [offline, setOffline] = useState(false);
   const [error, setError] = useState('');
@@ -222,7 +230,7 @@ export default function SongDetailClient({ id }: Props) {
       setLoading(true);
       setError('');
 
-      let cachedSong: OfflineSong | null = null;
+      let cachedSong: SongDetail | null = null;
 
       try {
         cachedSong = await getOfflineSong(id);
@@ -252,18 +260,41 @@ export default function SongDetailClient({ id }: Props) {
       try {
         const supabase = createClient();
 
-        const { data, error: fetchError } = await supabase
+        // Published songs only, with category/chords/key. Before the
+        // admin-features migration those columns do not exist, so retry
+        // with the old column list — but only on a missing-column error,
+        // never when the song simply is not published/found.
+        const firstTry = await supabase
           .from('songs')
           .select(
-            'id, title, artist, language, lyrics, lyrics_transliteration, youtube_url, created_at'
+            'id, title, artist, language, lyrics, lyrics_transliteration, youtube_url, created_at, category, chords, musical_key'
           )
           .eq('id', id)
+          .eq('status', 'published')
           .single();
 
-        if (fetchError) throw fetchError;
-        if (!active) return;
+        let data: SongDetail | null = firstTry.data as SongDetail | null;
+        let fetchError = firstTry.error;
 
-        const latestSong = data as OfflineSong;
+        if (
+          fetchError &&
+          (fetchError.code === '42703' || fetchError.code === 'PGRST204')
+        ) {
+          const retry = await supabase
+            .from('songs')
+            .select(
+              'id, title, artist, language, lyrics, lyrics_transliteration, youtube_url, created_at'
+            )
+            .eq('id', id)
+            .single();
+          data = retry.data as SongDetail | null;
+          fetchError = retry.error;
+        }
+
+        if (fetchError) throw fetchError;
+        if (!active || !data) return;
+
+        const latestSong = data;
 
         try {
           await saveSong(latestSong);
@@ -468,6 +499,19 @@ export default function SongDetailClient({ id }: Props) {
             {offline ? '  ·  Available offline' : ''}
           </p>
 
+          {(song.category?.trim() || song.musical_key?.trim()) && (
+            <p className="mt-2 text-[11px] font-semibold tracking-[0.22em] text-[#A87F35] uppercase">
+              {[
+                song.category?.trim(),
+                song.musical_key?.trim()
+                  ? `Key ${song.musical_key.trim()}`
+                  : null,
+              ]
+                .filter(Boolean)
+                .join('  ·  ')}
+            </p>
+          )}
+
           <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
             {!offline && <FavouriteButton songId={song.id} />}
             <button
@@ -620,6 +664,16 @@ export default function SongDetailClient({ id }: Props) {
             )}
           </div>
         </div>
+
+        {/* Chords */}
+        {song.chords?.trim() && (
+          <section className="mx-auto mt-2 w-full max-w-3xl pb-10">
+            <h2 className={labelClass}>Chords</h2>
+            <pre className="mt-4 overflow-x-auto border border-[#DDD2BE] bg-[#FFFDF8] px-5 py-5 font-mono text-sm leading-6 whitespace-pre-wrap text-[#2E1537]">
+              {song.chords.trim()}
+            </pre>
+          </section>
+        )}
 
         {/* YouTube Player */}
         {youtubeVideoId && !offline && (

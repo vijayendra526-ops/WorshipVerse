@@ -20,11 +20,22 @@ export async function generateMetadata({
   try {
     const { id } = await params;
     const supabase = await createClient();
-    const { data, error } = await supabase
+    // Published songs only; retry without the filter before the
+    // admin-features migration adds the status column.
+    let { data, error } = await supabase
       .from('songs')
       .select('title, artist, language')
       .eq('id', id)
+      .eq('status', 'published')
       .maybeSingle();
+
+    if (error) {
+      ({ data, error } = await supabase
+        .from('songs')
+        .select('title, artist, language')
+        .eq('id', id)
+        .maybeSingle());
+    }
 
     if (error || !data?.title) return fallback;
 
