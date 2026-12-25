@@ -105,199 +105,204 @@ export default function ProfilePage() {
     }
   }
 
-  const backgroundStyle = {
-    backgroundImage:
-      "linear-gradient(rgba(36, 16, 63, 0.78), rgba(36, 16, 63, 0.88)), url('/images/worship-background.jpg')",
-  };
+  const labelClass =
+    'text-[11px] font-semibold uppercase tracking-[0.22em] text-[#A87F35]';
+  const focusClass =
+    'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A87F35]';
+  const inputClass =
+    'w-full border border-[#C9B995] bg-[#FFFDF8] px-4 py-3 text-sm text-[#2E1537] outline-none placeholder:text-[#B4A68E] focus:border-[#2E1537] focus:ring-1 focus:ring-[#2E1537]';
 
   if (loading) {
     return (
-      <main
-        className="flex min-h-screen items-center justify-center bg-cover bg-center text-white"
-        style={backgroundStyle}
-      >
-        Loading profile...
+      <main className="flex min-h-screen items-center justify-center bg-[#FAF6EE] px-5 text-[#2E1537]">
+        <p className="font-serif text-lg text-[#5C4A63] italic">
+          Loading profile...
+        </p>
       </main>
     );
   }
 
   const initial = name.trim()
     ? Array.from(name.trim())[0].toLocaleUpperCase()
-    : '♪';
+    : 'W';
 
   return (
-    <main
-      className="min-h-screen bg-fixed bg-cover bg-center bg-no-repeat text-white"
-      style={backgroundStyle}
-    >
-      <header className="border-b border-white/15 bg-[#24103F]/75 px-5 py-4 backdrop-blur-lg">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4">
-          <Link href="/" className="text-xl font-bold">
-            <span className="text-[#D8B66C]">Worship</span>Verse
+    <main className="min-h-screen bg-[#FAF6EE] text-[#2E1537]">
+      {/* Masthead */}
+      <header className="sticky top-0 z-30 border-b border-[#DDD2BE] bg-[#FAF6EE]">
+        <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-5 py-3.5 sm:px-8">
+          <Link
+            href="/"
+            className={`font-serif text-xl font-bold tracking-tight ${focusClass}`}
+          >
+            WorshipVerse
+            <span className="mt-0.5 block font-sans text-[9px] font-medium tracking-[0.28em] text-[#A87F35] uppercase">
+              Sharon A.G. Church
+            </span>
           </Link>
 
           <Link
             href="/"
-            className="rounded-xl border border-[#D8B66C]/50 px-4 py-2 text-sm font-semibold text-[#F1D99D] transition hover:bg-white/10"
+            className={`border-b border-[#A87F35] pb-0.5 text-sm font-medium hover:text-[#6B2D4F] ${focusClass}`}
           >
             Home
           </Link>
         </div>
       </header>
 
-      <section className="mx-auto max-w-3xl px-4 py-8 sm:px-6 sm:py-12">
-        <div className="mb-7">
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#D8B66C]">
-            Your WorshipVerse Account
-          </p>
-
-          <h1 className="mt-2 text-2xl font-bold sm:text-3xl">
+      <section className="mx-auto min-h-[75vh] max-w-3xl px-5 py-10 sm:px-8 sm:py-14">
+        <p className={labelClass}>Your WorshipVerse Account</p>
+        <div className="mt-3 border-b-2 border-[#2E1537] pb-5">
+          <h1 className="font-serif text-4xl font-bold tracking-tight sm:text-5xl">
             My Profile
           </h1>
-
-          <p className="mt-2 text-sm text-white/75">
+          <p className="mt-2 text-sm text-[#5C4A63]">
             Manage your personal details and account.
           </p>
         </div>
 
-        <div className="overflow-hidden rounded-3xl border border-[#E8E0D2]/70 bg-[#FAF8F4]/95 text-[#24103F] shadow-xl">
-          <div className="bg-gradient-to-r from-[#32165C] to-[#65409A] px-6 py-7 text-center text-white sm:px-8">
-            <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full border-4 border-[#D8B66C] bg-[#FAF8F4] text-3xl font-bold text-[#32165C] shadow-lg">
-              {initial}
-            </div>
-
-            <h2 className="mt-4 break-words text-xl font-bold">
-              {name.trim() || 'WorshipVerse Member'}
-            </h2>
-
-            <p className="mt-1 break-all text-sm text-white/75">
-              {email}
-            </p>
-
-            <span className="mt-3 inline-block rounded-full border border-[#D8B66C]/60 bg-white/10 px-4 py-1.5 text-xs font-semibold text-[#F1D99D]">
-              WorshipVerse Member
-            </span>
+        {/* Member */}
+        <div className="mt-10 flex flex-col items-center border border-[#DDD2BE] bg-[#FFFDF8] px-6 py-8 text-center sm:px-8">
+          <div
+            aria-hidden="true"
+            className="flex h-20 w-20 items-center justify-center bg-[#2E1537] font-serif text-3xl font-bold text-[#FAF6EE]"
+          >
+            {initial}
           </div>
 
-          <div className="p-5 sm:p-8">
-            <h3 className="text-lg font-bold text-[#32165C]">
-              Personal Information
-            </h3>
+          <h2 className="mt-4 font-serif text-2xl font-bold break-words">
+            {name.trim() || 'WorshipVerse Member'}
+          </h2>
 
-            <p className="mt-1 text-sm text-gray-500">
-              Update how your name appears on WorshipVerse.
-            </p>
+          <p className="mt-1 text-sm break-all text-[#5C4A63]">{email}</p>
 
-            <form onSubmit={saveProfile} className="mt-6 space-y-5">
-              <div>
-                <label
-                  htmlFor="profile-name"
-                  className="mb-2 block text-sm font-semibold"
-                >
-                  Display Name
-                </label>
+          <p className={`mt-4 ${labelClass}`}>WorshipVerse Member</p>
+        </div>
 
-                <input
-                  id="profile-name"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  maxLength={80}
-                  placeholder="Enter your name"
-                  autoComplete="name"
-                  className="w-full rounded-xl border border-[#E9E1D3] bg-white px-4 py-3 text-sm text-[#24103F] outline-none transition focus:border-[#65409A] focus:ring-2 focus:ring-[#65409A]/15"
-                />
-              </div>
+        {/* Personal information */}
+        <section className="mt-6 border border-[#DDD2BE] bg-[#FFFDF8] p-5 sm:p-8">
+          <h3 className="font-serif text-xl font-bold">
+            Personal Information
+          </h3>
 
-              <div>
-                <label
-                  htmlFor="profile-email"
-                  className="mb-2 block text-sm font-semibold"
-                >
-                  Email Address
-                </label>
+          <p className="mt-1 text-sm text-[#5C4A63]">
+            Update how your name appears on WorshipVerse.
+          </p>
 
-                <input
-                  id="profile-email"
-                  type="email"
-                  value={email}
-                  readOnly
-                  className="w-full rounded-xl border border-[#E9E1D3] bg-gray-100 px-4 py-3 text-sm text-gray-600"
-                />
-
-                <p className="mt-2 text-xs text-gray-500">
-                  Your registered email address cannot be edited here.
-                </p>
-              </div>
-
-              {message && (
-                <p
-                  role={hasError ? 'alert' : 'status'}
-                  className={`rounded-xl border p-3 text-sm ${
-                    hasError
-                      ? 'border-red-200 bg-red-50 text-red-700'
-                      : 'border-[#D8B66C]/50 bg-[#F4EFF9] text-[#65409A]'
-                  }`}
-                >
-                  {message}
-                </p>
-              )}
-
-              <button
-                type="submit"
-                disabled={saving || signingOut}
-                className="w-full rounded-xl bg-[#32165C] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#48247C] disabled:cursor-wait disabled:opacity-60"
+          <form onSubmit={saveProfile} className="mt-6 space-y-5">
+            <div>
+              <label
+                htmlFor="profile-name"
+                className={`mb-2 block ${labelClass}`}
               >
-                {saving ? 'Saving Changes...' : 'Save Changes'}
-              </button>
-            </form>
+                Display Name
+              </label>
 
-            <div className="mt-8 border-t border-[#E9E1D3] pt-6">
-              <h3 className="text-sm font-bold text-[#32165C]">
-                Quick Access
-              </h3>
-
-              <div className="mt-4 grid gap-3 sm:grid-cols-3">
-                <Link
-                  href="/favourites"
-                  className="rounded-xl border border-[#E9E1D3] bg-white px-4 py-4 text-center text-sm font-semibold transition hover:border-[#D8B66C] hover:bg-[#F4EFF9]"
-                >
-                  ♥ My Favourites
-                </Link>
-
-                <Link
-                  href="/playlists"
-                  className="rounded-xl border border-[#E9E1D3] bg-white px-4 py-4 text-center text-sm font-semibold transition hover:border-[#D8B66C] hover:bg-[#F4EFF9]"
-                >
-                  ♫ My Playlists
-                </Link>
-
-                <Link
-                  href="/settings"
-                  className="rounded-xl border border-[#E9E1D3] bg-white px-4 py-4 text-center text-sm font-semibold transition hover:border-[#D8B66C] hover:bg-[#F4EFF9]"
-                >
-                  âš™ Settings
-                </Link>
-              </div>
+              <input
+                id="profile-name"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                maxLength={80}
+                placeholder="Enter your name"
+                autoComplete="name"
+                className={inputClass}
+              />
             </div>
 
-            <div className="mt-8 border-t border-[#E9E1D3] pt-6">
-              <button
-                type="button"
-                onClick={signOut}
-                disabled={signingOut || saving}
-                className="w-full rounded-xl border border-red-200 bg-red-50 px-5 py-3 text-sm font-semibold text-red-600 transition hover:bg-red-100 disabled:opacity-50"
+            <div>
+              <label
+                htmlFor="profile-email"
+                className={`mb-2 block ${labelClass}`}
               >
-                {signingOut ? 'Signing Out...' : 'Sign Out'}
-              </button>
+                Email Address
+              </label>
+
+              <input
+                id="profile-email"
+                type="email"
+                value={email}
+                readOnly
+                className="w-full border border-[#DDD2BE] bg-[#F3ECDD] px-4 py-3 text-sm text-[#5C4A63]"
+              />
+
+              <p className="mt-2 text-xs text-[#8A7A68]">
+                Your registered email address cannot be edited here.
+              </p>
             </div>
-          </div>
+
+            {message && (
+              <p
+                role={hasError ? 'alert' : 'status'}
+                className={`border p-4 text-sm ${
+                  hasError
+                    ? 'border-[#D8A7A7] bg-[#F9EFEA] text-[#9B2C2C]'
+                    : 'border-[#DDD2BE] bg-[#F3ECDD] text-[#2E1537]'
+                }`}
+              >
+                {message}
+              </p>
+            )}
+
+            <button
+              type="submit"
+              disabled={saving || signingOut}
+              className={`min-h-[44px] w-full bg-[#2E1537] px-5 py-3 text-sm font-semibold text-[#FAF6EE] hover:bg-[#43204F] disabled:cursor-wait disabled:opacity-60 ${focusClass}`}
+            >
+              {saving ? 'Saving Changes...' : 'Save Changes'}
+            </button>
+          </form>
+        </section>
+
+        {/* Quick access */}
+        <section className="mt-6 border border-[#DDD2BE] bg-[#FFFDF8] p-5 sm:p-8">
+          <h3 className="font-serif text-xl font-bold">Quick Access</h3>
+
+          <ol className="mt-4 border-t border-[#DDD2BE]">
+            {[
+              ['My Favourites', '/favourites'],
+              ['My Playlists', '/playlists'],
+              ['Settings', '/settings'],
+            ].map(([label, href], index) => (
+              <li key={href} className="border-b border-[#E7DCC8]">
+                <Link
+                  href={href}
+                  className={`group flex min-h-[52px] items-center gap-4 py-3 ${focusClass}`}
+                >
+                  <span className="w-8 shrink-0 text-right font-serif text-sm text-[#A87F35] italic tabular-nums">
+                    {String(index + 1).padStart(2, '0')}
+                  </span>
+                  <span className="flex-1 font-serif text-lg font-bold group-hover:text-[#6B2D4F] group-hover:underline group-hover:underline-offset-4">
+                    {label}
+                  </span>
+                  <span aria-hidden="true" className="text-[#6B2D4F]">
+                    →
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        <div className="mt-6 border border-[#DDD2BE] bg-[#FFFDF8] p-5 sm:p-8">
+          <button
+            type="button"
+            onClick={signOut}
+            disabled={signingOut || saving}
+            className={`min-h-[44px] w-full border border-[#D8A7A7] px-5 py-3 text-sm font-semibold text-[#9B2C2C] hover:bg-[#F9EFEA] disabled:opacity-50 ${focusClass}`}
+          >
+            {signingOut ? 'Signing Out...' : 'Sign Out'}
+          </button>
         </div>
       </section>
 
-      <footer className="mt-12 border-t border-white/15 bg-[#24103F]/70 px-5 py-5 text-center text-xs text-white/65">
-        © 2026 WorshipVerse
+      <footer className="border-t border-[#DDD2BE]">
+        <div className="mx-auto flex max-w-5xl flex-col gap-2 px-5 py-8 sm:flex-row sm:items-baseline sm:justify-between sm:px-8">
+          <p className="font-serif text-lg font-bold">WorshipVerse</p>
+          <p className="text-xs text-[#8A7A68]">
+            © 2026 WorshipVerse · Sharon A.G. Church
+          </p>
+        </div>
       </footer>
     </main>
   );
 }
-

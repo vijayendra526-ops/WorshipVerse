@@ -304,20 +304,22 @@ export default function SongDetailClient({ id }: Props) {
     };
   }, [id]);
 
-  const pageBackground = {
-    backgroundImage:
-      "linear-gradient(rgba(36, 16, 63, 0.78), rgba(36, 16, 63, 0.88)), url('/images/worship-background.jpg')",
-  };
+  const labelClass =
+    'text-[11px] font-semibold uppercase tracking-[0.22em] text-[#A87F35]';
+  const focusClass =
+    'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A87F35]';
 
   if (loading) {
     return (
-      <main
-        className="flex min-h-screen items-center justify-center bg-[#24103F] bg-cover bg-center px-5"
-        style={pageBackground}
-      >
-        <div className="rounded-2xl border border-white/15 bg-white/10 px-8 py-6 text-center text-white shadow-xl backdrop-blur-md">
-          <div className="mx-auto mb-3 h-8 w-8 animate-spin rounded-full border-2 border-white/30 border-t-[#D8B66C]" />
-          <p className="text-sm font-medium">Loading song...</p>
+      <main className="flex min-h-screen items-center justify-center bg-[#FAF6EE] px-5 text-[#2E1537]">
+        <div className="text-center">
+          <div
+            aria-hidden="true"
+            className="mx-auto mb-4 h-8 w-8 animate-spin rounded-full border-2 border-[#DDD2BE] border-t-[#A87F35]"
+          />
+          <p className="font-serif text-lg text-[#5C4A63] italic">
+            Loading song...
+          </p>
         </div>
       </main>
     );
@@ -325,34 +327,31 @@ export default function SongDetailClient({ id }: Props) {
 
   if (!song) {
     return (
-      <main
-        className="flex min-h-screen flex-col items-center justify-center bg-[#24103F] bg-cover bg-center px-5 text-center"
-        style={pageBackground}
-      >
-        <div className="w-full max-w-md rounded-3xl border border-white/15 bg-white/10 p-8 text-white shadow-xl backdrop-blur-md">
-          <div className="mb-4 text-4xl text-[#D8B66C]">♪</div>
+      <main className="flex min-h-screen flex-col items-center justify-center bg-[#FAF6EE] px-5 py-12 text-center text-[#2E1537]">
+        <p className={labelClass}>WorshipVerse</p>
+        <h1 className="mt-3 font-serif text-4xl font-bold tracking-tight">
+          Song unavailable
+        </h1>
+        <div aria-hidden="true" className="mt-5 h-px w-14 bg-[#A87F35]" />
 
-          <h1 className="text-2xl font-bold">Song unavailable</h1>
+        <p className="mt-5 max-w-md text-sm leading-7 text-[#5C4A63]">
+          {error || 'This song could not be loaded.'}
+        </p>
 
-          <p className="mt-3 text-sm leading-6 text-white/75">
-            {error || 'This song could not be loaded.'}
-          </p>
+        <Link
+          href="/offline"
+          className={`mt-7 inline-flex min-h-[44px] items-center bg-[#2E1537] px-6 py-3 text-sm font-semibold text-[#FAF6EE] hover:bg-[#43204F] ${focusClass}`}
+        >
+          Open Offline Library
+        </Link>
 
+        <div>
           <Link
-            href="/offline"
-            className="mt-6 inline-flex rounded-xl bg-[#D8B66C] px-5 py-3 text-sm font-bold text-[#24103F] transition hover:bg-[#E8CD91]"
+            href="/songs"
+            className={`mt-4 inline-flex min-h-[40px] items-center border-b border-[#A87F35] pb-0.5 text-sm font-medium hover:text-[#6B2D4F] ${focusClass}`}
           >
-            Open Offline Library
+            ← Back to Songs
           </Link>
-
-          <div>
-            <Link
-              href="/songs"
-              className="mt-5 inline-block text-sm font-medium text-white/80 transition hover:text-[#D8B66C]"
-            >
-              ← Back to Songs
-            </Link>
-          </div>
         </div>
       </main>
     );
@@ -365,87 +364,66 @@ export default function SongDetailClient({ id }: Props) {
   const safeYouTubeUrl = getSafeYouTubeUrl(song.youtube_url);
 
   return (
-    <main
-      className="min-h-screen bg-[#24103F] bg-fixed bg-cover bg-center bg-no-repeat text-[#24103F]"
-      style={pageBackground}
-    >
-      {/* Header */}
-      <header className="sticky top-0 z-30 border-b border-white/10 bg-[#24103F]/85 px-4 py-3 text-white shadow-lg backdrop-blur-xl">
-        <div className="mx-auto flex max-w-5xl items-center justify-between gap-3">
+    <main className="min-h-screen bg-[#FAF6EE] text-[#2E1537]">
+      {/* Masthead */}
+      <header className="sticky top-0 z-30 border-b border-[#DDD2BE] bg-[#FAF6EE]">
+        <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-5 py-3.5 sm:px-8">
           <Link
             href={`/songs?language=${song.language}`}
-            className="flex items-center gap-2 text-sm font-medium text-white/85 transition hover:text-[#D8B66C]"
+            className={`flex min-h-[40px] items-center gap-2 text-sm font-medium hover:text-[#6B2D4F] ${focusClass}`}
           >
-            <span className="text-xl">←</span>
+            <span aria-hidden="true">←</span>
             <span>{isTelugu ? 'తిరిగి వెళ్లండి' : 'Back to Songs'}</span>
           </Link>
 
           <Link
             href="/"
-            className="shrink-0 text-lg font-bold tracking-wide text-white"
+            className={`shrink-0 text-right font-serif text-xl font-bold tracking-tight ${focusClass}`}
           >
-            <span className="mr-1 text-[#D8B66C]">✦</span>
             WorshipVerse
+            <span className="mt-0.5 block font-sans text-[9px] font-medium tracking-[0.28em] text-[#A87F35] uppercase">
+              Sharon A.G. Church
+            </span>
           </Link>
         </div>
       </header>
 
-      <section className="mx-auto flex min-h-[calc(100svh-60px)] max-w-5xl flex-col px-4 py-6 sm:px-8 sm:py-9">
-        {/* Song Information Card */}
-        <div className="rounded-3xl border border-white/50 bg-[#FAF8F4]/95 p-4 shadow-2xl backdrop-blur-md sm:p-6">
-          <div className="flex items-center gap-4 sm:gap-5">
-            <div className="h-20 w-20 shrink-0 overflow-hidden rounded-2xl border border-[#D8B66C]/50 shadow-md sm:h-24 sm:w-24">
-              <img
-                src="/images/worship-instruments.jpg"
-                alt="Worship instruments"
-                className="h-full w-full object-cover"
-              />
+      <section className="mx-auto flex min-h-[calc(100svh-73px)] max-w-5xl flex-col px-5 py-10 sm:px-8 sm:py-14">
+        {/* Hymn heading */}
+        <div className="text-center">
+          <p className={labelClass}>
+            {isTelugu ? 'తెలుగు ఆరాధన పాట' : 'WorshipVerse • Worship Song'}
+          </p>
+
+          <h1 className="mx-auto mt-4 max-w-3xl font-serif text-4xl leading-tight font-bold tracking-tight break-words sm:text-5xl">
+            {song.title}
+          </h1>
+
+          <div
+            aria-hidden="true"
+            className="mx-auto mt-6 h-px w-14 bg-[#A87F35]"
+          />
+
+          <p className="mt-5 text-xs font-medium tracking-[0.18em] text-[#5C4A63] uppercase">
+            {song.artist || 'WorshipVerse'}
+            {'  ·  '}
+            {isTelugu ? 'తెలుగు' : 'English'}
+            {offline ? '  ·  Available offline' : ''}
+          </p>
+
+          {!offline && (
+            <div className="mt-5 flex justify-center">
+              <FavouriteButton songId={song.id} />
             </div>
-
-            <div className="min-w-0 flex-1">
-              <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#9B7A3C] sm:text-xs">
-                {isTelugu ? 'తెలుగు ఆరాధన పాట' : 'WorshipVerse • Worship Song'}
-              </p>
-
-              <h1 className="mt-2 break-words text-xl font-bold leading-tight text-[#32165C] sm:text-3xl">
-                {song.title}
-              </h1>
-
-              <p className="mt-2 truncate text-sm text-gray-500">
-                {song.artist || 'WorshipVerse'}
-              </p>
-            </div>
-
-            {!offline && (
-              <div className="shrink-0 rounded-full border border-[#EAE5DC] bg-white p-2 shadow-sm">
-                <FavouriteButton songId={song.id} />
-              </div>
-            )}
-          </div>
-
-          <div className="mt-4 flex flex-wrap items-center gap-2">
-            <span className="rounded-full bg-[#32165C]/10 px-3 py-1 text-xs font-semibold text-[#32165C]">
-              {isTelugu ? 'తెలుగు' : 'English'}
-            </span>
-
-            {offline && (
-              <span className="rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-800">
-                <span className="mr-1">✓</span>
-                Available offline
-              </span>
-            )}
-          </div>
+          )}
         </div>
 
-        {/* Lyrics Card */}
-        <div className="mt-5 rounded-3xl border border-white/40 bg-[#FAF8F4]/95 p-4 shadow-2xl backdrop-blur-md sm:mt-6 sm:p-7">
-          <div className="mb-5 flex items-center justify-between gap-3">
-            <div className="flex items-center gap-3">
-              <span className="h-px w-7 bg-[#D8B66C]" />
-              <h2 className="text-xs font-bold uppercase tracking-[0.2em] text-[#9B7A3C]">
-                {isTelugu ? 'పాట సాహిత్యం' : 'Song Lyrics'}
-              </h2>
-            </div>
+        {/* Lyrics */}
+        <div className="mx-auto mt-12 w-full max-w-3xl">
+          <div className="flex items-center justify-between gap-3 border-b-2 border-[#2E1537] pb-4">
+            <h2 className={labelClass}>
+              {isTelugu ? 'పాట సాహిత్యం' : 'Song Lyrics'}
+            </h2>
 
             {/* Lyrics Font Controls */}
             <div ref={fontControlsRef} className="relative">
@@ -454,24 +432,24 @@ export default function SongDetailClient({ id }: Props) {
                 onClick={() => setFontControlsOpen((open) => !open)}
                 aria-label="Lyrics text settings"
                 aria-expanded={fontControlsOpen}
-                className="flex h-10 w-10 items-center justify-center rounded-full border border-[#E8E0D2] bg-white text-sm font-bold text-[#32165C] shadow-sm transition hover:border-[#D8B66C] hover:bg-[#F2EBDD]"
+                className={`flex h-11 w-11 items-center justify-center border border-[#C9B995] bg-[#FFFDF8] font-serif text-sm font-bold hover:bg-[#F3ECDD] ${focusClass}`}
               >
                 Aa
               </button>
 
               {fontControlsOpen && (
-                <div className="absolute right-0 top-12 z-40 flex items-center gap-1 rounded-2xl border border-[#E8E0D2] bg-white p-2 shadow-xl sm:gap-2 sm:p-3">
+                <div className="absolute top-12 right-0 z-40 flex items-center gap-1 border border-[#DDD2BE] bg-[#FFFDF8] p-2 sm:gap-2 sm:p-3">
                   <button
                     type="button"
                     onClick={decreaseFontSize}
                     disabled={fontSize <= MIN_FONT_SIZE}
                     aria-label="Decrease lyrics font size"
-                    className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#E8E0D2] text-lg font-bold text-[#32165C] transition hover:bg-[#FAF8F4] disabled:cursor-not-allowed disabled:opacity-30"
+                    className={`flex h-10 w-10 items-center justify-center border border-[#DDD2BE] font-serif text-base font-bold hover:bg-[#F3ECDD] disabled:cursor-not-allowed disabled:opacity-30 ${focusClass}`}
                   >
                     A−
                   </button>
 
-                  <span className="min-w-9 text-center text-xs font-semibold text-gray-500">
+                  <span className="min-w-9 text-center text-xs font-semibold text-[#8A7A68] tabular-nums">
                     {fontSize}px
                   </span>
 
@@ -480,7 +458,7 @@ export default function SongDetailClient({ id }: Props) {
                     onClick={increaseFontSize}
                     disabled={fontSize >= MAX_FONT_SIZE}
                     aria-label="Increase lyrics font size"
-                    className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#E8E0D2] text-lg font-bold text-[#32165C] transition hover:bg-[#FAF8F4] disabled:cursor-not-allowed disabled:opacity-30"
+                    className={`flex h-10 w-10 items-center justify-center border border-[#DDD2BE] font-serif text-base font-bold hover:bg-[#F3ECDD] disabled:cursor-not-allowed disabled:opacity-30 ${focusClass}`}
                   >
                     A+
                   </button>
@@ -490,7 +468,7 @@ export default function SongDetailClient({ id }: Props) {
                     onClick={resetFontSize}
                     aria-label="Reset lyrics font size"
                     title="Reset font size"
-                    className="rounded-lg px-2 py-2 text-xs font-semibold text-[#9B7A3C] transition hover:bg-[#FAF8F4]"
+                    className={`min-h-[40px] px-2 text-xs font-semibold text-[#6B2D4F] hover:underline hover:underline-offset-4 ${focusClass}`}
                   >
                     Reset
                   </button>
@@ -499,7 +477,7 @@ export default function SongDetailClient({ id }: Props) {
                     type="button"
                     onClick={() => setFontControlsOpen(false)}
                     aria-label="Close font settings"
-                    className="rounded-lg px-2 py-2 text-gray-400 transition hover:bg-gray-100 hover:text-gray-700"
+                    className={`flex h-10 w-10 items-center justify-center text-[#8A7A68] hover:bg-[#F3ECDD] hover:text-[#2E1537] ${focusClass}`}
                   >
                     ✕
                   </button>
@@ -508,90 +486,74 @@ export default function SongDetailClient({ id }: Props) {
             </div>
           </div>
 
-          {isTelugu ? (
-            <div>
-              {/* Lyrics Language Switcher */}
-              <div className="mb-6 flex justify-center">
-                <div className="inline-flex rounded-full border border-[#E8E0D2] bg-white p-1 shadow-sm">
-                  <button
-                    type="button"
-                    onClick={() => setLyricsView('te')}
-                    aria-pressed={lyricsView === 'te'}
-                    className={`rounded-full px-6 py-2.5 text-sm font-bold transition sm:px-8 ${
-                      lyricsView === 'te'
-                        ? 'bg-[#32165C] text-white shadow-sm'
-                        : 'text-[#32165C] hover:bg-[#FAF8F4]'
-                    }`}
-                  >
-                    తెలుగు
-                  </button>
+          {isTelugu && (
+            <div className="mt-6 flex justify-center gap-8 border-b border-[#DDD2BE]">
+              <button
+                type="button"
+                onClick={() => setLyricsView('te')}
+                aria-pressed={lyricsView === 'te'}
+                className={`-mb-px min-h-[44px] border-b-2 px-1 pb-2.5 text-base ${focusClass} ${
+                  lyricsView === 'te'
+                    ? 'border-[#A87F35] font-bold text-[#2E1537]'
+                    : 'border-transparent text-[#8A7A68] hover:text-[#2E1537]'
+                }`}
+              >
+                తెలుగు
+              </button>
 
-                  <button
-                    type="button"
-                    onClick={() => setLyricsView('en')}
-                    aria-pressed={lyricsView === 'en'}
-                    className={`rounded-full px-6 py-2.5 text-sm font-bold transition sm:px-8 ${
-                      lyricsView === 'en'
-                        ? 'bg-[#32165C] text-white shadow-sm'
-                        : 'text-[#32165C] hover:bg-[#FAF8F4]'
-                    }`}
-                  >
-                    English
-                  </button>
-                </div>
-              </div>
-
-              {/* Selected Lyrics */}
-              <div className="mx-auto max-w-3xl rounded-2xl border border-[#EAE5DC] bg-white/80 p-5 shadow-sm sm:p-9">
-                {lyricsView === 'te' ? (
-                  <p
-                    style={lyricsStyle}
-                    className="whitespace-pre-wrap break-words text-[#333333]"
-                  >
-                    {song.lyrics || 'సాహిత్యం అందుబాటులో లేదు.'}
-                  </p>
-                ) : (
-                  <p
-                    style={lyricsStyle}
-                    className="whitespace-pre-wrap break-words text-[#333333]"
-                  >
-                    {transliteration ||
-                      'English lyrics are not available yet.'}
-                  </p>
-                )}
-              </div>
+              <button
+                type="button"
+                onClick={() => setLyricsView('en')}
+                aria-pressed={lyricsView === 'en'}
+                className={`-mb-px min-h-[44px] border-b-2 px-1 pb-2.5 text-base ${focusClass} ${
+                  lyricsView === 'en'
+                    ? 'border-[#A87F35] font-bold text-[#2E1537]'
+                    : 'border-transparent text-[#8A7A68] hover:text-[#2E1537]'
+                }`}
+              >
+                English
+              </button>
             </div>
-          ) : (
-            <div className="mx-auto max-w-3xl rounded-2xl border border-[#EAE5DC] bg-white/80 p-5 shadow-sm sm:p-9">
+          )}
+
+          <div className="py-9 sm:py-11">
+            {isTelugu ? (
+              lyricsView === 'te' ? (
+                <p
+                  style={lyricsStyle}
+                  className="font-serif break-words whitespace-pre-wrap text-[#2E1537]"
+                >
+                  {song.lyrics || 'సాహిత్యం అందుబాటులో లేదు.'}
+                </p>
+              ) : (
+                <p
+                  style={lyricsStyle}
+                  className="font-serif break-words whitespace-pre-wrap text-[#2E1537]"
+                >
+                  {transliteration ||
+                    'English lyrics are not available yet.'}
+                </p>
+              )
+            ) : (
               <p
                 style={lyricsStyle}
-                className="whitespace-pre-wrap break-words text-[#333333]"
+                className="font-serif break-words whitespace-pre-wrap text-[#2E1537]"
               >
                 {song.lyrics || 'Lyrics are not available yet.'}
               </p>
-            </div>
-          )}
+            )}
+          </div>
         </div>
 
         {/* YouTube Player */}
         {youtubeVideoId && !offline && (
-          <section className="mt-5 rounded-3xl border border-white/20 bg-[#160B25]/90 p-4 text-white shadow-2xl backdrop-blur-md sm:mt-6 sm:p-6">
-            <div className="mb-4 flex items-center gap-3">
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#D8B66C]/15 text-lg text-[#D8B66C]">
-                ▶
-              </span>
+          <section className="mx-auto w-full max-w-3xl border-t border-[#DDD2BE] pt-10">
+            <p className={labelClass}>WorshipVerse</p>
+            <h2 className="mt-2 font-serif text-2xl font-bold">
+              {isTelugu ? 'పాట వినండి' : 'Watch & Listen'}
+            </h2>
 
-              <div>
-                <h2 className="text-sm font-bold">
-                  {isTelugu ? 'పాట వినండి' : 'Watch & Listen'}
-                </h2>
-                <p className="mt-0.5 text-xs text-white/55">
-                  WorshipVerse
-                </p>
-              </div>
-            </div>
-
-            <div className="aspect-video w-full overflow-hidden rounded-2xl bg-black shadow-lg">
+            <div className="mt-5 aspect-video w-full overflow-hidden border border-[#DDD2BE] bg-black">
               <iframe
                 key={youtubeVideoId}
                 src={`https://www.youtube-nocookie.com/embed/${youtubeVideoId}?rel=0`}
@@ -604,13 +566,13 @@ export default function SongDetailClient({ id }: Props) {
             </div>
 
             {safeYouTubeUrl && (
-              <p className="mt-3 text-center text-xs text-white/60">
+              <p className="mt-4 text-sm text-[#5C4A63]">
                 If the video cannot play here,{' '}
                 <a
                   href={safeYouTubeUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="font-semibold text-[#D8B66C] underline underline-offset-2 hover:text-white"
+                  className={`font-semibold text-[#6B2D4F] underline underline-offset-4 hover:text-[#2E1537] ${focusClass}`}
                 >
                   watch it on YouTube
                 </a>
@@ -622,8 +584,8 @@ export default function SongDetailClient({ id }: Props) {
 
         {/* Fallback when the URL is a YouTube link but no valid video ID was found */}
         {!youtubeVideoId && safeYouTubeUrl && !offline && (
-          <div className="mt-5 rounded-2xl border border-white/20 bg-[#160B25]/90 p-5 text-center text-white shadow-xl">
-            <p className="text-sm text-white/75">
+          <div className="mx-auto w-full max-w-3xl border border-[#DDD2BE] bg-[#FFFDF8] px-6 py-8 text-center">
+            <p className="font-serif text-lg text-[#5C4A63] italic">
               {isTelugu
                 ? 'ఈ పాటను YouTube లో వినండి'
                 : 'Listen to this song on YouTube'}
@@ -633,9 +595,8 @@ export default function SongDetailClient({ id }: Props) {
               href={safeYouTubeUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-3 inline-flex items-center justify-center gap-2 rounded-xl bg-[#D8B66C] px-5 py-3 text-sm font-bold text-[#24103F] transition hover:bg-[#E8CD91]"
+              className={`mt-5 inline-flex min-h-[44px] items-center justify-center border border-[#2E1537] px-6 py-3 text-sm font-semibold hover:bg-[#F3ECDD] ${focusClass}`}
             >
-              <span>▶</span>
               Watch on YouTube
             </a>
           </div>
@@ -643,18 +604,20 @@ export default function SongDetailClient({ id }: Props) {
 
         {/* Offline YouTube Notice */}
         {offline && song.youtube_url && (
-          <p className="mt-5 rounded-2xl border border-white/15 bg-white/10 px-4 py-3 text-center text-xs text-white/75">
+          <p className="mx-auto w-full max-w-3xl border border-[#DDD2BE] bg-[#F3ECDD] px-5 py-4 text-center text-xs leading-6 text-[#5C4A63]">
             YouTube requires an internet connection. Your downloaded lyrics
             are still available offline.
           </p>
         )}
 
         {/* Footer */}
-        <footer className="mt-auto pb-2 pt-8 text-center">
-          <p className="text-xs tracking-wide text-white/65">
-            WorshipVerse <span className="text-[#D8B66C]">✦</span> Every song,
-            a prayer.
-          </p>
+        <footer className="mt-auto pt-14 text-center">
+          <div className="border-t border-[#DDD2BE] pt-8">
+            <p className="font-serif text-lg font-bold">WorshipVerse</p>
+            <p className="mt-1 font-serif text-sm text-[#5C4A63] italic">
+              Every song, a prayer. Every lyric, an offering.
+            </p>
+          </div>
         </footer>
       </section>
     </main>

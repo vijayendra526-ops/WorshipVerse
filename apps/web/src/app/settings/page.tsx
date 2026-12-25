@@ -139,56 +139,57 @@ export default function SettingsPage() {
     }
   }
 
-  const backgroundStyle = {
-    backgroundImage:
-      "linear-gradient(rgba(36, 16, 63, 0.78), rgba(36, 16, 63, 0.88)), url('/images/worship-background.jpg')",
-  };
+  const labelClass =
+    "text-[11px] font-semibold uppercase tracking-[0.22em] text-[#A87F35]";
+  const focusClass =
+    "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A87F35]";
+  const inputClass =
+    "w-full border border-[#C9B995] bg-[#FFFDF8] px-4 py-3 text-sm text-[#2E1537] outline-none placeholder:text-[#B4A68E] focus:border-[#2E1537] focus:ring-1 focus:ring-[#2E1537]";
+  const sectionClass =
+    "border border-[#DDD2BE] bg-[#FFFDF8] p-5 text-[#2E1537] sm:p-8";
+  const primaryButtonClass = `min-h-[44px] bg-[#2E1537] px-6 py-3 text-sm font-semibold text-[#FAF6EE] hover:bg-[#43204F] disabled:opacity-50 ${focusClass}`;
 
   if (loading) {
     return (
-      <main
-        className="flex min-h-screen items-center justify-center bg-cover bg-center text-white"
-        style={backgroundStyle}
-      >
-        Loading account settings...
+      <main className="flex min-h-screen items-center justify-center bg-[#FAF6EE] px-5 text-[#2E1537]">
+        <p className="font-serif text-lg text-[#5C4A63] italic">
+          Loading account settings...
+        </p>
       </main>
     );
   }
 
   return (
-    <main
-      className="min-h-screen bg-fixed bg-cover bg-center bg-no-repeat text-white"
-      style={backgroundStyle}
-    >
-      <header className="border-b border-white/15 bg-[#24103F]/75 px-5 py-4 backdrop-blur-lg">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4">
-          <Link href="/" className="text-xl font-bold">
-            <span className="text-[#D8B66C]">
-              Worship
+    <main className="min-h-screen bg-[#FAF6EE] text-[#2E1537]">
+      {/* Masthead */}
+      <header className="sticky top-0 z-30 border-b border-[#DDD2BE] bg-[#FAF6EE]">
+        <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-5 py-3.5 sm:px-8">
+          <Link
+            href="/"
+            className={`font-serif text-xl font-bold tracking-tight ${focusClass}`}
+          >
+            WorshipVerse
+            <span className="mt-0.5 block font-sans text-[9px] font-medium tracking-[0.28em] text-[#A87F35] uppercase">
+              Sharon A.G. Church
             </span>
-            Verse
           </Link>
 
           <Link
             href="/profile"
-            className="rounded-xl border border-[#D8B66C]/50 px-4 py-2 text-sm font-semibold text-[#F1D99D] transition hover:bg-white/10"
+            className={`border-b border-[#A87F35] pb-0.5 text-sm font-medium hover:text-[#6B2D4F] ${focusClass}`}
           >
             My Profile
           </Link>
         </div>
       </header>
 
-      <section className="mx-auto max-w-3xl px-4 py-8 sm:px-6 sm:py-12">
-        <div className="mb-7">
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#D8B66C]">
-            WorshipVerse Account
-          </p>
-
-          <h1 className="mt-2 text-2xl font-bold sm:text-3xl">
+      <section className="mx-auto min-h-[75vh] max-w-3xl px-5 py-10 sm:px-8 sm:py-14">
+        <p className={labelClass}>WorshipVerse Account</p>
+        <div className="mt-3 border-b-2 border-[#2E1537] pb-5">
+          <h1 className="font-serif text-4xl font-bold tracking-tight sm:text-5xl">
             Account Settings
           </h1>
-
-          <p className="mt-2 text-sm text-white/75">
+          <p className="mt-2 text-sm text-[#5C4A63]">
             Manage your account information and security.
           </p>
         </div>
@@ -196,7 +197,7 @@ export default function SettingsPage() {
         {message && (
           <div
             role="status"
-            className="mb-5 rounded-xl border border-[#D8B66C]/50 bg-[#FAF8F4] p-4 text-sm text-[#32165C]"
+            className="mt-8 border border-[#DDD2BE] bg-[#F3ECDD] p-4 text-sm text-[#2E1537]"
           >
             {message}
           </div>
@@ -205,24 +206,26 @@ export default function SettingsPage() {
         {error && (
           <div
             role="alert"
-            className="mb-5 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
+            className="mt-8 border border-[#D8A7A7] bg-[#F9EFEA] p-4 text-sm text-[#9B2C2C]"
           >
             {error}
           </div>
         )}
 
-        <div className="space-y-5">
-          <section className="rounded-2xl border border-[#E8E0D2]/70 bg-[#FAF8F4]/95 p-5 text-[#24103F] shadow-xl sm:p-7">
-            <div className="mb-5 flex items-center gap-3">
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#F1E6CC] text-xl text-[#80601F]">
-                @
-              </div>
-
+        <div className="mt-10 space-y-6">
+          <section className={sectionClass}>
+            <div className="mb-5 flex items-baseline gap-4">
+              <span
+                aria-hidden="true"
+                className="font-serif text-lg text-[#A87F35] italic"
+              >
+                01
+              </span>
               <div>
-                <h2 className="text-lg font-bold text-[#32165C]">
+                <h2 className="font-serif text-xl font-bold">
                   Account Information
                 </h2>
-                <p className="text-xs text-gray-500">
+                <p className="mt-0.5 text-xs text-[#8A7A68]">
                   Your registered email address
                 </p>
               </div>
@@ -230,7 +233,7 @@ export default function SettingsPage() {
 
             <label
               htmlFor="current-email"
-              className="mb-2 block text-sm font-semibold"
+              className={`mb-2 block ${labelClass}`}
             >
               Current Email
             </label>
@@ -240,21 +243,23 @@ export default function SettingsPage() {
               type="email"
               value={email}
               readOnly
-              className="w-full rounded-xl border border-[#E9E1D3] bg-gray-100 px-4 py-3 text-sm text-gray-600"
+              className="w-full border border-[#DDD2BE] bg-[#F3ECDD] px-4 py-3 text-sm text-[#5C4A63]"
             />
           </section>
 
-          <section className="rounded-2xl border border-[#E8E0D2]/70 bg-[#FAF8F4]/95 p-5 text-[#24103F] shadow-xl sm:p-7">
-            <div className="mb-5 flex items-center gap-3">
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#F1E6CC] text-xl text-[#80601F]">
-                ✉
-              </div>
-
+          <section className={sectionClass}>
+            <div className="mb-5 flex items-baseline gap-4">
+              <span
+                aria-hidden="true"
+                className="font-serif text-lg text-[#A87F35] italic"
+              >
+                02
+              </span>
               <div>
-                <h2 className="text-lg font-bold text-[#32165C]">
+                <h2 className="font-serif text-xl font-bold">
                   Change Email Address
                 </h2>
-                <p className="text-xs text-gray-500">
+                <p className="mt-0.5 text-xs text-[#8A7A68]">
                   Update the email linked to your account
                 </p>
               </div>
@@ -264,7 +269,7 @@ export default function SettingsPage() {
               <div>
                 <label
                   htmlFor="new-email"
-                  className="mb-2 block text-sm font-semibold"
+                  className={`mb-2 block ${labelClass}`}
                 >
                   New Email Address
                 </label>
@@ -277,37 +282,39 @@ export default function SettingsPage() {
                   placeholder="Enter your new email"
                   autoComplete="email"
                   required
-                  className="w-full rounded-xl border border-[#E9E1D3] bg-white px-4 py-3 text-sm outline-none transition focus:border-[#65409A] focus:ring-2 focus:ring-[#65409A]/15"
+                  className={inputClass}
                 />
               </div>
 
               <button
                 type="submit"
                 disabled={savingEmail || savingPassword}
-                className="rounded-xl bg-[#32165C] px-6 py-3 text-sm font-bold text-white transition hover:bg-[#48247C] disabled:opacity-50"
+                className={primaryButtonClass}
               >
                 {savingEmail ? "Sending..." : "Update Email"}
               </button>
             </form>
 
-            <p className="mt-4 text-xs leading-5 text-gray-500">
+            <p className="mt-4 text-xs leading-5 text-[#8A7A68]">
               Supabase may require confirmation through your
               current and new email addresses, depending on
               your project's authentication settings.
             </p>
           </section>
 
-          <section className="rounded-2xl border border-[#E8E0D2]/70 bg-[#FAF8F4]/95 p-5 text-[#24103F] shadow-xl sm:p-7">
-            <div className="mb-5 flex items-center gap-3">
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#F1E6CC] text-xl text-[#80601F]">
-                🔒
-              </div>
-
+          <section className={sectionClass}>
+            <div className="mb-5 flex items-baseline gap-4">
+              <span
+                aria-hidden="true"
+                className="font-serif text-lg text-[#A87F35] italic"
+              >
+                03
+              </span>
               <div>
-                <h2 className="text-lg font-bold text-[#32165C]">
+                <h2 className="font-serif text-xl font-bold">
                   Change Password
                 </h2>
-                <p className="text-xs text-gray-500">
+                <p className="mt-0.5 text-xs text-[#8A7A68]">
                   Keep your account secure
                 </p>
               </div>
@@ -317,7 +324,7 @@ export default function SettingsPage() {
               <div>
                 <label
                   htmlFor="new-password"
-                  className="mb-2 block text-sm font-semibold"
+                  className={`mb-2 block ${labelClass}`}
                 >
                   New Password
                 </label>
@@ -332,7 +339,7 @@ export default function SettingsPage() {
                     minLength={8}
                     autoComplete="new-password"
                     required
-                    className="w-full rounded-xl border border-[#E9E1D3] bg-white px-4 py-3 pr-20 text-sm outline-none transition focus:border-[#65409A] focus:ring-2 focus:ring-[#65409A]/15"
+                    className={`${inputClass} pr-20`}
                   />
 
                   <button
@@ -343,7 +350,7 @@ export default function SettingsPage() {
                         ? "Hide new password"
                         : "Show new password"
                     }
-                    className="absolute inset-y-0 right-3 text-xs font-semibold text-[#65409A] hover:underline"
+                    className={`absolute inset-y-0 right-0 min-w-[56px] px-3 text-xs font-semibold text-[#6B2D4F] hover:underline hover:underline-offset-4 ${focusClass}`}
                   >
                     {showPassword ? "Hide" : "Show"}
                   </button>
@@ -353,7 +360,7 @@ export default function SettingsPage() {
               <div>
                 <label
                   htmlFor="confirm-password"
-                  className="mb-2 block text-sm font-semibold"
+                  className={`mb-2 block ${labelClass}`}
                 >
                   Confirm New Password
                 </label>
@@ -372,7 +379,7 @@ export default function SettingsPage() {
                     minLength={8}
                     autoComplete="new-password"
                     required
-                    className="w-full rounded-xl border border-[#E9E1D3] bg-white px-4 py-3 pr-20 text-sm outline-none transition focus:border-[#65409A] focus:ring-2 focus:ring-[#65409A]/15"
+                    className={`${inputClass} pr-20`}
                   />
 
                   <button
@@ -385,7 +392,7 @@ export default function SettingsPage() {
                         ? "Hide confirmation password"
                         : "Show confirmation password"
                     }
-                    className="absolute inset-y-0 right-3 text-xs font-semibold text-[#65409A] hover:underline"
+                    className={`absolute inset-y-0 right-0 min-w-[56px] px-3 text-xs font-semibold text-[#6B2D4F] hover:underline hover:underline-offset-4 ${focusClass}`}
                   >
                     {showConfirmPassword ? "Hide" : "Show"}
                   </button>
@@ -395,7 +402,7 @@ export default function SettingsPage() {
               <button
                 type="submit"
                 disabled={savingPassword || savingEmail}
-                className="rounded-xl bg-[#32165C] px-6 py-3 text-sm font-bold text-white transition hover:bg-[#48247C] disabled:opacity-50"
+                className={primaryButtonClass}
               >
                 {savingPassword
                   ? "Updating..."
@@ -403,7 +410,7 @@ export default function SettingsPage() {
               </button>
             </form>
 
-            <p className="mt-4 text-xs leading-5 text-gray-500">
+            <p className="mt-4 text-xs leading-5 text-[#8A7A68]">
               Choose a strong, unique password with at least
               8 characters. Supabase may require additional
               verification for sensitive account changes.
@@ -411,21 +418,25 @@ export default function SettingsPage() {
           </section>
         </div>
 
-        <div className="mt-7 text-center">
+        <div className="mt-8">
           <button
             type="button"
             onClick={() => router.back()}
-            className="text-sm font-semibold text-[#F1D99D] hover:underline"
+            className={`min-h-[40px] border-b border-[#A87F35] pb-0.5 text-sm font-medium hover:text-[#6B2D4F] ${focusClass}`}
           >
             ← Back
           </button>
         </div>
       </section>
 
-      <footer className="mt-12 border-t border-white/15 bg-[#24103F]/70 px-5 py-5 text-center text-xs text-white/65">
-        © 2026 WorshipVerse
+      <footer className="border-t border-[#DDD2BE]">
+        <div className="mx-auto flex max-w-5xl flex-col gap-2 px-5 py-8 sm:flex-row sm:items-baseline sm:justify-between sm:px-8">
+          <p className="font-serif text-lg font-bold">WorshipVerse</p>
+          <p className="text-xs text-[#8A7A68]">
+            © 2026 WorshipVerse · Sharon A.G. Church
+          </p>
+        </div>
       </footer>
     </main>
   );
 }
-
