@@ -10,7 +10,7 @@ import {
 } from 'react-native';
 import { supabase } from '../lib/supabase';
 
-export default function AuthScreen() {
+export default function AuthScreen({ onBack }: { onBack?: () => void } = {}) {
   const [isLogin, setIsLogin] = useState(true);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -68,6 +68,7 @@ export default function AuthScreen() {
 
   return (
     <View style={styles.container}>
+      {onBack ? (<TouchableOpacity onPress={onBack}><Text style={{color:'#32165C',marginBottom:12}}>{'< Songs'}</Text></TouchableOpacity>) : null}
       <Text style={styles.brand}>WorshipVerse</Text>
       <Text style={styles.tagline}>Every Song, A Prayer.</Text>
 

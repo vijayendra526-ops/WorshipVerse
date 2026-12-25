@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Alert } from 'react-native';
 import { supabase } from '../lib/supabase';
 import SongsScreen from './SongsScreen';
@@ -6,13 +6,21 @@ import ProfileScreen from './ProfileScreen';
 import FavouritesScreen from './FavouritesScreen';
 import PlaylistsScreen from './PlaylistsScreen';
 import SettingsScreen from './SettingsScreen';
+import AuthScreen from './AuthScreen';
 
 // Songs-first home, matching the web app: the library is the home screen,
 // with Favourites / Playlists / account / Sign Out in the menu.
 export default function HomeScreen() {
-  const [view, setView] = useState<'songs' | 'profile' | 'favourites' | 'playlists' | 'settings'>('songs');
+  const [view, setView] = useState<'songs' | 'auth' | 'profile' | 'favourites' | 'playlists' | 'settings'>('songs');
   const [browseKey, setBrowseKey] = useState(0);
+  const [signedIn, setSignedIn] = useState(false);
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data }) => setSignedIn(!!data.session));
+    const { data: l } = supabase.auth.onAuthStateChange((_e, s) => { setSignedIn(!!s); if (s) setView('songs'); });
+    return () => l.subscription.unsubscribe();
+  }, []);
 
+  if (view === 'auth') return <AuthScreen onBack={() => setView('songs')} />;
   if (view === 'profile') return <ProfileScreen onBack={() => setView('songs')} />;
   if (view === 'favourites') {
     return (
@@ -39,7 +47,7 @@ export default function HomeScreen() {
         { label: 'Playlists', onPress: () => setView('playlists') },
         { label: 'My Account', onPress: () => setView('profile') },
         { label: 'Settings', onPress: () => setView('settings') },
-        { label: 'Sign Out', onPress: handleSignOut },
+        signedIn ? { label: 'Sign Out', onPress: handleSignOut } : { label: 'Sign In', onPress: () => setView('auth') },
       ]}
     />
   );
