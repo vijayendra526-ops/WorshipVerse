@@ -2,7 +2,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { createClient } from '@/lib/supabase/client';
 import {
@@ -100,8 +100,35 @@ export default function SongsLibraryClient({
   >([]);
   const [userEmail, setUserEmail] = useState('');
   const [signingOut, setSigningOut] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
+  const moreRef = useRef<HTMLDivElement>(null);
 
   const isTelugu = language === 'te';
+
+  // "More" dropdown closes on outside click and Escape.
+  useEffect(() => {
+    if (!moreOpen) return;
+
+    function handlePointerDown(event: MouseEvent) {
+      if (
+        moreRef.current &&
+        !moreRef.current.contains(event.target as Node)
+      ) {
+        setMoreOpen(false);
+      }
+    }
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape') setMoreOpen(false);
+    }
+
+    document.addEventListener('mousedown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [moreOpen]);
 
   // Track sign-in state so the menu can show My Account / Sign Out
   // instead of Sign In once the user is signed in.
@@ -408,51 +435,71 @@ export default function SongsLibraryClient({
     <main className="min-h-screen bg-[#FAF6EE] text-[#2E1537]">
       {/* Masthead */}
       <header className="sticky top-0 z-30 border-b border-[#DDD2BE] bg-[#FAF6EE]">
-        <div className="mx-auto max-w-5xl px-5 pt-3.5 sm:px-8">
+        <div className="mx-auto flex max-w-5xl items-start justify-between gap-4 px-5 py-3.5 sm:px-8">
           <Link href="/" className="font-serif text-xl font-bold tracking-tight">
             WorshipVerse
             <span className="mt-0.5 block text-[9px] font-sans font-medium tracking-[0.28em] text-[#A87F35] uppercase">
               Sharon A.G. Church
             </span>
           </Link>
-          {/* Menu */}
-          <nav
-            aria-label="Main"
-            className="mt-2 flex flex-wrap gap-x-2.5 gap-y-0.5 sm:gap-x-6"
-          >
-            {[
-              { label: 'Songs', href: '/', current: true },
-              { label: 'Favourites', href: '/favourites', current: false },
-              { label: 'Playlists', href: '/playlists', current: false },
-              { label: 'Download', href: '/download', current: false },
-              userEmail
-                ? { label: 'My Account', href: '/profile', current: false }
-                : { label: 'Sign In', href: '/login', current: false },
-            ].map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                aria-current={item.current ? 'page' : undefined}
-                className={`inline-flex min-h-[40px] items-center border-b-2 text-[10px] font-semibold tracking-[0.06em] uppercase sm:text-[11px] sm:tracking-[0.14em] ${
-                  item.current
-                    ? 'border-[#A87F35] text-[#2E1537]'
-                    : 'border-transparent text-[#8A7A68] hover:text-[#2E1537]'
-                }`}
+
+          {/* More menu */}
+          <div ref={moreRef} className="relative shrink-0">
+            <button
+              type="button"
+              onClick={() => setMoreOpen((current) => !current)}
+              aria-haspopup="menu"
+              aria-expanded={moreOpen}
+              className="inline-flex min-h-[40px] items-center gap-2 border border-[#C9B995] bg-[#FFFDF8] px-4 text-[11px] font-semibold tracking-[0.14em] text-[#2E1537] uppercase hover:border-[#2E1537]"
+            >
+              More
+              <span aria-hidden="true" className="text-[9px] text-[#A87F35]">
+                {moreOpen ? '▲' : '▼'}
+              </span>
+            </button>
+
+            {moreOpen && (
+              <nav
+                aria-label="More"
+                role="menu"
+                className="absolute right-0 top-full z-40 mt-2 w-56 max-w-[calc(100vw-2.5rem)] border border-[#C9B995] bg-[#FFFDF8] py-1.5"
               >
-                {item.label}
-              </Link>
-            ))}
-            {userEmail && (
-              <button
-                type="button"
-                onClick={handleSignOut}
-                disabled={signingOut}
-                className="inline-flex min-h-[40px] items-center border-b-2 border-transparent text-[10px] font-semibold tracking-[0.06em] text-[#8A7A68] uppercase hover:text-[#2E1537] disabled:opacity-60 sm:text-[11px] sm:tracking-[0.14em]"
-              >
-                {signingOut ? 'Signing Out...' : 'Sign Out'}
-              </button>
+                {[
+                  { label: 'Favourites', href: '/favourites' },
+                  { label: 'Playlists', href: '/playlists' },
+                  { label: 'Download App', href: '/download' },
+                  userEmail
+                    ? { label: 'My Account', href: '/profile' }
+                    : { label: 'Sign In', href: '/login' },
+                  { label: 'Request a Song', href: '/request' },
+                ].map((item) => (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    role="menuitem"
+                    onClick={() => setMoreOpen(false)}
+                    className="flex min-h-[44px] items-center px-4 font-serif text-base text-[#2E1537] hover:bg-[#F3ECDD] hover:text-[#6B2D4F]"
+                  >
+                    {item.label}
+                  </Link>
+                ))}
+                {userEmail && (
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      setMoreOpen(false);
+                      void handleSignOut();
+                    }}
+                    disabled={signingOut}
+                    className="flex min-h-[44px] w-full items-center border-t border-[#DDD2BE] px-4 text-left font-serif text-base text-[#2E1537] hover:bg-[#F3ECDD] hover:text-[#6B2D4F] disabled:opacity-60"
+                  >
+                    {signingOut ? 'Signing Out...' : 'Sign Out'}
+                  </button>
+                )}
+              </nav>
             )}
-          </nav>
+          </div>
         </div>
       </header>
 
@@ -773,6 +820,7 @@ export default function SongsLibraryClient({
             userEmail
               ? { label: 'My Account', href: '/profile' }
               : { label: 'Sign In', href: '/login' },
+            { label: 'Request a Song', href: '/request' },
           ].map((item) => (
             <Link
               key={item.href}
