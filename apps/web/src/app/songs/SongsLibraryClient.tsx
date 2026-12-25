@@ -16,6 +16,10 @@ import {
 } from '@/lib/indic-transliteration';
 
 import VerseOfDay from '@/components/VerseOfDay';
+import {
+  readRecentlyViewed,
+  type RecentlyViewedSong,
+} from '@/lib/recently-viewed';
 
 import VoiceSearchForm from './VoiceSearchForm';
 import DownloadAllSongs from './DownloadAllSongs';
@@ -59,6 +63,26 @@ function isNewSong(createdAt?: string | null) {
   return ageMs >= 0 && ageMs <= 30 * 24 * 60 * 60 * 1000;
 }
 
+type SortMode = 'az' | 'latest' | 'oldest';
+
+function songTime(createdAt?: string | null) {
+  if (!createdAt) return null;
+  const time = new Date(createdAt).getTime();
+  return Number.isFinite(time) ? time : null;
+}
+
+// Christmas songs: title, Roman title, lyrics or transliteration
+// mentioning Christmas (variants normalised by normalizeSearchText).
+function isChristmasSong(song: OfflineSong) {
+  const haystack = [
+    normalizeSearchText(song.title),
+    normalizeSearchText(toRomanSearchQuery(song.title)),
+    normalizeSearchText(song.lyrics ?? ''),
+    normalizeSearchText(song.lyrics_transliteration ?? ''),
+  ].join(' ');
+  return haystack.includes('christmas') || haystack.includes('క్రిస్మస్');
+}
+
 export default function SongsLibraryClient({
   language,
   search,
@@ -69,6 +93,11 @@ export default function SongsLibraryClient({
   const [online, setOnline] = useState(true);
   const [manualSearch, setManualSearch] = useState(search);
   const [selectedLetter, setSelectedLetter] = useState('');
+  const [sortMode, setSortMode] = useState<SortMode>('az');
+  const [christmasOnly, setChristmasOnly] = useState(false);
+  const [recentlyViewed, setRecentlyViewed] = useState<
+    RecentlyViewedSong[]
+  >([]);
 
   const isTelugu = language === 'te';
 
@@ -80,6 +109,14 @@ export default function SongsLibraryClient({
   // Clear the letter filter when the language changes.
   useEffect(() => {
     setSelectedLetter('');
+    setChristmasOnly(false);
+  }, [language]);
+
+  // Device-local recently viewed songs for this language.
+  useEffect(() => {
+    setRecentlyViewed(
+      readRecentlyViewed().filter((item) => item.language === language)
+    );
   }, [language]);
 
   // Prepare original and Telugu-converted search terms.
@@ -149,12 +186,39 @@ export default function SongsLibraryClient({
     );
   }, [songs, isTelugu]);
 
+  const hasChristmasSongs = useMemo(
+    () => songs.some(isChristmasSong),
+    [songs]
+  );
+
   const filteredSongs = useMemo(() => {
-    if (!selectedLetter) return searchFilteredSongs;
-    return searchFilteredSongs.filter(
-      (song) => firstLetter(song.title) === selectedLetter
-    );
-  }, [searchFilteredSongs, selectedLetter]);
+    let result = searchFilteredSongs;
+    if (selectedLetter) {
+      result = result.filter(
+        (song) => firstLetter(song.title) === selectedLetter
+      );
+    }
+    if (christmasOnly) {
+      result = result.filter(isChristmasSong);
+    }
+    const sorted = [...result];
+    if (sortMode === 'az') {
+      sorted.sort((a, b) =>
+        a.title.localeCompare(b.title, isTelugu ? 'te' : 'en')
+      );
+    } else {
+      const direction = sortMode === 'latest' ? -1 : 1;
+      sorted.sort((a, b) => {
+        const timeA = songTime(a.created_at);
+        const timeB = songTime(b.created_at);
+        if (timeA === null && timeB === null) return 0;
+        if (timeA === null) return 1; // undated songs last
+        if (timeB === null) return -1;
+        return (timeA - timeB) * direction;
+      });
+    }
+    return sorted;
+  }, [searchFilteredSongs, selectedLetter, christmasOnly, sortMode, isTelugu]);
 
   // Load cached songs first, then refresh from Supabase.
   useEffect(() => {
@@ -442,9 +506,89 @@ export default function SongsLibraryClient({
           </div>
         )}
 
+        {/* Recently viewed (this device) */}
+        {!loading && recentlyViewed.length > 0 && (
+          <div className="mt-10">
+            <p className="text-[11px] font-semibold tracking-[0.22em] text-[#A87F35] uppercase">
+              {isTelugu ? 'ఇటీవల చూసినవి' : 'Recently viewed'}
+            </p>
+            <ol className="mt-2 flex flex-wrap gap-x-5 gap-y-1 border-y border-[#DDD2BE] py-2">
+              {recentlyViewed.map((item, index) => (
+                <li key={item.id}>
+                  <Link
+                    href={`/songs/${item.id}`}
+                    className="inline-flex min-h-[40px] items-baseline gap-2 font-serif text-base font-bold hover:text-[#6B2D4F] hover:underline hover:underline-offset-4"
+                  >
+                    <span className="text-sm text-[#A87F35] italic tabular-nums">
+                      {String(index + 1).padStart(2, '0')}
+                    </span>
+                    {item.title}
+                  </Link>
+                </li>
+              ))}
+            </ol>
+          </div>
+        )}
+
+        {/* Sort + Christmas filter */}
+        {!loading && songs.length > 1 && (
+          <div className="mt-10 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
+            <div className="flex flex-wrap items-baseline gap-x-2">
+              <span className="text-[11px] font-semibold tracking-[0.22em] text-[#A87F35] uppercase">
+                {isTelugu ? 'క్రమం' : 'Sort'}
+              </span>
+              {(
+                [
+                  { mode: 'az', label: isTelugu ? 'అక్షర క్రమం' : 'A–Z' },
+                  { mode: 'latest', label: isTelugu ? 'కొత్తవి' : 'Latest' },
+                  { mode: 'oldest', label: isTelugu ? 'పాతవి' : 'Oldest' },
+                ] as { mode: SortMode; label: string }[]
+              ).map((option, index) => (
+                <span key={option.mode} className="flex items-baseline gap-2">
+                  {index > 0 && <span className="text-[#C9B995]">·</span>}
+                  <button
+                    type="button"
+                    onClick={() => setSortMode(option.mode)}
+                    aria-pressed={sortMode === option.mode}
+                    className={`min-h-[40px] font-serif text-base ${
+                      sortMode === option.mode
+                        ? 'font-bold text-[#2E1537] underline decoration-[#A87F35] decoration-2 underline-offset-6'
+                        : 'text-[#8A7A68] hover:text-[#2E1537]'
+                    }`}
+                  >
+                    {option.label}
+                  </button>
+                </span>
+              ))}
+            </div>
+            {hasChristmasSongs && (
+              <button
+                type="button"
+                aria-pressed={christmasOnly}
+                onClick={() => {
+                  // Turning Christmas on clears search/letter so the
+                  // full Christmas list shows.
+                  if (!christmasOnly) {
+                    setManualSearch('');
+                    setSelectedLetter('');
+                  }
+                  setChristmasOnly((current) => !current);
+                }}
+                className={`min-h-[40px] font-serif text-base ${
+                  christmasOnly
+                    ? 'font-bold text-[#2E1537] underline decoration-[#A87F35] decoration-2 underline-offset-6'
+                    : 'text-[#8A7A68] hover:text-[#2E1537]'
+                }`}
+              >
+                {isTelugu ? 'క్రిస్మస్ పాటలు' : 'Christmas songs'}
+              </button>
+            )}
+          </div>
+        )}
+
         {/* Alphabet browse */}
         {!loading && letters.length > 1 && (
-          <div className="mt-10">
+          <div className="mt-4">
             <p className="text-[11px] font-semibold tracking-[0.22em] text-[#A87F35] uppercase">
               {isTelugu ? 'అక్షరం ద్వారా' : 'Browse by letter'}
             </p>
@@ -533,12 +677,13 @@ export default function SongsLibraryClient({
                   ? 'No songs found. Try another search.'
                   : 'No downloaded songs are available in this language.'}
               </p>
-              {(manualSearch || selectedLetter) && (
+              {(manualSearch || selectedLetter || christmasOnly) && (
                 <button
                   type="button"
                   onClick={() => {
                     setManualSearch('');
                     setSelectedLetter('');
+                    setChristmasOnly(false);
                   }}
                   className="mt-6 border border-[#2E1537] px-5 py-2.5 text-sm font-semibold hover:bg-[#F3ECDD]"
                 >
