@@ -50,3 +50,17 @@ Extraction step (chapter page → JSON with Telugu script + Roman + category) is
 done per chapter from the opened UECF page; garbled hymns are skipped, not guessed.
 Next chapters to extract: 2–13, 15, 18–20, 23–31 (hymns 1–305, 331–355, 407–482, 533–755),
 avoiding ranges already added via Olive Lyrics batches.
+
+## Bulk batch 002 (ready 2026-12-25 night, NOT run)
+- Live before batch: Telugu 245, English 20 (bulk-001 100 added).
+- `supabase/seed-bulk-002-1.sql` .. `-5.sql` — 20 each, 100 new Telugu songs total.
+  Hymns 517–631: remaining 15 from bulk-extracted-001 (517–532) + UECF chapters
+  23 (533–557), 24 (558–583), 25 (584–608), 26 (609–633).
+- Extracted 112 candidates in `scripts/bulk-extracted-002.json` (chapter files
+  bulk-002-ch23..26.json kept); 102 unique vs live titles, 0 already live,
+  10 duplicate-title variants dropped by title dedupe (538, 585, 587, 591, 592,
+  594, 595, 603, 613, 620). Leftover unique for next batch: 632, 633.
+- Skipped garbled/incomplete: 546, 581, 607, 617.
+- Categories in seed: Worship 73, Praise 25, Christmas 2.
+- After running all 5: expected Telugu 345, total 365.
+- Next chapters: 27–31 (hymns ~634–755), then 2–13, 15, 18–20.
