@@ -395,18 +395,18 @@ export default function SongManager({
   return (
     <div className="min-w-0 space-y-6">
       {/* Search and language filters */}
-      <section className="rounded-2xl border border-[#EAE2D7] bg-white p-4 shadow-sm sm:p-5">
+      <section className="border border-[#DDD2BE] bg-[#FFFDF8] text-[#2E1537] p-4 sm:p-5">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h3 className="flex items-center gap-2 text-sm font-bold text-[#32165C]">
+            <h3 className="flex items-center gap-2 font-serif text-lg font-bold">
               <Search
                 size={17}
-                className="text-[#A17B39]"
+                className="text-[#A87F35]"
               />
               Search Your Library
             </h3>
 
-            <p className="mt-1 text-xs text-gray-500">
+            <p className="mt-1 text-xs text-[#5C4A63]">
               Search Telugu titles using English or Telugu letters.
             </p>
           </div>
@@ -415,7 +415,7 @@ export default function SongManager({
             <button
               type="button"
               onClick={clearFilters}
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#88682D] hover:text-[#32165C]"
+              className="inline-flex min-h-[40px] items-center gap-1.5 px-1 text-xs font-semibold text-[#6B2D4F] hover:underline hover:underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A87F35]"
             >
               <RotateCcw size={14} />
               Reset Filters
@@ -426,7 +426,7 @@ export default function SongManager({
         <div className="relative">
           <Search
             size={19}
-            className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#A17B39]"
+            className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-[#A87F35]"
           />
 
           <input
@@ -439,7 +439,7 @@ export default function SongManager({
             placeholder="Try Yesayya, Krupa, యేసు..."
             aria-label="Search song titles"
             autoComplete="off"
-            className="w-full rounded-xl border border-[#E4DACC] bg-[#FAF8F4] py-3.5 pl-12 pr-12 text-sm text-[#32165C] outline-none transition placeholder:text-gray-400 focus:border-[#D8B66C] focus:ring-2 focus:ring-[#D8B66C]/20"
+            className="min-h-[48px] w-full border border-[#C9B995] bg-[#FFFDF8] py-3.5 pr-14 pl-12 text-sm text-[#2E1537] transition-colors outline-none placeholder:text-[#8A7A68] focus:border-[#2E1537] focus:ring-2 focus:ring-[#A87F35]/40"
           />
 
           {search && (
@@ -447,7 +447,7 @@ export default function SongManager({
               type="button"
               onClick={() => setSearch('')}
               aria-label="Clear search"
-              className="absolute right-3 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full text-gray-400 hover:bg-[#EEE6F4] hover:text-[#32165C]"
+              className="absolute top-1/2 right-2 flex h-10 w-10 -translate-y-1/2 items-center justify-center text-[#8A7A68] transition-colors hover:bg-[#F3ECDD] hover:text-[#2E1537] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A87F35]"
             >
               <X size={17} />
             </button>
@@ -471,10 +471,10 @@ export default function SongManager({
                 onClick={() =>
                   setFilter(option.value)
                 }
-                className={`rounded-full border px-4 py-2 text-xs font-semibold transition sm:text-sm ${
+                className={`min-h-[44px] border px-4 py-2.5 text-xs font-semibold transition-colors sm:text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A87F35] ${
                   selected
-                    ? 'border-[#32165C] bg-[#32165C] text-white'
-                    : 'border-[#E7DFD4] bg-[#FAF8F4] text-[#554463] hover:border-[#D8B66C]'
+                    ? 'border-[#2E1537] bg-[#2E1537] text-[#FAF6EE]'
+                    : 'border-[#DDD2BE] bg-[#FFFDF8] text-[#5C4A63] hover:border-[#A87F35] hover:bg-[#F3ECDD] hover:text-[#2E1537]'
                 }`}
               >
                 {option.label}
@@ -484,15 +484,15 @@ export default function SongManager({
         </div>
 
         <div
-          className="mt-4 border-t border-[#F0E9E1] pt-4 text-xs text-gray-500"
+          className="mt-4 border-t border-[#DDD2BE] pt-4 text-xs text-[#5C4A63]"
           aria-live="polite"
         >
           Showing{' '}
-          <span className="font-bold text-[#32165C]">
+          <span className="font-serif text-sm font-bold text-[#6B2D4F] tabular-nums">
             {filteredSongs.length}
           </span>{' '}
           of{' '}
-          <span className="font-bold text-[#32165C]">
+          <span className="font-serif text-sm font-bold text-[#6B2D4F] tabular-nums">
             {songs.length}
           </span>{' '}
           songs
@@ -506,10 +506,10 @@ export default function SongManager({
               ? 'alert'
               : 'status'
           }
-          className={`flex items-center justify-between gap-3 rounded-xl border p-4 text-sm ${
+          className={`flex items-center justify-between gap-3 border p-4 text-sm ${
             message.type === 'error'
-              ? 'border-red-200 bg-red-50 text-red-700'
-              : 'border-green-200 bg-green-50 text-green-800'
+              ? 'border-[#D8A7A7] bg-[#F9EFEA] text-[#9B2C2C]'
+              : 'border-[#A87F35] bg-[#F3ECDD] text-[#2E1537]'
           }`}
         >
           {message.text}
@@ -518,6 +518,7 @@ export default function SongManager({
             type="button"
             onClick={() => setMessage(null)}
             aria-label="Dismiss message"
+            className="flex h-10 w-10 shrink-0 items-center justify-center transition-colors hover:bg-[#FAF6EE] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A87F35]"
           >
             <X size={17} />
           </button>
@@ -527,22 +528,22 @@ export default function SongManager({
       {/* Results header */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h3 className="flex items-center gap-2 text-lg font-bold text-[#32165C]">
+          <h3 className="flex items-center gap-2 font-serif text-xl font-bold tracking-tight">
             <Library
               size={19}
-              className="text-[#A17B39]"
+              className="text-[#A87F35]"
             />
             Your Song Library
           </h3>
 
-          <p className="mt-1 text-xs text-gray-500">
+          <p className="mt-1 text-xs text-[#5C4A63]">
             Manage your published worship songs.
           </p>
         </div>
 
         <Link
           href="/admin/songs/new"
-          className="inline-flex items-center gap-2 rounded-xl bg-[#32165C] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#4B267C]"
+          className="inline-flex min-h-[44px] items-center gap-2 bg-[#2E1537] px-4 py-3 text-sm font-semibold text-[#FAF6EE] transition-colors hover:bg-[#43204F] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A87F35]"
         >
           <CirclePlus size={16} />
           Add Song
@@ -551,33 +552,33 @@ export default function SongManager({
 
       {/* Songs */}
       {filteredSongs.length > 0 ? (
-        <div className="overflow-hidden rounded-2xl border border-[#EAE2D7] bg-white shadow-sm">
-          <div className="divide-y divide-[#EEE7DC]">
+        <div className="border border-[#DDD2BE] bg-[#FFFDF8] text-[#2E1537]">
+          <div className="divide-y divide-[#DDD2BE]">
             {filteredSongs.map((song) => (
               <article
                 key={song.id}
-                className="p-4 transition hover:bg-[#FFFCF7] sm:px-5 sm:py-5"
+                className="p-4 transition-colors hover:bg-[#F3ECDD] sm:px-5 sm:py-5"
               >
                 <div className="flex flex-wrap items-start justify-between gap-4">
                   <div className="flex min-w-0 flex-1 items-start gap-3">
-                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#F1E9F7] text-[#7043A1]">
+                    <div className="shrink-0 pt-1 text-[#A87F35]">
                       <Music2 size={20} />
                     </div>
 
                     <div className="min-w-0 flex-1">
-                      <h4 className="break-words text-sm font-bold leading-6 text-[#32165C] sm:text-base">
+                      <h4 className="font-serif text-base leading-snug font-bold break-words sm:text-lg">
                         {song.title}
                       </h4>
 
                       <div className="mt-2 flex flex-wrap items-center gap-2">
-                        <span className="rounded-full bg-[#F7ECD5] px-2.5 py-1 text-[11px] font-semibold text-[#906A26]">
+                        <span className="inline-block border border-[#DDD2BE] bg-[#F3ECDD] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#6B2D4F]">
                           {song.language === 'te'
                             ? 'తెలుగు · Telugu'
                             : 'English'}
                         </span>
 
                         {song.created_at && (
-                          <span className="inline-flex items-center gap-1.5 text-[11px] text-gray-400">
+                          <span className="inline-flex items-center gap-1.5 text-[11px] text-[#8A7A68]">
                             <CalendarDays size={12} />
 
                             {new Date(
@@ -597,7 +598,7 @@ export default function SongManager({
                           href={song.youtube_url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-[#9A7434] hover:text-[#32165C]"
+                          className="mt-1 inline-flex min-h-[40px] items-center gap-1.5 text-xs font-semibold text-[#6B2D4F] hover:underline hover:underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A87F35]"
                         >
                           <ExternalLink size={16} />
                           Watch on YouTube
@@ -609,7 +610,7 @@ export default function SongManager({
                   <div className="flex w-full shrink-0 items-center gap-2 sm:w-auto">
                     <Link
                       href={`/admin/songs/${song.id}/edit`}
-                      className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg border border-[#DCD0E6] bg-[#F8F4FB] px-3.5 py-2.5 text-xs font-semibold text-[#32165C] hover:bg-[#EFE5F6] sm:flex-none"
+                      className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 border border-[#2E1537] px-3.5 py-2.5 text-xs font-semibold text-[#2E1537] transition-colors hover:bg-[#F3ECDD] sm:flex-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A87F35]"
                     >
                       <Pencil size={14} />
                       Edit
@@ -621,7 +622,7 @@ export default function SongManager({
                       onClick={() =>
                         handleDelete(song)
                       }
-                      className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg border border-red-200 bg-white px-3.5 py-2.5 text-xs font-semibold text-red-600 hover:bg-red-50 disabled:opacity-50 sm:flex-none"
+                      className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 border border-[#D8A7A7] bg-[#FFFDF8] px-3.5 py-2.5 text-xs font-semibold text-[#9B2C2C] transition-colors hover:bg-[#F9EFEA] disabled:opacity-50 sm:flex-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A87F35]"
                     >
                       {deletingId === song.id ? (
                         <>
@@ -645,19 +646,19 @@ export default function SongManager({
           </div>
         </div>
       ) : (
-        <div className="rounded-2xl border border-[#EAE2D7] bg-white px-5 py-12 text-center shadow-sm">
+        <div className="border border-dashed border-[#C9B995] bg-[#FFFDF8] px-5 py-12 text-center text-[#2E1537]">
           <Search
             size={30}
-            className="mx-auto text-[#A17B39]"
+            className="mx-auto text-[#A87F35]"
           />
 
-          <h3 className="mt-5 text-lg font-bold text-[#32165C]">
+          <h3 className="mt-5 font-serif text-2xl font-bold">
             {songs.length === 0
               ? 'Your library is empty'
               : 'No matching songs found'}
           </h3>
 
-          <p className="mt-2 text-sm text-gray-500">
+          <p className="mt-2 text-sm text-[#5C4A63]">
             {songs.length === 0
               ? 'Publish your first song to get started.'
               : 'Try a different spelling or language filter.'}
@@ -666,7 +667,7 @@ export default function SongManager({
           {songs.length === 0 ? (
             <Link
               href="/admin/songs/new"
-              className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#32165C] px-5 py-3 text-sm font-semibold text-white"
+              className="mt-5 inline-flex min-h-[44px] items-center gap-2 bg-[#2E1537] px-4 py-3 text-sm font-semibold text-[#FAF6EE] transition-colors hover:bg-[#43204F] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A87F35] px-5"
             >
               <CirclePlus size={16} />
               Publish First Song
@@ -675,7 +676,7 @@ export default function SongManager({
             <button
               type="button"
               onClick={clearFilters}
-              className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#32165C] px-5 py-3 text-sm font-semibold text-white"
+              className="mt-5 inline-flex min-h-[44px] items-center gap-2 bg-[#2E1537] px-4 py-3 text-sm font-semibold text-[#FAF6EE] transition-colors hover:bg-[#43204F] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A87F35] px-5"
             >
               <RotateCcw size={16} />
               Clear Filters

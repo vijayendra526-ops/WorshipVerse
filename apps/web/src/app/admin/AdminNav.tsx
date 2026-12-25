@@ -73,14 +73,14 @@ export default function AdminNav() {
             href={item.href}
             title={item.label}
             aria-current={active ? 'page' : undefined}
-            className={`relative flex flex-col items-center gap-2 rounded-xl border px-2 py-3 text-center text-[10px] font-semibold transition-all duration-200 md:flex-row md:gap-3 md:px-4 md:text-left md:text-sm ${
+            className={`relative flex min-h-[44px] flex-col items-center justify-center gap-2 border px-2 py-3 text-center text-[10px] font-medium tracking-[0.08em] uppercase transition-colors md:flex-row md:justify-start md:gap-3 md:px-4 md:text-left md:text-[12px] md:tracking-[0.14em] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A87F35] ${
               active
-                ? 'border-[#D8B66C]/35 bg-[#D8B66C]/15 text-[#F2D99B] shadow-sm'
-                : 'border-transparent text-white/65 hover:border-[#D8B66C]/20 hover:bg-white/[0.07] hover:text-white'
+                ? 'border-[#5C4A63] bg-[#43204F] text-[#FAF6EE]'
+                : 'border-transparent text-[#D9CBDD] hover:bg-[#43204F] hover:text-[#FAF6EE]'
             }`}
           >
             {active && (
-              <span className="absolute bottom-2 left-0 top-2 w-[3px] rounded-full bg-[#D8B66C]" />
+              <span className="absolute top-0 bottom-0 left-0 w-[3px] bg-[#D8B66C]" />
             )}
 
             <Icon

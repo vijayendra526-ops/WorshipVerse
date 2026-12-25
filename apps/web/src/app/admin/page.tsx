@@ -61,49 +61,43 @@ export default async function AdminPage() {
       value: totalSongs ?? 0,
       subtitle: 'Songs in your collection',
       icon: Library,
-      iconStyle: 'bg-[#EEE5F7] text-[#7043A1]',
-      accent: 'bg-[#7043A1]',
     },
     {
       label: 'Telugu Songs',
       value: teluguSongs ?? 0,
       subtitle: 'Telugu worship lyrics',
       icon: Music2,
-      iconStyle: 'bg-[#F7ECD5] text-[#A17B38]',
-      accent: 'bg-[#D8B66C]',
     },
     {
       label: 'English Songs',
       value: englishSongs ?? 0,
       subtitle: 'English worship lyrics',
       icon: Music2,
-      iconStyle: 'bg-[#E7EEF8] text-[#5277A2]',
-      accent: 'bg-[#7799C1]',
     },
   ];
 
   return (
-    <div className="min-w-0 text-white">
+    <div className="min-w-0 bg-[#FAF6EE] text-[#2E1537]">
       {/* Dashboard toolbar */}
-      <header className="border-b border-white/10 bg-[#24103F]/55 px-4 py-5 backdrop-blur-xl sm:px-7">
+      <header className="border-b border-[#DDD2BE] bg-[#FAF6EE] px-4 py-5 sm:px-7">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#D8B66C]">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#A87F35]">
               WorshipVerse / Administration
             </p>
 
-            <h1 className="mt-2 text-2xl font-bold tracking-tight sm:text-[29px]">
+            <h1 className="mt-2 font-serif text-3xl font-bold tracking-tight text-[#2E1537] sm:text-4xl">
               Dashboard
             </h1>
 
-            <p className="mt-1 text-xs text-white/50 sm:text-sm">
+            <p className="mt-1 text-sm text-[#5C4A63]">
               Manage your worship library in one place.
             </p>
           </div>
 
           <Link
             href="/admin/songs/new"
-            className="inline-flex items-center gap-2 rounded-xl bg-[#D8B66C] px-4 py-3 text-xs font-bold text-[#24103F] shadow-lg transition hover:bg-[#E9CB89] sm:text-sm"
+            className="inline-flex min-h-[44px] items-center gap-2 bg-[#2E1537] px-4 py-3 text-sm font-semibold text-[#FAF6EE] transition-colors hover:bg-[#43204F] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A87F35]"
           >
             <CirclePlus size={17} />
             Publish Song
@@ -113,37 +107,35 @@ export default async function AdminPage() {
 
       <div className="mx-auto max-w-[1180px] space-y-7 px-4 py-6 sm:px-7 sm:py-8">
         {/* Welcome */}
-        <section className="relative overflow-hidden rounded-2xl border border-[#D8B66C]/20 bg-gradient-to-r from-[#39205C] via-[#321950] to-[#27133F] p-5 shadow-xl sm:p-7">
-          <div className="pointer-events-none absolute -right-12 -top-16 h-44 w-44 rounded-full bg-[#D8B66C]/10 blur-3xl" />
-
-          <div className="relative flex items-center justify-between gap-5">
+        <section className="border border-[#DDD2BE] bg-[#FFFDF8] text-[#2E1537] border-t-2 border-t-[#A87F35] p-5 sm:p-6 sm:p-7">
+          <div className="flex items-center justify-between gap-5">
             <div className="min-w-0">
-              <div className="flex items-center gap-2 text-[#D8B66C]">
+              <div className="flex items-center gap-2 text-[#A87F35]">
                 <Sparkles size={15} />
-                <span className="text-[10px] font-bold uppercase tracking-[0.18em]">
+                <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#A87F35]">
                   WorshipVerse Studio
                 </span>
               </div>
 
-              <h2 className="mt-3 text-xl font-bold sm:text-2xl">
+              <h2 className="mt-3 font-serif text-2xl font-bold tracking-tight sm:text-3xl">
                 Welcome back!
               </h2>
 
-              <p className="mt-2 max-w-lg text-xs leading-6 text-white/65 sm:text-sm">
+              <p className="mt-2 max-w-lg text-sm leading-7 text-[#5C4A63]">
                 Your space to publish worship lyrics,
                 organize songs and inspire your community.
               </p>
 
               <Link
                 href="/admin/songs"
-                className="mt-4 inline-flex items-center gap-2 text-xs font-semibold text-[#F0D79B] hover:text-white"
+                className="mt-2 inline-flex min-h-[40px] items-center gap-2 text-sm font-semibold text-[#6B2D4F] hover:underline hover:underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A87F35]"
               >
                 Explore Library
                 <ArrowRight size={15} />
               </Link>
             </div>
 
-            <div className="relative hidden h-24 w-24 shrink-0 overflow-hidden rounded-2xl border border-[#D8B66C]/30 lg:block">
+            <div className="relative hidden h-24 w-24 shrink-0 overflow-hidden border border-[#DDD2BE] lg:block">
               <Image
                 src="/images/worship-instruments.jpg"
                 alt="Worship instruments"
@@ -159,52 +151,47 @@ export default async function AdminPage() {
         <section>
           <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
             <div>
-              <h2 className="text-lg font-bold">
+              <h2 className="font-serif text-xl font-bold tracking-tight">
                 Library Overview
               </h2>
-              <p className="mt-1 text-xs text-white/45">
+              <p className="mt-1 text-xs text-[#5C4A63]">
                 Live statistics from your song collection.
               </p>
             </div>
 
-            <span className="inline-flex items-center gap-2 text-[11px] text-[#D8B66C]/80">
+            <span className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#A87F35]">
               <Library size={14} />
               Song Library
             </span>
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-3">
+          <div className="grid gap-px border border-[#DDD2BE] bg-[#DDD2BE] sm:grid-cols-3">
             {stats.map((stat) => {
               const Icon = stat.icon;
 
               return (
                 <div
                   key={stat.label}
-                  className="relative overflow-hidden rounded-2xl border border-[#EAE2D7] bg-[#FAF8F4] p-5 text-[#24103F] shadow-lg transition hover:-translate-y-0.5"
+                  className="bg-[#FFFDF8] p-5 text-[#2E1537]"
                 >
-                  <div
-                    className={`absolute left-0 top-0 h-1 w-full ${stat.accent}`}
-                  />
 
                   <div className="flex items-start justify-between gap-3">
                     <div>
-                      <p className="text-xs font-semibold text-[#82758C]">
+                      <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#A87F35]">
                         {stat.label}
                       </p>
 
-                      <p className="mt-3 text-3xl font-extrabold tracking-tight text-[#32165C]">
+                      <p className="mt-3 font-serif text-4xl font-bold tracking-tight tabular-nums">
                         {stat.value}
                       </p>
                     </div>
 
-                    <div
-                      className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${stat.iconStyle}`}
-                    >
+                    <span className="shrink-0 text-[#A87F35]">
                       <Icon size={20} strokeWidth={1.8} />
-                    </div>
+                    </span>
                   </div>
 
-                  <p className="mt-3 text-[11px] text-gray-500">
+                  <p className="mt-3 text-xs text-[#5C4A63]">
                     {stat.subtitle}
                   </p>
                 </div>
@@ -215,74 +202,74 @@ export default async function AdminPage() {
 
         {/* Quick actions */}
         <section>
-          <h2 className="mb-4 text-lg font-bold">
+          <h2 className="mb-4 font-serif text-xl font-bold tracking-tight">
             Quick Actions
           </h2>
 
-          <div className="grid gap-4 xl:grid-cols-2">
+          <div className="grid gap-px border border-[#DDD2BE] bg-[#DDD2BE] xl:grid-cols-2">
             <Link
               href="/admin/songs"
-              className="group flex items-center gap-4 rounded-2xl border border-white/10 bg-white/[0.06] p-4 transition hover:border-[#D8B66C]/35 hover:bg-white/[0.10]"
+              className="group flex min-h-[44px] items-center gap-4 bg-[#FFFDF8] p-4 transition-colors hover:bg-[#F3ECDD] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A87F35]"
             >
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#D8B66C]/15 text-[#D8B66C]">
+              <span className="shrink-0 text-[#A87F35]">
                 <Music2 size={21} />
               </span>
 
               <div className="min-w-0 flex-1">
-                <h3 className="text-sm font-semibold">
+                <h3 className="font-serif text-base font-bold">
                   Manage Songs
                 </h3>
-                <p className="mt-1 text-xs text-white/45">
+                <p className="mt-1 text-xs text-[#5C4A63]">
                   Browse and organize your library.
                 </p>
               </div>
 
               <ChevronRight
                 size={17}
-                className="shrink-0 text-white/35 transition group-hover:translate-x-1"
+                className="shrink-0 text-[#8A7A68]"
               />
             </Link>
 
             <Link
               href="/admin/songs/new"
-              className="group flex items-center gap-4 rounded-2xl border border-white/10 bg-white/[0.06] p-4 transition hover:border-[#D8B66C]/35 hover:bg-white/[0.10]"
+              className="group flex min-h-[44px] items-center gap-4 bg-[#FFFDF8] p-4 transition-colors hover:bg-[#F3ECDD] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A87F35]"
             >
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#D8B66C]/15 text-[#D8B66C]">
+              <span className="shrink-0 text-[#A87F35]">
                 <CirclePlus size={21} />
               </span>
 
               <div className="min-w-0 flex-1">
-                <h3 className="text-sm font-semibold">
+                <h3 className="font-serif text-base font-bold">
                   Publish Song
                 </h3>
-                <p className="mt-1 text-xs text-white/45">
+                <p className="mt-1 text-xs text-[#5C4A63]">
                   Add new worship lyrics.
                 </p>
               </div>
 
               <ChevronRight
                 size={17}
-                className="shrink-0 text-white/35 transition group-hover:translate-x-1"
+                className="shrink-0 text-[#8A7A68]"
               />
             </Link>
           </div>
         </section>
 
         {/* Recent songs */}
-        <section className="overflow-hidden rounded-2xl border border-[#EAE2D7] bg-[#FAF8F4] text-[#24103F] shadow-xl">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#EAE3DA] px-5 py-5 sm:px-6">
+        <section className="border border-[#DDD2BE] bg-[#FFFDF8] text-[#2E1537]">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#DDD2BE] px-5 py-5 sm:px-6">
             <div>
-              <h2 className="text-lg font-bold text-[#32165C]">
+              <h2 className="font-serif text-xl font-bold tracking-tight">
                 Recently Published
               </h2>
-              <p className="mt-1 text-xs text-gray-500">
+              <p className="mt-1 text-xs text-[#5C4A63]">
                 Your five latest worship songs.
               </p>
             </div>
 
             <Link
               href="/admin/songs"
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[#F1E6CC] px-3 py-2 text-xs font-semibold text-[#80601F] hover:bg-[#EAD9B3]"
+              className="inline-flex min-h-[40px] items-center gap-1.5 border border-[#2E1537] px-3 py-2 text-xs font-semibold text-[#2E1537] transition-colors hover:bg-[#F3ECDD] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A87F35]"
             >
               View All
               <ArrowUpRight size={14} />
@@ -290,18 +277,18 @@ export default async function AdminPage() {
           </div>
 
           {songsError ? (
-            <p role="alert" className="p-6 text-sm text-red-700">
+            <p role="alert" className="p-6 text-sm text-[#9B2C2C]">
               Unable to load songs. Please refresh the page.
             </p>
           ) : recentSongs?.length ? (
-            <div className="divide-y divide-[#EAE3DA]">
+            <div className="divide-y divide-[#DDD2BE]">
               {recentSongs.map((song) => (
                 <div
                   key={song.id}
-                  className="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5 transition hover:bg-white sm:px-6"
+                  className="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5 transition-colors hover:bg-[#F3ECDD] sm:px-6"
                 >
                   <div className="flex min-w-0 items-center gap-3">
-                    <div className="relative h-11 w-11 shrink-0 overflow-hidden rounded-xl border border-[#E8DFD1]">
+                    <div className="relative h-11 w-11 shrink-0 overflow-hidden border border-[#DDD2BE]">
                       <Image
                         src="/images/worship-instruments.jpg"
                         alt="Worship song artwork"
@@ -312,11 +299,11 @@ export default async function AdminPage() {
                     </div>
 
                     <div className="min-w-0">
-                      <p className="break-words text-sm font-semibold text-[#32165C]">
+                      <p className="font-serif text-base font-bold break-words">
                         {song.title}
                       </p>
 
-                      <span className="mt-1 inline-block rounded-full bg-[#F1E6CC] px-2.5 py-0.5 text-[10px] font-semibold text-[#80601F]">
+                      <span className="mt-1.5 inline-block border border-[#DDD2BE] bg-[#F3ECDD] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#6B2D4F]">
                         {song.language === 'te'
                           ? 'తెలుగు'
                           : 'English'}
@@ -324,7 +311,7 @@ export default async function AdminPage() {
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-1.5 text-[11px] text-gray-500">
+                  <div className="flex items-center gap-1.5 text-[11px] text-[#8A7A68]">
                     <CalendarDays size={13} />
 
                     {song.created_at
@@ -345,20 +332,20 @@ export default async function AdminPage() {
             <div className="p-9 text-center">
               <Music2
                 size={30}
-                className="mx-auto text-[#A17B38]"
+                className="mx-auto text-[#A87F35]"
               />
 
-              <h3 className="mt-3 font-bold text-[#32165C]">
+              <h3 className="mt-3 font-serif text-xl font-bold">
                 Your Library Is Ready
               </h3>
 
-              <p className="mt-2 text-sm text-gray-500">
+              <p className="mt-2 text-sm text-[#5C4A63]">
                 Publish your first Telugu or English worship song.
               </p>
 
               <Link
                 href="/admin/songs/new"
-                className="mt-5 inline-flex rounded-xl bg-[#32165C] px-5 py-3 text-sm font-semibold text-white hover:bg-[#48247C]"
+                className="mt-5 inline-flex min-h-[44px] items-center gap-2 bg-[#2E1537] px-4 py-3 text-sm font-semibold text-[#FAF6EE] transition-colors hover:bg-[#43204F] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A87F35] px-5"
               >
                 Publish Your First Song
               </Link>
@@ -366,7 +353,7 @@ export default async function AdminPage() {
           )}
         </section>
 
-        <footer className="pb-4 text-center text-[11px] text-white/35">
+        <footer className="pb-4 text-center font-serif text-xs text-[#8A7A68] italic">
           WorshipVerse · Every Song, A Prayer. Every Verse, A Praise.
         </footer>
       </div>

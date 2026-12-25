@@ -35,17 +35,7 @@ export default async function AdminLayout({
   }
 
   return (
-    <div
-      className="min-h-screen text-white"
-      style={{
-        backgroundColor: '#24103F',
-        backgroundImage:
-          "linear-gradient(120deg, rgba(27,11,49,0.97), rgba(43,19,72,0.94)), url('/images/worship-background.jpg')",
-        backgroundSize: 'cover',
-        backgroundPosition: 'center',
-        backgroundAttachment: 'fixed',
-      }}
-    >
+    <div className="min-h-screen bg-[#FAF6EE] text-[#2E1537]">
       <div
         className="mx-auto min-h-screen max-w-[1600px]"
         style={{
@@ -56,7 +46,7 @@ export default async function AdminLayout({
       >
         {/* Permanent sidebar */}
         <aside
-          className="min-w-0 border-r border-white/10 bg-[#190C2D]/95"
+          className="min-w-0 border-r border-[#A87F35] bg-[#2E1537] text-[#FAF6EE]"
           style={{
             position: 'sticky',
             top: 0,
@@ -69,36 +59,36 @@ export default async function AdminLayout({
           {/* Branding */}
           <Link
             href="/admin"
-            className="flex items-center justify-center gap-3 px-2 py-7 md:justify-start md:px-5"
+            className="flex min-h-[44px] items-center justify-center gap-3 px-2 py-7 md:justify-start md:px-5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A87F35]"
           >
             <Image
               src="/images/worshipverse-logo.png"
               alt="WorshipVerse"
               width={44}
               height={44}
-              className="rounded-xl"
+              className="rounded-none"
             />
 
             <div className="hidden md:block">
-              <p className="font-bold">
+              <p className="font-serif text-lg leading-none font-bold tracking-tight">
                 <span className="text-[#D8B66C]">
                   Worship
                 </span>
                 Verse
               </p>
 
-              <p className="text-[10px] uppercase tracking-widest text-white/40">
+              <p className="mt-1 text-[9px] tracking-[0.28em] text-[#D9CBDD] uppercase">
                 Administration
               </p>
             </div>
           </Link>
 
-          <div className="mx-4 border-t border-white/10" />
+          <div className="mx-4 border-t border-[#A87F35]" />
 
           {/* Active navigation */}
           <Suspense
             fallback={
-              <div className="mt-7 px-4 text-xs text-white/40">
+              <div className="mt-7 px-4 text-xs text-[#D9CBDD]">
                 Loading navigation...
               </div>
             }
@@ -108,18 +98,18 @@ export default async function AdminLayout({
 
           {/* Footer */}
           <div className="mt-auto px-2 pb-6 md:px-4">
-            <div className="hidden rounded-xl border border-white/10 bg-white/5 p-4 md:block">
+            <div className="hidden border border-[#5C4A63] p-4 md:block">
               <div className="flex items-center gap-2 text-[#D8B66C]">
                 <ShieldCheck size={17} />
 
-                <span className="text-xs font-semibold">
+                <span className="text-[11px] font-semibold tracking-[0.14em] text-[#FAF6EE] uppercase">
                   {role === 'super_admin'
                     ? 'Super Administrator'
                     : 'Administrator'}
                 </span>
               </div>
 
-              <p className="mt-3 break-all text-xs text-white/50">
+              <p className="mt-3 break-all text-xs text-[#D9CBDD]">
                 {user.email}
               </p>
             </div>
@@ -127,11 +117,11 @@ export default async function AdminLayout({
             <Link
               href="/"
               title="View Website"
-              className="mt-4 flex items-center justify-center gap-3 rounded-xl px-2 py-3 text-white/60 transition hover:bg-white/10 hover:text-white md:justify-start md:px-4"
+              className="mt-4 flex min-h-[44px] items-center justify-center gap-3 px-2 py-3 text-[#D9CBDD] transition-colors hover:bg-[#43204F] hover:text-[#FAF6EE] md:justify-start md:px-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A87F35]"
             >
               <House size={18} className="shrink-0" />
 
-              <span className="hidden text-sm md:inline">
+              <span className="hidden text-[12px] font-medium tracking-[0.14em] uppercase md:inline">
                 View Website
               </span>
             </Link>
