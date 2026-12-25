@@ -24,6 +24,11 @@ type Song = {
   lyrics: string;
   lyrics_transliteration?: string | null;
   youtube_url: string | null;
+  category?: string | null;
+  chords?: string | null;
+  musical_key?: string | null;
+  status?: string | null;
+  created_at?: string | null;
 };
 
 type SongDetailsScreenProps = {
@@ -36,17 +41,30 @@ const COLORS = {
   purple: '#32165C',
   deepPurple: '#24103F',
   gold: '#D8B66C',
-  ivory: '#FAF8F4',
+  ivory: '#FAF6EE',
   white: '#FFFFFF',
   muted: '#77717F',
-  border: '#EEE9F2',
+  border: '#E3D9C6',
 };
 
-export default function SongDetailsScreen({
+export default function SongDetailsScreen(props: SongDetailsScreenProps) {
+  const [current, setCurrent] = useState(props.song);
+  return (
+    <SongDetailsInner
+      key={current.id}
+      {...props}
+      song={current}
+      onOpenSong={setCurrent}
+    />
+  );
+}
+
+function SongDetailsInner({
   song,
   onBack,
   onFavouriteChange,
-}: SongDetailsScreenProps) {
+  onOpenSong,
+}: SongDetailsScreenProps & { onOpenSong: (song: Song) => void }) {
   const [lyricsView, setLyricsView] = useState<'te' | 'en'>('te');
   const [fontSize, setFontSize] = useState(17);
 
@@ -109,6 +127,26 @@ export default function SongDetailsScreen({
       isActive = false;
     };
   }, [song.id]);
+
+  const [related, setRelated] = useState<Song[]>([]);
+
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      let query = supabase
+        .from('songs')
+        .select('id, title, artist, language, lyrics, lyrics_transliteration, youtube_url, category, chords, musical_key, status, created_at')
+        .eq('status', 'published')
+        .eq('language', song.language)
+        .neq('id', song.id)
+        .order('created_at', { ascending: false })
+        .limit(20);
+      if (song.category) query = query.eq('category', song.category);
+      const { data } = await query;
+      if (active) setRelated(((data ?? []) as Song[]).slice(0, 5));
+    })();
+    return () => { active = false; };
+  }, [song.id, song.language, song.category]);
 
   // Add or remove favourite
   async function toggleFavourite() {
@@ -386,6 +424,13 @@ export default function SongDetailsScreen({
             </Text>
           )}
 
+          {(song.category || song.musical_key) && (
+            <Text style={styles.categoryLine}>
+              {[song.category, song.musical_key ? `Key of ${song.musical_key}` : null]
+                .filter(Boolean).join('  ·  ').toUpperCase()}
+            </Text>
+          )}
+
           <View style={styles.languageBadge}>
             <Text style={styles.languageBadgeText}>
               {isTelugu ? 'తెలుగు SONG' : 'ENGLISH SONG'}
@@ -571,6 +616,26 @@ export default function SongDetailsScreen({
           </Text>
         </TouchableOpacity>
 
+        {!!song.chords && (
+          <View style={styles.chordsCard}>
+            <Text style={styles.chordsHeading}>CHORDS{song.musical_key ? ` · KEY OF ${song.musical_key.toUpperCase()}` : ''}</Text>
+            <Text selectable style={styles.chordsText}>{song.chords}</Text>
+          </View>
+        )}
+
+        {related.length > 0 && (
+          <View style={styles.relatedCard}>
+            <Text style={styles.chordsHeading}>RELATED SONGS</Text>
+            {related.map((r) => (
+              <TouchableOpacity key={r.id} style={styles.relatedRow}
+                onPress={() => onOpenSong(r)} activeOpacity={0.8}>
+                <Text style={styles.relatedTitle} numberOfLines={1}>{r.title}</Text>
+                <Text style={styles.relatedChevron}>›</Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+        )}
+
         {/* Footer */}
         <View style={styles.footer}>
           <Text style={styles.footerBrand}>
@@ -617,6 +682,7 @@ const styles = StyleSheet.create({
   },
 
   brand: {
+    fontFamily: 'serif',
     color: COLORS.gold,
     fontSize: 13,
     fontWeight: '800',
@@ -638,8 +704,8 @@ const styles = StyleSheet.create({
   musicIcon: {
     width: 76,
     height: 76,
-    borderRadius: 24,
-    backgroundColor: '#4A2C70',
+    borderRadius: 0,
+    backgroundColor: '#32165C',
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 22,
@@ -660,6 +726,7 @@ const styles = StyleSheet.create({
   },
 
   songTitle: {
+    fontFamily: 'serif',
     color: COLORS.white,
     fontSize: 26,
     fontWeight: '800',
@@ -677,7 +744,7 @@ const styles = StyleSheet.create({
   languageBadge: {
     borderWidth: 1,
     borderColor: COLORS.gold,
-    borderRadius: 20,
+    borderRadius: 0,
     paddingHorizontal: 15,
     paddingVertical: 7,
     marginTop: 18,
@@ -694,10 +761,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#4A2C70',
+    backgroundColor: '#32165C',
     borderWidth: 1,
     borderColor: COLORS.gold,
-    borderRadius: 25,
+    borderRadius: 0,
     paddingHorizontal: 20,
     paddingVertical: 11,
     marginTop: 22,
@@ -724,7 +791,7 @@ const styles = StyleSheet.create({
 
   lyricsCard: {
     backgroundColor: COLORS.white,
-    borderRadius: 20,
+    borderRadius: 0,
     marginHorizontal: 17,
     marginTop: 22,
     padding: 18,
@@ -739,12 +806,14 @@ const styles = StyleSheet.create({
   },
 
   lyricsHeading: {
+    fontFamily: 'serif',
     color: COLORS.purple,
     fontSize: 19,
     fontWeight: '800',
   },
 
   lyricsSubheading: {
+    fontFamily: 'serif',
     color: COLORS.muted,
     fontSize: 12,
     marginTop: 5,
@@ -758,7 +827,7 @@ const styles = StyleSheet.create({
   languageTabs: {
     flexDirection: 'row',
     backgroundColor: '#F4F0F7',
-    borderRadius: 12,
+    borderRadius: 0,
     padding: 4,
     marginTop: 20,
   },
@@ -767,7 +836,7 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingVertical: 11,
     alignItems: 'center',
-    borderRadius: 9,
+    borderRadius: 0,
   },
 
   activeLanguageTab: {
@@ -786,7 +855,7 @@ const styles = StyleSheet.create({
 
   fullScreenButton: {
     backgroundColor: '#F4F0F7',
-    borderRadius: 12,
+    borderRadius: 0,
     paddingVertical: 14,
     alignItems: 'center',
     marginTop: 20,
@@ -820,8 +889,8 @@ const styles = StyleSheet.create({
   sizeButton: {
     width: 35,
     height: 35,
-    borderRadius: 10,
-    backgroundColor: '#F1EAF8',
+    borderRadius: 0,
+    backgroundColor: '#FAF6EE',
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -857,7 +926,7 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.purple,
     marginHorizontal: 17,
     marginTop: 18,
-    borderRadius: 15,
+    borderRadius: 0,
     padding: 17,
     flexDirection: 'row',
     alignItems: 'center',
@@ -874,12 +943,14 @@ const styles = StyleSheet.create({
   },
 
   youtubeTitle: {
+    fontFamily: 'serif',
     color: COLORS.white,
     fontSize: 14,
     fontWeight: '800',
   },
 
   youtubeSubtitle: {
+    fontFamily: 'serif',
     color: '#DED3E9',
     fontSize: 11,
     marginTop: 4,
@@ -896,7 +967,7 @@ const styles = StyleSheet.create({
     padding: 16,
     borderWidth: 1,
     borderColor: '#D8C7E8',
-    borderRadius: 14,
+    borderRadius: 0,
     alignItems: 'center',
   },
 
@@ -913,6 +984,7 @@ const styles = StyleSheet.create({
   },
 
   footerBrand: {
+    fontFamily: 'serif',
     color: COLORS.purple,
     fontSize: 17,
     fontWeight: '800',
@@ -949,6 +1021,7 @@ const styles = StyleSheet.create({
   },
 
   fullScreenHeading: {
+    fontFamily: 'serif',
     color: COLORS.purple,
     fontSize: 13,
     fontWeight: '800',
@@ -958,8 +1031,8 @@ const styles = StyleSheet.create({
   closeButton: {
     width: 42,
     height: 42,
-    borderRadius: 21,
-    backgroundColor: '#F0EAF4',
+    borderRadius: 0,
+    backgroundColor: '#FAF6EE',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -971,6 +1044,7 @@ const styles = StyleSheet.create({
   },
 
   fullScreenSongTitle: {
+    fontFamily: 'serif',
     color: COLORS.purple,
     fontSize: 17,
     fontWeight: '800',
@@ -988,8 +1062,8 @@ const styles = StyleSheet.create({
 
   fullScreenLanguageTabs: {
     flexDirection: 'row',
-    backgroundColor: '#F0EAF4',
-    borderRadius: 12,
+    backgroundColor: '#FAF6EE',
+    borderRadius: 0,
     padding: 4,
     marginTop: 15,
     marginBottom: 12,
@@ -999,7 +1073,7 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     paddingVertical: 11,
-    borderRadius: 9,
+    borderRadius: 0,
   },
 
   fullScreenActiveTab: {
@@ -1047,8 +1121,8 @@ const styles = StyleSheet.create({
   fullScreenSizeButton: {
     width: 45,
     height: 42,
-    borderRadius: 12,
-    backgroundColor: '#F0EAF4',
+    borderRadius: 0,
+    backgroundColor: '#FAF6EE',
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -1064,4 +1138,31 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: '700',
   },
+  categoryLine: {
+    color: COLORS.gold, fontSize: 10, fontWeight: '800',
+    letterSpacing: 1.5, marginTop: 10,
+  },
+  chordsCard: {
+    marginHorizontal: 20, marginTop: 18, backgroundColor: COLORS.white,
+    borderWidth: 1, borderColor: '#E3D9C6', borderTopWidth: 2,
+    borderTopColor: COLORS.gold, padding: 16,
+  },
+  chordsHeading: {
+    fontFamily: 'serif',
+    color: '#B08A3C', fontSize: 10, fontWeight: '800', letterSpacing: 2,
+  },
+  chordsText: {
+    color: '#2B2135', fontSize: 15, lineHeight: 24, marginTop: 10,
+    fontFamily: 'monospace',
+  },
+  relatedCard: {
+    marginHorizontal: 20, marginTop: 18, backgroundColor: COLORS.white,
+    borderWidth: 1, borderColor: '#E3D9C6', padding: 16,
+  },
+  relatedRow: {
+    flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
+    paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: '#E3D9C6',
+  },
+  relatedTitle: { flex: 1, fontFamily: 'serif', fontSize: 16, color: '#2B2135' },
+  relatedChevron: { fontSize: 20, color: '#B08A3C' },
 });

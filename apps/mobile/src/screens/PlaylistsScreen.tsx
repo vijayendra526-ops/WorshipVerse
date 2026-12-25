@@ -78,7 +78,8 @@ export default function PlaylistsScreen({ onBack }: PlaylistsScreenProps) {
 
       supabase
         .from('songs')
-        .select('id, title, artist, language')
+        .select('id, title, artist, language, category, chords, musical_key, status')
+        .eq('status', 'published')
         .order('title'),
     ]);
 
@@ -310,7 +311,7 @@ export default function PlaylistsScreen({ onBack }: PlaylistsScreenProps) {
   if (loading) {
     return (
       <View style={styles.loadingContainer}>
-        <ActivityIndicator size="large" color="#65409A" />
+        <ActivityIndicator size="large" color="#32165C" />
         <Text style={styles.loadingText}>Loading playlists...</Text>
       </View>
     );
@@ -346,7 +347,7 @@ export default function PlaylistsScreen({ onBack }: PlaylistsScreenProps) {
             onChangeText={setPlaylistName}
             maxLength={60}
             placeholder="Enter playlist name"
-            placeholderTextColor="#999"
+            placeholderTextColor="#77717F"
             style={styles.input}
           />
 
@@ -519,7 +520,7 @@ export default function PlaylistsScreen({ onBack }: PlaylistsScreenProps) {
               onChangeText={setRenameValue}
               maxLength={60}
               placeholder="Enter new playlist name"
-              placeholderTextColor="#999"
+              placeholderTextColor="#77717F"
               style={styles.input}
               autoFocus
             />
@@ -552,13 +553,13 @@ export default function PlaylistsScreen({ onBack }: PlaylistsScreenProps) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#FAF8F4',
+    backgroundColor: '#FAF6EE',
   },
   loadingContainer: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#FAF8F4',
+    backgroundColor: '#FAF6EE',
   },
   loadingText: {
     marginTop: 12,
@@ -582,6 +583,7 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   headerTitle: {
+    fontFamily: 'serif',
     color: '#FFFFFF',
     fontSize: 19,
     fontWeight: 'bold',
@@ -603,12 +605,14 @@ const styles = StyleSheet.create({
     letterSpacing: 1.2,
   },
   title: {
+    fontFamily: 'serif',
     color: '#32165C',
     fontSize: 29,
     fontWeight: 'bold',
     marginTop: 8,
   },
   subtitle: {
+    fontFamily: 'serif',
     color: '#777',
     fontSize: 14,
     marginTop: 7,
@@ -616,15 +620,16 @@ const styles = StyleSheet.create({
   },
   createCard: {
     backgroundColor: '#FFFFFF',
-    borderRadius: 18,
+    borderRadius: 0,
     padding: 17,
     borderWidth: 1,
-    borderColor: '#E8E0D2',
+    borderColor: '#E3D9C6',
   },
   section: {
     marginTop: 25,
   },
   sectionTitle: {
+    fontFamily: 'serif',
     color: '#32165C',
     fontSize: 18,
     fontWeight: 'bold',
@@ -633,8 +638,8 @@ const styles = StyleSheet.create({
   input: {
     backgroundColor: '#FFFFFF',
     borderWidth: 1,
-    borderColor: '#E9E1D3',
-    borderRadius: 12,
+    borderColor: '#E3D9C6',
+    borderRadius: 0,
     paddingHorizontal: 14,
     paddingVertical: 13,
     color: '#24103F',
@@ -645,7 +650,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#32165C',
     paddingHorizontal: 18,
     paddingVertical: 13,
-    borderRadius: 12,
+    borderRadius: 0,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -660,16 +665,16 @@ const styles = StyleSheet.create({
   messageBox: {
     marginTop: 15,
     padding: 13,
-    borderRadius: 12,
-    backgroundColor: '#F4EFF9',
+    borderRadius: 0,
+    backgroundColor: '#FAF6EE',
   },
   messageText: {
-    color: '#65409A',
+    color: '#32165C',
     fontSize: 13,
   },
   emptyCard: {
     backgroundColor: '#FFFFFF',
-    borderRadius: 15,
+    borderRadius: 0,
     borderWidth: 1,
     borderStyle: 'dashed',
     borderColor: '#D8B66C',
@@ -683,14 +688,14 @@ const styles = StyleSheet.create({
   },
   playlistCard: {
     backgroundColor: '#FFFFFF',
-    borderRadius: 15,
+    borderRadius: 0,
     borderWidth: 1,
-    borderColor: '#E8E0D2',
+    borderColor: '#E3D9C6',
     padding: 15,
     marginBottom: 11,
   },
   selectedPlaylistCard: {
-    borderColor: '#65409A',
+    borderColor: '#32165C',
     borderWidth: 2,
   },
   playlistMain: {
@@ -702,7 +707,7 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
   },
   dateText: {
-    color: '#999',
+    color: '#77717F',
     fontSize: 11,
     marginTop: 5,
   },
@@ -712,7 +717,7 @@ const styles = StyleSheet.create({
     marginTop: 7,
   },
   renameText: {
-    color: '#65409A',
+    color: '#32165C',
     fontSize: 13,
     fontWeight: 'bold',
   },
@@ -723,21 +728,22 @@ const styles = StyleSheet.create({
   },
   detailsCard: {
     backgroundColor: '#FFFFFF',
-    borderRadius: 18,
+    borderRadius: 0,
     borderWidth: 1,
-    borderColor: '#E8E0D2',
+    borderColor: '#E3D9C6',
     padding: 17,
     marginTop: 25,
   },
   detailsSubtitle: {
+    fontFamily: 'serif',
     color: '#888',
     fontSize: 13,
     marginTop: -5,
     marginBottom: 15,
   },
   songRow: {
-    backgroundColor: '#FAF8F4',
-    borderRadius: 12,
+    backgroundColor: '#FAF6EE',
+    borderRadius: 0,
     padding: 12,
     marginBottom: 9,
     flexDirection: 'row',
@@ -749,6 +755,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   songTitle: {
+    fontFamily: 'serif',
     color: '#32165C',
     fontSize: 14,
     fontWeight: '600',
@@ -760,7 +767,7 @@ const styles = StyleSheet.create({
   },
   addSongsSection: {
     borderTopWidth: 1,
-    borderTopColor: '#E9E1D3',
+    borderTopColor: '#E3D9C6',
     marginTop: 20,
     paddingTop: 18,
   },
@@ -772,12 +779,12 @@ const styles = StyleSheet.create({
     padding: 11,
     borderWidth: 1,
     borderColor: '#F0EBE3',
-    borderRadius: 11,
+    borderRadius: 0,
     marginBottom: 8,
   },
   addButton: {
     backgroundColor: '#32165C',
-    borderRadius: 9,
+    borderRadius: 0,
     paddingHorizontal: 13,
     paddingVertical: 9,
   },
@@ -808,11 +815,12 @@ const styles = StyleSheet.create({
   },
   modalCard: {
     width: '100%',
-    backgroundColor: '#FAF8F4',
-    borderRadius: 18,
+    backgroundColor: '#FAF6EE',
+    borderRadius: 0,
     padding: 20,
   },
   modalTitle: {
+    fontFamily: 'serif',
     color: '#32165C',
     fontSize: 19,
     fontWeight: 'bold',
@@ -829,7 +837,7 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
   },
   cancelButtonText: {
-    color: '#65409A',
+    color: '#32165C',
     fontWeight: '600',
   },
 });

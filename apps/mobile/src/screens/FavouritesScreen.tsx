@@ -19,7 +19,13 @@ type Song = {
   artist: string | null;
   language: string;
   lyrics: string;
+  lyrics_transliteration?: string | null;
   youtube_url: string | null;
+  category?: string | null;
+  chords?: string | null;
+  musical_key?: string | null;
+  status?: string | null;
+  created_at?: string | null;
 };
 
 type FavouriteRow = {
@@ -69,7 +75,13 @@ export default function FavouritesScreen({
             artist,
             language,
             lyrics,
-            youtube_url
+            lyrics_transliteration,
+            youtube_url,
+            category,
+            chords,
+            musical_key,
+            status,
+            created_at
           )
         `)
         .eq('user_id', user.id)
@@ -90,7 +102,7 @@ export default function FavouritesScreen({
         return Array.isArray(item.songs) ? item.songs : [item.songs];
       });
 
-      setSongs(favouriteSongs);
+      setSongs(favouriteSongs.filter((song) => !song.status || song.status === 'published'));
       setLoading(false);
     }
 
@@ -286,7 +298,7 @@ export default function FavouritesScreen({
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
-    backgroundColor: '#FAF8F4',
+    backgroundColor: '#FAF6EE',
   },
   header: {
     backgroundColor: '#32165C',
@@ -297,6 +309,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   headerBrand: {
+    fontFamily: 'serif',
     color: '#FFFFFF',
     fontSize: 20,
     fontWeight: '800',
@@ -318,12 +331,14 @@ const styles = StyleSheet.create({
     marginTop: 12,
   },
   title: {
+    fontFamily: 'serif',
     color: '#32165C',
     fontSize: 29,
     fontWeight: '800',
     marginTop: 12,
   },
   subtitle: {
+    fontFamily: 'serif',
     color: '#77717F',
     fontSize: 13,
     marginTop: 9,
@@ -339,7 +354,7 @@ const styles = StyleSheet.create({
   },
   errorBox: {
     backgroundColor: '#FDECEC',
-    borderRadius: 12,
+    borderRadius: 0,
     padding: 15,
     marginTop: 25,
   },
@@ -359,8 +374,8 @@ const styles = StyleSheet.create({
   songCard: {
     backgroundColor: '#FFFFFF',
     borderWidth: 1,
-    borderColor: '#E8E0D2',
-    borderRadius: 19,
+    borderColor: '#E3D9C6',
+    borderRadius: 0,
     padding: 17,
     elevation: 2,
   },
@@ -374,6 +389,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   songTitle: {
+    fontFamily: 'serif',
     color: '#32165C',
     fontSize: 18,
     fontWeight: '800',
@@ -393,7 +409,7 @@ const styles = StyleSheet.create({
   removeButton: {
     width: 42,
     height: 42,
-    borderRadius: 22,
+    borderRadius: 0,
     backgroundColor: '#FFF1F1',
     borderWidth: 1,
     borderColor: '#F2CACA',
@@ -416,8 +432,8 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   lyricsContainer: {
-    backgroundColor: '#FAF8F4',
-    borderRadius: 12,
+    backgroundColor: '#FAF6EE',
+    borderRadius: 0,
     padding: 14,
     marginTop: 13,
   },
@@ -429,7 +445,7 @@ const styles = StyleSheet.create({
   youtubeButton: {
     alignSelf: 'flex-start',
     backgroundColor: '#32165C',
-    borderRadius: 9,
+    borderRadius: 0,
     paddingHorizontal: 15,
     paddingVertical: 11,
     marginTop: 17,
@@ -444,7 +460,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderStyle: 'dashed',
     borderColor: '#D8B66C',
-    borderRadius: 20,
+    borderRadius: 0,
     padding: 28,
     alignItems: 'center',
     marginTop: 35,
@@ -454,6 +470,7 @@ const styles = StyleSheet.create({
     fontSize: 58,
   },
   emptyTitle: {
+    fontFamily: 'serif',
     color: '#32165C',
     fontSize: 21,
     fontWeight: '800',
@@ -468,7 +485,7 @@ const styles = StyleSheet.create({
   },
   exploreButton: {
     backgroundColor: '#32165C',
-    borderRadius: 12,
+    borderRadius: 0,
     paddingHorizontal: 23,
     paddingVertical: 14,
     marginTop: 22,
