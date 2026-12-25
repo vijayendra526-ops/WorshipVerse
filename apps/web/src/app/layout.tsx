@@ -49,6 +49,7 @@ export const metadata: Metadata = {
       "Telugu Christian songs, keerthanalu and English hymns with lyrics and chords.",
   },
   applicationName: "WorshipVerse",
+  verification: { google: "qBfBZAcpPTUKjjX6U18Wm30ptkoSefv7okOlKFRhsLc" },
   manifest: "/manifest.webmanifest",
   appleWebApp: {
     capable: true,
