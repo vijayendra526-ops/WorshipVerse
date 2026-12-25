@@ -78,7 +78,7 @@ export default function FavouriteButton({ songId }: Props) {
       aria-label={favourite ? 'Remove from favourites' : 'Add to favourites'}
       aria-pressed={favourite}
       title={favourite ? 'Remove from favourites' : 'Add to favourites'}
-      className={`rounded-full border px-4 py-2 text-lg transition ${
+      className={`border px-3 py-1.5 text-lg transition ${
         favourite
           ? 'border-red-200 bg-red-50 text-red-600'
           : 'border-[#E9E1D3] bg-white text-gray-500 hover:border-red-200 hover:text-red-500'

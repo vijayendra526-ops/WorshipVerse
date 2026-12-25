@@ -254,107 +254,94 @@ export default function SongsLibraryClient({
   }, [language]);
 
   return (
-    <main
-      className="min-h-screen bg-fixed bg-cover bg-center bg-no-repeat text-[#24103F]"
-      style={{
-        backgroundImage:
-          "linear-gradient(rgba(36, 16, 63, 0.78), rgba(36, 16, 63, 0.88)), url('/images/worship-background.jpg')",
-      }}
-    >
-      {/* Header */}
-      <header className="sticky top-0 z-30 border-b border-white/10 bg-[#24103F]/95 px-4 py-4 text-white shadow-lg backdrop-blur-md sm:px-6">
-        <div className="mx-auto flex max-w-7xl items-center justify-between">
-          <Link
-            href="/"
-            className="flex items-center gap-2 text-xl font-bold tracking-wide"
-          >
-            <span className="text-2xl text-[#D8B66C]">✦</span>
+    <main className="min-h-screen bg-[#FAF6EE] text-[#2E1537]">
+      {/* Masthead */}
+      <header className="sticky top-0 z-30 border-b border-[#DDD2BE] bg-[#FAF6EE]">
+        <div className="mx-auto flex max-w-5xl items-center justify-between px-5 py-3.5 sm:px-8">
+          <Link href="/" className="font-serif text-xl font-bold tracking-tight">
             WorshipVerse
+            <span className="mt-0.5 block text-[9px] font-sans font-medium tracking-[0.28em] text-[#A87F35] uppercase">
+              Sharon A.G. Church
+            </span>
           </Link>
-
           <Link
             href="/"
-            className="rounded-full border border-[#D8B66C]/50 px-5 py-2 text-sm font-medium text-[#E8D5A5] transition hover:bg-white/10"
+            className="border-b border-[#A87F35] pb-0.5 text-sm font-medium hover:text-[#6B2D4F]"
           >
             Home
           </Link>
         </div>
       </header>
 
-      {/* Main content */}
-      <section className="mx-auto min-h-[75vh] max-w-7xl px-4 py-7 sm:px-6 sm:py-10 lg:px-8">
-
-        {/* Language selector and heading */}
-        <div className="mb-7 flex flex-wrap items-center justify-between gap-4">
+      <section className="mx-auto min-h-[75vh] max-w-5xl px-5 py-10 sm:px-8 sm:py-14">
+        {/* Heading */}
+        <p className="text-[11px] font-semibold tracking-[0.22em] text-[#A87F35] uppercase">
+          {isTelugu ? 'పాటల సూచిక' : 'Song index'}
+        </p>
+        <div className="mt-3 flex flex-wrap items-end justify-between gap-4 border-b-2 border-[#2E1537] pb-5">
           <div>
-            <h1 className="text-xl font-bold text-white drop-shadow-md sm:text-2xl">
+            <h1 className="font-serif text-4xl font-bold tracking-tight sm:text-5xl">
               {isTelugu ? 'పాటల సేకరణ' : 'Explore Songs'}
             </h1>
-
-            <p className="mt-1 text-sm text-purple-100">
+            <p className="mt-2 text-sm text-[#5C4A63]">
               {isTelugu
                 ? 'మీకు ఇష్టమైన పాటలను ఎంచుకోండి'
                 : 'Find your favourite worship songs'}
             </p>
           </div>
+          {!loading && songs.length > 0 && (
+            <p className="font-serif text-lg text-[#6B2D4F] italic">
+              {filteredSongs.length} / {songs.length}{' '}
+              {isTelugu ? 'పాటలు' : 'songs'}
+            </p>
+          )}
+        </div>
 
-          <div className="flex rounded-full border border-white/20 bg-white p-1 shadow-md">
-            <Link
-              href="/songs?language=te"
-              className={`rounded-full px-4 py-2 text-sm font-semibold transition sm:px-5 ${
-                isTelugu
-                  ? 'bg-[#32165C] text-white shadow'
-                  : 'text-gray-600 hover:bg-gray-100'
-              }`}
-            >
-              తెలుగు
-            </Link>
-
-            <Link
-              href="/songs?language=en"
-              className={`rounded-full px-4 py-2 text-sm font-semibold transition sm:px-5 ${
-                !isTelugu
-                  ? 'bg-[#32165C] text-white shadow'
-                  : 'text-gray-600 hover:bg-gray-100'
-              }`}
-            >
-              English
-            </Link>
-          </div>
+        {/* Language tabs */}
+        <div className="mt-6 flex gap-8 border-b border-[#DDD2BE]">
+          <Link
+            href="/songs?language=te"
+            aria-current={isTelugu ? 'page' : undefined}
+            className={`-mb-px border-b-2 pb-2.5 text-base ${
+              isTelugu
+                ? 'border-[#A87F35] font-bold text-[#2E1537]'
+                : 'border-transparent text-[#8A7A68] hover:text-[#2E1537]'
+            }`}
+          >
+            తెలుగు
+          </Link>
+          <Link
+            href="/songs?language=en"
+            aria-current={!isTelugu ? 'page' : undefined}
+            className={`-mb-px border-b-2 pb-2.5 text-base ${
+              !isTelugu
+                ? 'border-[#A87F35] font-bold text-[#2E1537]'
+                : 'border-transparent text-[#8A7A68] hover:text-[#2E1537]'
+            }`}
+          >
+            English
+          </Link>
         </div>
 
         {/* Search */}
-        <div className="mb-7">
+        <div className="mt-8">
           <label
             htmlFor="manual-song-search"
-            className="mb-2 block text-sm font-semibold text-white"
+            className="block text-[11px] font-semibold tracking-[0.22em] text-[#A87F35] uppercase"
           >
-            {isTelugu
-              ? 'పాట పేరు టైప్ చేయండి'
-              : 'Search songs by title'}
+            {isTelugu ? 'పాట పేరు టైప్ చేయండి' : 'Search songs by title'}
           </label>
 
-          <div className="flex items-center gap-3 rounded-2xl border border-white/30 bg-white px-4 py-3 shadow-lg transition focus-within:border-[#D8B66C] focus-within:ring-2 focus-within:ring-[#D8B66C]/30">
-            <span
-              className="text-xl text-[#9B7A3C]"
-              aria-hidden="true"
-            >
-              🔍
-            </span>
-
+          <div className="mt-2.5 flex items-center gap-3 border border-[#C9B995] bg-[#FFFDF8] px-4 py-2 focus-within:border-[#2E1537]">
             <input
               id="manual-song-search"
               type="search"
               value={manualSearch}
-              onChange={(event) =>
-                setManualSearch(event.target.value)
-              }
+              onChange={(event) => setManualSearch(event.target.value)}
               placeholder={
-                isTelugu
-                  ? 'పాట పేరు టైప్ చేయండి...'
-                  : 'Type a song title...'
+                isTelugu ? 'పాట పేరు టైప్ చేయండి...' : 'Type a song title...'
               }
-              className="min-w-0 flex-1 bg-transparent text-sm text-[#24103F] outline-none placeholder:text-gray-400"
+              className="min-w-0 flex-1 bg-transparent py-1.5 font-serif text-lg text-[#2E1537] outline-none placeholder:text-[#B4A68E]"
               autoComplete="off"
             />
 
@@ -363,7 +350,7 @@ export default function SongsLibraryClient({
                 type="button"
                 onClick={() => setManualSearch('')}
                 aria-label="Clear search"
-                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#F3EFE7] text-lg text-[#32165C] transition hover:bg-[#E8E0D2]"
+                className="shrink-0 px-1 text-xl leading-none text-[#6B2D4F]"
               >
                 ×
               </button>
@@ -371,13 +358,11 @@ export default function SongsLibraryClient({
 
             <VoiceSearchForm
               language={language}
-              onTranscript={(transcript) =>
-                setManualSearch(transcript)
-              }
+              onTranscript={(transcript) => setManualSearch(transcript)}
             />
           </div>
 
-          <p className="mt-2 text-xs leading-5 text-purple-100">
+          <p className="mt-2 text-xs leading-5 text-[#8A7A68]">
             {isTelugu
               ? 'తెలుగు లేదా English అక్షరాలతో పాట పేరు వెతకండి. మైక్రోఫోన్ ద్వారా కూడా వెతకవచ్చు.'
               : 'Search using song titles or the microphone.'}
@@ -386,99 +371,77 @@ export default function SongsLibraryClient({
 
         {/* Download all songs */}
         {online && (
-          <div className="mb-7">
+          <div className="mt-2">
             <DownloadAllSongs />
           </div>
         )}
 
-        {/* Loading */}
-        {loading ? (
-          <p className="py-10 text-center text-white">
-            Loading songs...
-          </p>
-        ) : error && songs.length === 0 ? (
-          <div className="rounded-2xl border border-red-200 bg-red-50 p-5 text-red-700 shadow-lg">
-            {error}
-          </div>
-        ) : filteredSongs.length > 0 ? (
-          /* Song cards */
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
-            {filteredSongs.map((song) => (
-              <article
-                key={song.id}
-                className="group flex min-w-0 items-center justify-between gap-3 rounded-2xl border border-white/20 bg-white/95 p-3 shadow-lg backdrop-blur-sm transition-all duration-300 hover:-translate-y-1 hover:border-[#D8B66C] hover:shadow-xl sm:gap-4 sm:p-4"
-              >
-                <Link
-                  href={`/songs/${song.id}`}
-                  className="flex min-w-0 flex-1 items-center gap-3"
-                >
-                  <div className="h-14 w-14 shrink-0 overflow-hidden rounded-xl bg-[#24103F] sm:h-16 sm:w-16">
-                    <img
-                      src="/images/worship-instruments.jpg"
-                      alt="Trumpet, piano and guitar"
-                      className="h-full w-full object-cover transition duration-300 group-hover:scale-110"
-                    />
-                  </div>
-
-                  <div className="min-w-0">
-                    <h2 className="break-words text-sm font-bold text-[#32165C] group-hover:text-[#9B7A3C] sm:text-base">
-                      {song.title}
-                    </h2>
-
-                    <p className="mt-1 truncate text-xs text-gray-500 sm:text-sm">
-                      {song.artist || 'WorshipVerse'}
-                    </p>
-                  </div>
-                </Link>
-
-                <div className="shrink-0">
-                  <FavouriteButton songId={song.id} />
-                </div>
-              </article>
-            ))}
-          </div>
-        ) : (
-          /* No songs found */
-          <div className="rounded-2xl border border-dashed border-[#D8B66C] bg-white/95 p-8 text-center shadow-lg sm:p-10">
-            <div className="text-4xl text-[#9B7A3C]">♫</div>
-
-            <h2 className="mt-4 text-xl font-bold text-[#32165C]">
-              {isTelugu
-                ? 'పాటలు కనుగొనబడలేదు'
-                : 'No Songs Found'}
-            </h2>
-
-            <p className="mt-2 text-sm text-gray-500">
-              {online
-                ? 'No songs found. Try another search.'
-                : 'No downloaded songs are available in this language.'}
+        {/* Song index */}
+        <div className="mt-10">
+          {loading ? (
+            <p className="border-t border-[#DDD2BE] py-12 font-serif text-lg text-[#5C4A63] italic">
+              Loading songs...
             </p>
-
-            {manualSearch && (
-              <button
-                type="button"
-                onClick={() => setManualSearch('')}
-                className="mt-5 rounded-full bg-[#32165C] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#432276]"
-              >
-                {isTelugu
-                  ? 'వెతుకులాట తొలగించండి'
-                  : 'Clear Search'}
-              </button>
-            )}
-          </div>
-        )}
+          ) : error && songs.length === 0 ? (
+            <div className="border border-[#D8A7A7] bg-[#F9EFEA] p-5 text-sm text-[#9B2C2C]">
+              {error}
+            </div>
+          ) : filteredSongs.length > 0 ? (
+            <ol className="border-t border-[#DDD2BE]">
+              {filteredSongs.map((song, index) => (
+                <li
+                  key={song.id}
+                  className="flex items-center gap-4 border-b border-[#E7DCC8] py-4 sm:gap-6"
+                >
+                  <span className="w-10 shrink-0 text-right font-serif text-sm text-[#A87F35] italic tabular-nums">
+                    {String(index + 1).padStart(2, '0')}
+                  </span>
+                  <Link href={`/songs/${song.id}`} className="group min-w-0 flex-1">
+                    <span className="block font-serif text-lg leading-snug font-bold break-words group-hover:text-[#6B2D4F] group-hover:underline group-hover:underline-offset-4 sm:text-xl">
+                      {song.title}
+                    </span>
+                    <span className="mt-0.5 block truncate text-xs tracking-[0.08em] text-[#8A7A68] uppercase">
+                      {song.artist || 'WorshipVerse'}
+                    </span>
+                  </Link>
+                  <div className="shrink-0">
+                    <FavouriteButton songId={song.id} />
+                  </div>
+                </li>
+              ))}
+            </ol>
+          ) : (
+            <div className="border border-dashed border-[#C9B995] bg-[#FFFDF8] px-6 py-12 text-center">
+              <h2 className="font-serif text-2xl font-bold">
+                {isTelugu ? 'పాటలు కనుగొనబడలేదు' : 'No Songs Found'}
+              </h2>
+              <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-[#5C4A63]">
+                {online
+                  ? 'No songs found. Try another search.'
+                  : 'No downloaded songs are available in this language.'}
+              </p>
+              {manualSearch && (
+                <button
+                  type="button"
+                  onClick={() => setManualSearch('')}
+                  className="mt-6 border border-[#2E1537] px-5 py-2.5 text-sm font-semibold hover:bg-[#F3ECDD]"
+                >
+                  {isTelugu ? 'వెతుకులాట తొలగించండి' : 'Clear Search'}
+                </button>
+              )}
+            </div>
+          )}
+        </div>
       </section>
 
       {/* Footer */}
-      <footer className="border-t border-white/15 bg-[#24103F]/95 px-5 py-7 text-center text-white backdrop-blur-md">
-        <p className="text-sm font-semibold">
-          WorshipVerse{' '}
-          <span className="text-[#D8B66C]">✦</span>
-        </p>
-
-        <p className="mt-1 text-xs text-purple-200">
-          Every song, a prayer. Every lyric, an offering.
-        </p>
+      <footer className="border-t border-[#DDD2BE]">
+        <div className="mx-auto flex max-w-5xl flex-col gap-2 px-5 py-8 sm:flex-row sm:items-baseline sm:justify-between sm:px-8">
+          <p className="font-serif text-lg font-bold">WorshipVerse</p>
+          <p className="font-serif text-sm text-[#5C4A63] italic">
+            Every song, a prayer. Every lyric, an offering.
+          </p>
+        </div>
       </footer>
     </main>
   );

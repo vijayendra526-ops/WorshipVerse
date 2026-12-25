@@ -2,8 +2,8 @@
 @import "tailwindcss";
 
 :root {
-  --background: #FAF8F4;
-  --foreground: #24103F;
+  --background: #FAF6EE;
+  --foreground: #2E1537;
 
   --brand-primary: #32165C;
   --brand-deep: #24103F;
@@ -17,6 +17,7 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
+  --font-serif: Georgia, "Times New Roman", "Noto Serif Telugu", serif;
   --font-mono: var(--font-geist-mono);
 }
 
@@ -42,10 +43,6 @@ input {
   -webkit-tap-highlight-color: transparent;
 }
 
-button,
-a {
-  transition: all 200ms ease;
-}
 
 ::selection {
   background: #D8B66C;

@@ -65,8 +65,8 @@ export default function DownloadAllSongs() {
   }
 
   return (
-    <div className="mt-6 rounded-2xl border border-[#E8E0D2] bg-white p-5 shadow-sm">
-      <h2 className="text-lg font-bold text-[#32165C]">
+    <div className="mt-6 border border-[#DDD2BE] bg-[#FFFDF8] p-5">
+      <h2 className="font-serif text-lg font-bold text-[#2E1537]">
         Offline Song Library
       </h2>
 
@@ -79,7 +79,7 @@ export default function DownloadAllSongs() {
         type="button"
         onClick={downloadSongs}
         disabled={loading}
-        className="mt-4 rounded-xl bg-[#32165C] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#24103F] disabled:cursor-not-allowed disabled:opacity-60"
+        className="mt-4 bg-[#2E1537] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#43204F] disabled:cursor-not-allowed disabled:opacity-60"
       >
         {loading ? 'Downloading...' : 'Download All Songs'}
       </button>
