@@ -15,12 +15,39 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://teluguworshipverse.vercel.app"),
   title: {
-    default: "WorshipVerse | Sharon A.G. Church",
+    default: "WorshipVerse - Telugu Christian Songs & Lyrics | Sharon A.G. Church",
     template: "%s | WorshipVerse",
   },
   description:
-    "Discover Telugu and English Christian worship songs, lyrics and praise with WorshipVerse.",
+    "WorshipVerse by Sharon A.G. Church - Telugu Christian songs, Andhra Kraisthava Keerthanalu and English hymns with lyrics, transliteration and chords. Search and sing worship songs online, free.",
+  keywords: [
+    "WorshipVerse",
+    "Telugu Christian songs",
+    "Telugu worship songs lyrics",
+    "Andhra Kraisthava Keerthanalu",
+    "Telugu keerthanalu",
+    "Christian songs Telugu",
+    "English hymns lyrics chords",
+    "Sharon A.G. Church",
+  ],
+  alternates: { canonical: "/" },
+  robots: { index: true, follow: true },
+  openGraph: {
+    type: "website",
+    siteName: "WorshipVerse",
+    title: "WorshipVerse - Telugu Christian Songs & Lyrics",
+    description:
+      "Telugu Christian songs, keerthanalu and English hymns with lyrics and chords - Sharon A.G. Church.",
+    url: "https://teluguworshipverse.vercel.app",
+  },
+  twitter: {
+    card: "summary",
+    title: "WorshipVerse - Telugu Christian Songs & Lyrics",
+    description:
+      "Telugu Christian songs, keerthanalu and English hymns with lyrics and chords.",
+  },
   applicationName: "WorshipVerse",
   manifest: "/manifest.webmanifest",
   appleWebApp: {
@@ -48,6 +75,27 @@ export default function RootLayout({
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              "@context": "https://schema.org",
+              "@type": "WebSite",
+              name: "WorshipVerse",
+              alternateName: "Telugu WorshipVerse",
+              url: "https://teluguworshipverse.vercel.app",
+              description:
+                "Telugu Christian songs, Andhra Kraisthava Keerthanalu and English hymns with lyrics and chords, by Sharon A.G. Church.",
+              inLanguage: ["te", "en"],
+              potentialAction: {
+                "@type": "SearchAction",
+                target:
+                  "https://teluguworshipverse.vercel.app/?q={search_term_string}",
+                "query-input": "required name=search_term_string",
+              },
+            }),
+          }}
+        />
         <ServiceWorkerRegistration />
         {children}
       </body>
