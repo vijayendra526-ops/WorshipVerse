@@ -119,7 +119,7 @@ export default function SettingsScreen({ onBack }: SettingsScreenProps) {
   if (loading) {
     return (
       <View style={styles.loadingContainer}>
-        <ActivityIndicator size="large" color="#65409A" />
+        <ActivityIndicator size="large" color="#32165C" />
         <Text style={styles.loadingText}>Loading account settings...</Text>
       </View>
     );
@@ -175,7 +175,7 @@ export default function SettingsScreen({ onBack }: SettingsScreenProps) {
             value={newEmail}
             onChangeText={setNewEmail}
             placeholder="Enter new email address"
-            placeholderTextColor="#999"
+            placeholderTextColor="#77717F"
             keyboardType="email-address"
             autoCapitalize="none"
             autoCorrect={false}
@@ -208,7 +208,7 @@ export default function SettingsScreen({ onBack }: SettingsScreenProps) {
             value={password}
             onChangeText={setPassword}
             placeholder="New password (minimum 8 characters)"
-            placeholderTextColor="#999"
+            placeholderTextColor="#77717F"
             secureTextEntry
             autoCapitalize="none"
             style={styles.input}
@@ -218,7 +218,7 @@ export default function SettingsScreen({ onBack }: SettingsScreenProps) {
             value={confirmPassword}
             onChangeText={setConfirmPassword}
             placeholder="Confirm new password"
-            placeholderTextColor="#999"
+            placeholderTextColor="#77717F"
             secureTextEntry
             autoCapitalize="none"
             style={styles.input}
@@ -245,13 +245,13 @@ export default function SettingsScreen({ onBack }: SettingsScreenProps) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#FAF8F4',
+    backgroundColor: '#FAF6EE',
   },
   loadingContainer: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#FAF8F4',
+    backgroundColor: '#FAF6EE',
   },
   loadingText: {
     marginTop: 12,
@@ -272,6 +272,7 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   headerTitle: {
+    fontFamily: 'serif',
     color: '#FFFFFF',
     fontSize: 19,
     fontWeight: 'bold',
@@ -287,12 +288,14 @@ const styles = StyleSheet.create({
     paddingBottom: 45,
   },
   title: {
+    fontFamily: 'serif',
     color: '#32165C',
     fontSize: 28,
     fontWeight: 'bold',
     marginBottom: 8,
   },
   subtitle: {
+    fontFamily: 'serif',
     color: '#777',
     fontSize: 14,
     lineHeight: 21,
@@ -300,13 +303,14 @@ const styles = StyleSheet.create({
   },
   card: {
     backgroundColor: '#FFFFFF',
-    borderRadius: 16,
+    borderRadius: 0,
     borderWidth: 1,
     borderColor: '#E7DCC7',
     padding: 18,
     marginBottom: 18,
   },
   sectionTitle: {
+    fontFamily: 'serif',
     color: '#32165C',
     fontSize: 18,
     fontWeight: 'bold',
@@ -322,7 +326,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     borderWidth: 1,
     borderColor: '#D9D3CA',
-    borderRadius: 10,
+    borderRadius: 0,
     paddingHorizontal: 13,
     paddingVertical: 13,
     color: '#24103F',
@@ -333,7 +337,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#F0F0F0',
     borderWidth: 1,
     borderColor: '#D9D3CA',
-    borderRadius: 10,
+    borderRadius: 0,
     paddingHorizontal: 13,
     paddingVertical: 13,
     color: '#666',
@@ -341,7 +345,7 @@ const styles = StyleSheet.create({
   },
   primaryButton: {
     backgroundColor: '#32165C',
-    borderRadius: 10,
+    borderRadius: 0,
     paddingHorizontal: 18,
     paddingVertical: 13,
     alignItems: 'center',
@@ -362,7 +366,7 @@ const styles = StyleSheet.create({
   },
   successBox: {
     backgroundColor: '#E8F5E9',
-    borderRadius: 10,
+    borderRadius: 0,
     padding: 13,
     marginBottom: 15,
   },
@@ -373,7 +377,7 @@ const styles = StyleSheet.create({
   },
   errorBox: {
     backgroundColor: '#FDECEC',
-    borderRadius: 10,
+    borderRadius: 0,
     padding: 13,
     marginBottom: 15,
   },

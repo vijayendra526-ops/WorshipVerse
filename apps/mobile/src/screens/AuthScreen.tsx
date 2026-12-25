@@ -79,7 +79,7 @@ export default function AuthScreen() {
         <TextInput
           style={styles.input}
           placeholder="Full name"
-          placeholderTextColor="#999"
+          placeholderTextColor="#77717F"
           value={name}
           onChangeText={setName}
         />
@@ -88,7 +88,7 @@ export default function AuthScreen() {
       <TextInput
         style={styles.input}
         placeholder="Email address"
-        placeholderTextColor="#999"
+        placeholderTextColor="#77717F"
         keyboardType="email-address"
         autoCapitalize="none"
         autoComplete="email"
@@ -99,7 +99,7 @@ export default function AuthScreen() {
       <TextInput
         style={styles.input}
         placeholder="Password (minimum 8 characters)"
-        placeholderTextColor="#999"
+        placeholderTextColor="#77717F"
         secureTextEntry
         autoComplete={isLogin ? 'current-password' : 'new-password'}
         value={password}
@@ -141,9 +141,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 28,
   },
   brand: {
+    fontFamily: 'serif',
     fontSize: 34,
     fontWeight: 'bold',
-    color: '#56318C',
+    color: '#32165C',
     textAlign: 'center',
   },
   tagline: {
@@ -153,6 +154,7 @@ const styles = StyleSheet.create({
     marginBottom: 45,
   },
   heading: {
+    fontFamily: 'serif',
     fontSize: 25,
     fontWeight: '700',
     color: '#292039',
@@ -162,15 +164,15 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     borderWidth: 1,
     borderColor: '#E6DFEF',
-    borderRadius: 12,
+    borderRadius: 0,
     padding: 16,
     marginBottom: 16,
     color: '#292039',
   },
   primaryButton: {
-    backgroundColor: '#56318C',
+    backgroundColor: '#32165C',
     padding: 17,
-    borderRadius: 12,
+    borderRadius: 0,
     alignItems: 'center',
     marginTop: 8,
   },
@@ -180,7 +182,7 @@ const styles = StyleSheet.create({
     fontSize: 16,
   },
   switchText: {
-    color: '#56318C',
+    color: '#32165C',
     textAlign: 'center',
     marginTop: 24,
     fontWeight: '600',

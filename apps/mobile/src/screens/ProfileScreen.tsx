@@ -137,7 +137,7 @@ export default function ProfileScreen({ onBack }: ProfileScreenProps) {
               }}
               maxLength={80}
               placeholder="Enter your name"
-              placeholderTextColor="#999"
+              placeholderTextColor="#77717F"
               style={styles.input}
             />
 
@@ -209,7 +209,7 @@ export default function ProfileScreen({ onBack }: ProfileScreenProps) {
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
-    backgroundColor: '#FAF8F4',
+    backgroundColor: '#FAF6EE',
   },
   content: {
     padding: 20,
@@ -217,7 +217,7 @@ const styles = StyleSheet.create({
   },
   loadingContainer: {
     flex: 1,
-    backgroundColor: '#FAF8F4',
+    backgroundColor: '#FAF6EE',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -230,15 +230,15 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
   },
   backText: {
-    color: '#65409A',
+    color: '#32165C',
     fontSize: 14,
     fontWeight: '700',
   },
   profileCard: {
     backgroundColor: '#FFFFFF',
-    borderRadius: 26,
+    borderRadius: 0,
     borderWidth: 1,
-    borderColor: '#E9E1D3',
+    borderColor: '#E3D9C6',
     padding: 22,
     marginTop: 18,
     elevation: 4,
@@ -250,8 +250,8 @@ const styles = StyleSheet.create({
   avatar: {
     width: 82,
     height: 82,
-    borderRadius: 41,
-    backgroundColor: '#F4EFF9',
+    borderRadius: 0,
+    backgroundColor: '#FAF6EE',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -261,12 +261,14 @@ const styles = StyleSheet.create({
     fontWeight: '800',
   },
   title: {
+    fontFamily: 'serif',
     color: '#32165C',
     fontSize: 25,
     fontWeight: '800',
     marginTop: 16,
   },
   subtitle: {
+    fontFamily: 'serif',
     color: '#77717F',
     fontSize: 13,
     marginTop: 8,
@@ -282,10 +284,10 @@ const styles = StyleSheet.create({
     marginTop: 12,
   },
   input: {
-    backgroundColor: '#FAF8F4',
+    backgroundColor: '#FAF6EE',
     borderWidth: 1,
-    borderColor: '#E9E1D3',
-    borderRadius: 12,
+    borderColor: '#E3D9C6',
+    borderRadius: 0,
     paddingHorizontal: 14,
     paddingVertical: 14,
     color: '#24103F',
@@ -296,13 +298,13 @@ const styles = StyleSheet.create({
     color: '#77717F',
   },
   helperText: {
-    color: '#999',
+    color: '#77717F',
     fontSize: 11,
     marginTop: -4,
   },
   messageBox: {
-    backgroundColor: '#F4EFF9',
-    borderRadius: 12,
+    backgroundColor: '#FAF6EE',
+    borderRadius: 0,
     padding: 13,
     marginTop: 10,
   },
@@ -310,7 +312,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#FDECEC',
   },
   messageText: {
-    color: '#65409A',
+    color: '#32165C',
     fontSize: 13,
   },
   errorText: {
@@ -318,7 +320,7 @@ const styles = StyleSheet.create({
   },
   saveButton: {
     backgroundColor: '#32165C',
-    borderRadius: 12,
+    borderRadius: 0,
     paddingVertical: 15,
     alignItems: 'center',
     marginTop: 16,
@@ -333,14 +335,14 @@ const styles = StyleSheet.create({
   },
   signOutSection: {
     borderTopWidth: 1,
-    borderTopColor: '#E9E1D3',
+    borderTopColor: '#E3D9C6',
     marginTop: 28,
     paddingTop: 20,
   },
   signOutButton: {
     borderWidth: 1,
     borderColor: '#F2CACA',
-    borderRadius: 12,
+    borderRadius: 0,
     paddingVertical: 14,
     alignItems: 'center',
   },
