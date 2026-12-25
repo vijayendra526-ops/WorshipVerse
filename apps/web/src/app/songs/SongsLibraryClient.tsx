@@ -456,61 +456,9 @@ export default function SongsLibraryClient({
         </div>
       </header>
 
-      <section className="mx-auto min-h-[75vh] max-w-5xl px-5 py-8 sm:px-8 sm:py-12">
-        {/* Verse of the Day */}
-        <VerseOfDay />
-
-        {/* Heading */}
-        <p className="mt-8 text-[11px] font-semibold tracking-[0.22em] text-[#A87F35] uppercase">
-          {isTelugu ? 'పాటల సూచిక' : 'Song index'}
-        </p>
-        <div className="mt-3 flex flex-wrap items-end justify-between gap-4 border-b-2 border-[#2E1537] pb-5">
-          <div>
-            <h1 className="font-serif text-4xl font-bold tracking-tight sm:text-5xl">
-              {isTelugu ? 'పాటల సేకరణ' : 'Explore Songs'}
-            </h1>
-            <p className="mt-2 text-sm text-[#5C4A63]">
-              {isTelugu
-                ? 'మీకు ఇష్టమైన పాటలను ఎంచుకోండి'
-                : 'Find your favourite worship songs'}
-            </p>
-          </div>
-          {!loading && songs.length > 0 && (
-            <p className="font-serif text-lg text-[#6B2D4F] italic">
-              {filteredSongs.length} / {songs.length}{' '}
-              {isTelugu ? 'పాటలు' : 'songs'}
-            </p>
-          )}
-        </div>
-
-        {/* Language tabs */}
-        <div className="mt-6 flex gap-8 border-b border-[#DDD2BE]">
-          <Link
-            href="/?language=te"
-            aria-current={isTelugu ? 'page' : undefined}
-            className={`-mb-px border-b-2 pb-2.5 text-base ${
-              isTelugu
-                ? 'border-[#A87F35] font-bold text-[#2E1537]'
-                : 'border-transparent text-[#8A7A68] hover:text-[#2E1537]'
-            }`}
-          >
-            తెలుగు
-          </Link>
-          <Link
-            href="/?language=en"
-            aria-current={!isTelugu ? 'page' : undefined}
-            className={`-mb-px border-b-2 pb-2.5 text-base ${
-              !isTelugu
-                ? 'border-[#A87F35] font-bold text-[#2E1537]'
-                : 'border-transparent text-[#8A7A68] hover:text-[#2E1537]'
-            }`}
-          >
-            English
-          </Link>
-        </div>
-
+      <section className="mx-auto min-h-[75vh] max-w-5xl px-5 pt-5 pb-8 sm:px-8 sm:pt-7 sm:pb-12">
         {/* Search */}
-        <div className="mt-8">
+        <div>
           <label
             htmlFor="manual-song-search"
             className="block text-[11px] font-semibold tracking-[0.22em] text-[#A87F35] uppercase"
@@ -553,6 +501,60 @@ export default function SongsLibraryClient({
               ? 'తెలుగు లేదా English అక్షరాలతో పాట పేరు వెతకండి. మైక్రోఫోన్ ద్వారా కూడా వెతకవచ్చు.'
               : 'Search using song titles or the microphone.'}
           </p>
+        </div>
+
+        {/* Language tabs */}
+        <div className="mt-5 flex gap-8 border-b border-[#DDD2BE]">
+          <Link
+            href="/?language=te"
+            aria-current={isTelugu ? 'page' : undefined}
+            className={`-mb-px border-b-2 pb-2.5 text-base ${
+              isTelugu
+                ? 'border-[#A87F35] font-bold text-[#2E1537]'
+                : 'border-transparent text-[#8A7A68] hover:text-[#2E1537]'
+            }`}
+          >
+            తెలుగు
+          </Link>
+          <Link
+            href="/?language=en"
+            aria-current={!isTelugu ? 'page' : undefined}
+            className={`-mb-px border-b-2 pb-2.5 text-base ${
+              !isTelugu
+                ? 'border-[#A87F35] font-bold text-[#2E1537]'
+                : 'border-transparent text-[#8A7A68] hover:text-[#2E1537]'
+            }`}
+          >
+            English
+          </Link>
+        </div>
+
+        {/* Verse of the Day */}
+        <div className="mt-6">
+        <VerseOfDay />
+        </div>
+
+        {/* Heading */}
+        <p className="mt-8 text-[11px] font-semibold tracking-[0.22em] text-[#A87F35] uppercase">
+          {isTelugu ? 'పాటల సూచిక' : 'Song index'}
+        </p>
+        <div className="mt-3 flex flex-wrap items-end justify-between gap-4 border-b-2 border-[#2E1537] pb-5">
+          <div>
+            <h1 className="font-serif text-4xl font-bold tracking-tight sm:text-5xl">
+              {isTelugu ? 'పాటల సేకరణ' : 'Explore Songs'}
+            </h1>
+            <p className="mt-2 text-sm text-[#5C4A63]">
+              {isTelugu
+                ? 'మీకు ఇష్టమైన పాటలను ఎంచుకోండి'
+                : 'Find your favourite worship songs'}
+            </p>
+          </div>
+          {!loading && songs.length > 0 && (
+            <p className="font-serif text-lg text-[#6B2D4F] italic">
+              {filteredSongs.length} / {songs.length}{' '}
+              {isTelugu ? 'పాటలు' : 'songs'}
+            </p>
+          )}
         </div>
 
         {/* Download all songs */}
