@@ -1,7 +1,5 @@
-
 'use client';
 
-import Image from 'next/image';
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import {
@@ -122,43 +120,37 @@ export default function OfflinePage() {
   }
 
   return (
-    <main
-      className="min-h-screen bg-fixed bg-cover bg-center bg-no-repeat text-white"
-      style={{
-        backgroundImage:
-          "linear-gradient(rgba(36, 16, 63, 0.78), rgba(36, 16, 63, 0.88)), url('/images/worship-background.jpg')",
-      }}
-    >
-      <header className="border-b border-white/15 bg-[#24103F]/75 px-5 py-4 backdrop-blur-lg">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4">
-          <Link href="/" className="text-xl font-bold">
-            <span className="text-[#D8B66C]">
-              Worship
+    <main className="min-h-screen bg-[#FAF6EE] text-[#2E1537]">
+      {/* Masthead */}
+      <header className="sticky top-0 z-30 border-b border-[#DDD2BE] bg-[#FAF6EE]">
+        <div className="mx-auto flex max-w-5xl items-center justify-between px-5 py-3.5 sm:px-8">
+          <Link href="/" className="font-serif text-xl font-bold tracking-tight">
+            WorshipVerse
+            <span className="mt-0.5 block font-sans text-[9px] font-medium tracking-[0.28em] text-[#A87F35] uppercase">
+              Sharon A.G. Church
             </span>
-            Verse
           </Link>
-
           <Link
             href="/songs"
-            className="rounded-xl border border-[#D8B66C]/50 px-4 py-2 text-sm font-semibold text-[#F1D99D] transition hover:bg-white/10"
+            className="inline-flex min-h-[40px] items-center border-b border-[#A87F35] px-1 pb-0.5 text-sm font-medium hover:text-[#6B2D4F] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#A87F35]"
           >
             Song Library
           </Link>
         </div>
       </header>
 
-      <section className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#D8B66C]">
-              Your Saved Worship Songs
-            </p>
+      <section className="mx-auto min-h-[75vh] max-w-5xl px-5 py-10 sm:px-8 sm:py-14">
+        {/* Heading */}
+        <p className="text-[11px] font-semibold tracking-[0.22em] text-[#A87F35] uppercase">
+          Your Saved Worship Songs
+        </p>
 
-            <h1 className="mt-2 text-2xl font-bold sm:text-3xl">
+        <div className="mt-3 flex flex-wrap items-end justify-between gap-4 border-b-2 border-[#2E1537] pb-5">
+          <div>
+            <h1 className="font-serif text-4xl font-bold tracking-tight sm:text-5xl">
               Offline Song Library
             </h1>
-
-            <p className="mt-2 text-sm text-white/75">
+            <p className="mt-2 max-w-md text-sm leading-6 text-[#5C4A63]">
               Read your downloaded lyrics anytime, even
               without an internet connection.
             </p>
@@ -166,80 +158,87 @@ export default function OfflinePage() {
 
           <span
             role="status"
-            className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-xs font-semibold ${
+            className={`inline-flex min-h-[40px] items-center gap-2.5 border px-3.5 py-2 text-[11px] font-semibold tracking-[0.18em] uppercase ${
               online
-                ? 'border-green-300/40 bg-green-900/40 text-green-100'
-                : 'border-[#D8B66C]/50 bg-[#D8B66C]/15 text-[#F1D99D]'
+                ? 'border-[#DDD2BE] bg-[#FFFDF8] text-[#5C4A63]'
+                : 'border-[#DDD2BE] bg-[#F3ECDD] text-[#6B2D4F]'
             }`}
           >
             <span
-              className={`h-2 w-2 rounded-full ${
-                online ? 'bg-green-300' : 'bg-[#D8B66C]'
+              aria-hidden="true"
+              className={`h-2 w-2 shrink-0 rounded-full ${
+                online ? 'bg-[#3F7A4E]' : 'bg-[#A87F35]'
               }`}
             />
             {online ? 'Online' : 'Offline Mode'}
           </span>
         </div>
 
-        <div className="mt-7 grid grid-cols-3 gap-3">
-          <div className="rounded-2xl border border-[#E9E1D3]/80 bg-[#FAF8F4]/95 p-4 text-center text-[#24103F] shadow-lg">
-            <p className="text-2xl font-bold text-[#32165C] sm:text-3xl">
-              {songs.length}
-            </p>
-            <p className="mt-1 text-xs text-gray-600">
+        {/* Index strip */}
+        <dl className="mt-8 grid grid-cols-3 border border-[#DDD2BE] bg-[#FFFDF8]">
+          <div className="border-r border-[#E7DCC8] px-4 py-5 sm:px-6">
+            <dt className="text-[11px] font-semibold tracking-[0.18em] text-[#A87F35] uppercase">
               Downloaded
-            </p>
+            </dt>
+            <dd className="mt-1.5 font-serif text-3xl font-bold tabular-nums">
+              {songs.length}
+            </dd>
           </div>
 
-          <div className="rounded-2xl border border-[#E9E1D3]/80 bg-[#FAF8F4]/95 p-4 text-center text-[#24103F] shadow-lg">
-            <p className="text-2xl font-bold text-[#32165C] sm:text-3xl">
-              {teluguCount}
-            </p>
-            <p className="mt-1 text-xs text-gray-600">
+          <div className="border-r border-[#E7DCC8] px-4 py-5 sm:px-6">
+            <dt className="text-[11px] font-semibold tracking-[0.18em] text-[#A87F35] uppercase">
               తెలుగు
-            </p>
+            </dt>
+            <dd className="mt-1.5 font-serif text-3xl font-bold tabular-nums">
+              {teluguCount}
+            </dd>
           </div>
 
-          <div className="rounded-2xl border border-[#E9E1D3]/80 bg-[#FAF8F4]/95 p-4 text-center text-[#24103F] shadow-lg">
-            <p className="text-2xl font-bold text-[#32165C] sm:text-3xl">
-              {englishCount}
-            </p>
-            <p className="mt-1 text-xs text-gray-600">
+          <div className="px-4 py-5 sm:px-6">
+            <dt className="text-[11px] font-semibold tracking-[0.18em] text-[#A87F35] uppercase">
               English
-            </p>
+            </dt>
+            <dd className="mt-1.5 font-serif text-3xl font-bold tabular-nums">
+              {englishCount}
+            </dd>
           </div>
-        </div>
+        </dl>
 
-        <div className="mt-7 rounded-2xl border border-white/15 bg-[#24103F]/65 p-4 backdrop-blur-md sm:p-5">
+        {/* Search */}
+        <div className="mt-8">
           <label
             htmlFor="offline-search"
-            className="mb-2 block text-sm font-semibold text-white"
+            className="block text-[11px] font-semibold tracking-[0.22em] text-[#A87F35] uppercase"
           >
             Search Downloaded Songs
           </label>
 
-          <input
-            id="offline-search"
-            type="search"
-            value={search}
-            onChange={(event) =>
-              setSearch(event.target.value)
-            }
-            placeholder="Search songs, artists or lyrics..."
-            className="w-full rounded-xl border border-[#E9E1D3] bg-[#FAF8F4] px-4 py-3 text-sm text-[#24103F] outline-none focus:border-[#D8B66C]"
-          />
+          <div className="mt-2.5 flex items-center border border-[#C9B995] bg-[#FFFDF8] px-4 focus-within:border-[#2E1537]">
+            <input
+              id="offline-search"
+              type="search"
+              value={search}
+              onChange={(event) =>
+                setSearch(event.target.value)
+              }
+              placeholder="Search songs, artists or lyrics..."
+              className="min-h-[48px] min-w-0 flex-1 bg-transparent py-2 font-serif text-lg text-[#2E1537] outline-none placeholder:text-[#B4A68E]"
+              autoComplete="off"
+            />
+          </div>
 
-          <div className="mt-4 flex flex-wrap gap-2">
+          {/* Language tabs */}
+          <div className="mt-6 flex gap-8 border-b border-[#DDD2BE]">
             {languageOptions.map((option) => (
               <button
                 key={option.value}
                 type="button"
                 onClick={() => setLanguage(option.value)}
                 aria-pressed={language === option.value}
-                className={`rounded-full px-4 py-2 text-xs font-semibold transition ${
+                className={`-mb-px min-h-[40px] border-b-2 pb-2.5 text-base focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A87F35] ${
                   language === option.value
-                    ? 'bg-[#D8B66C] text-[#24103F]'
-                    : 'border border-white/30 bg-white/10 text-white hover:bg-white/20'
+                    ? 'border-[#A87F35] font-bold text-[#2E1537]'
+                    : 'border-transparent text-[#5C4A63] hover:text-[#2E1537]'
                 }`}
               >
                 {option.label}
@@ -251,134 +250,122 @@ export default function OfflinePage() {
         {error && (
           <p
             role="alert"
-            className="mt-5 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
+            className="mt-5 border border-[#D8A7A7] bg-[#F9EFEA] p-4 text-sm text-[#9B2C2C]"
           >
             {error}
           </p>
         )}
 
-        {loading ? (
-          <div className="mt-8 rounded-2xl border border-white/15 bg-[#24103F]/60 p-8 text-center text-sm text-white/75">
-            Loading downloaded songs...
-          </div>
-        ) : filteredSongs.length > 0 ? (
-          <div className="mt-7 grid items-start gap-4 md:grid-cols-2">
-            {filteredSongs.map((song) => (
-              <article
-                key={song.id}
-                className="overflow-hidden rounded-2xl border border-[#E9E1D3]/80 bg-[#FAF8F4]/95 text-[#24103F] shadow-lg"
-              >
-                <div className="flex items-start gap-3 p-4 sm:p-5">
-                  <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl">
-                    <Image
-                      src="/images/worship-instruments.jpg"
-                      alt="Worship song artwork"
-                      fill
-                      sizes="64px"
-                      className="object-cover"
-                    />
-                  </div>
-
-                  <div className="min-w-0 flex-1">
-                    <h2 className="break-words font-bold text-[#32165C]">
-                      {song.title}
-                    </h2>
-
-                    {song.artist && (
-                      <p className="mt-1 truncate text-xs text-gray-600">
-                        {song.artist}
-                      </p>
-                    )}
-
-                    <span className="mt-2 inline-block rounded-full bg-[#F1E6CC] px-3 py-1 text-[11px] font-semibold text-[#80601F]">
-                      {song.language === 'te'
-                        ? 'తెలుగు'
-                        : 'English'}
-                    </span>
-                  </div>
-                </div>
-
-                <div className="border-t border-[#E9E1D3] px-4 py-3 sm:px-5">
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setExpandedId(
-                        expandedId === song.id
-                          ? null
-                          : song.id
-                      )
-                    }
-                    aria-expanded={expandedId === song.id}
-                    className="w-full rounded-xl bg-[#32165C] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#48247C]"
-                  >
-                    {expandedId === song.id
-                      ? 'Hide Lyrics'
-                      : 'View Lyrics'}
-                  </button>
-                </div>
-
-                {expandedId === song.id && (
-                  <div className="border-t border-[#E9E1D3] bg-white px-4 py-5 sm:px-5">
-                    <h3 className="mb-4 text-sm font-bold text-[#32165C]">
-                      Song Lyrics
-                    </h3>
-
-                    <p className="whitespace-pre-wrap break-words text-sm leading-8 text-gray-700 sm:text-base">
-                      {song.lyrics}
-                    </p>
-
-                    {song.youtube_url && (
-                      <a
-                        href={song.youtube_url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="mt-5 inline-block text-sm font-semibold text-[#80601F] underline"
-                      >
-                        Watch on YouTube (requires internet)
-                      </a>
-                    )}
-                  </div>
-                )}
-              </article>
-            ))}
-          </div>
-        ) : (
-          <div className="mt-7 rounded-2xl border border-[#D8B66C]/40 bg-[#FAF8F4]/95 p-8 text-center text-[#24103F] shadow-lg">
-            <div className="text-4xl text-[#A17B38]">
-              ♫
-            </div>
-
-            <h2 className="mt-3 text-xl font-bold text-[#32165C]">
-              {songs.length === 0
-                ? 'No downloaded songs yet'
-                : 'No matching songs found'}
-            </h2>
-
-            <p className="mt-2 text-sm text-gray-600">
-              {songs.length === 0
-                ? 'Connect to the internet and download songs to read them offline.'
-                : 'Try another search or language filter.'}
+        {/* Song index */}
+        <div className="mt-10">
+          {loading ? (
+            <p className="border-t border-[#DDD2BE] py-12 font-serif text-lg text-[#5C4A63] italic">
+              Loading downloaded songs...
             </p>
+          ) : filteredSongs.length > 0 ? (
+            <ol className="border-t border-[#DDD2BE]">
+              {filteredSongs.map((song, index) => (
+                <li
+                  key={song.id}
+                  className="border-b border-[#E7DCC8] py-4"
+                >
+                  <div className="flex items-start gap-4 sm:items-center sm:gap-6">
+                    <span className="w-10 shrink-0 pt-1 text-right font-serif text-sm text-[#A87F35] italic tabular-nums sm:pt-0">
+                      {String(index + 1).padStart(2, '0')}
+                    </span>
 
-            {songs.length === 0 && online && (
-              <Link
-                href="/songs"
-                className="mt-5 inline-flex rounded-xl bg-[#32165C] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#48247C]"
-              >
-                Browse Song Library
-              </Link>
-            )}
-          </div>
-        )}
+                    <div className="min-w-0 flex-1">
+                      <h2 className="font-serif text-lg leading-snug font-bold break-words sm:text-xl">
+                        {song.title}
+                      </h2>
+
+                      <p className="mt-0.5 truncate text-xs tracking-[0.08em] text-[#8A7A68] uppercase">
+                        {song.artist
+                          ? `${song.artist} · `
+                          : ''}
+                        {song.language === 'te'
+                          ? 'తెలుగు'
+                          : 'English'}
+                      </p>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setExpandedId(
+                          expandedId === song.id
+                            ? null
+                            : song.id
+                        )
+                      }
+                      aria-expanded={expandedId === song.id}
+                      className="min-h-[40px] shrink-0 border border-[#2E1537] px-4 py-2 text-sm font-semibold hover:bg-[#F3ECDD] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#A87F35]"
+                    >
+                      {expandedId === song.id
+                        ? 'Hide Lyrics'
+                        : 'View Lyrics'}
+                    </button>
+                  </div>
+
+                  {expandedId === song.id && (
+                    <div className="mt-4 border border-[#DDD2BE] bg-[#FFFDF8] p-5 sm:ml-16 sm:p-6">
+                      <h3 className="text-[11px] font-semibold tracking-[0.22em] text-[#A87F35] uppercase">
+                        Song Lyrics
+                      </h3>
+
+                      <p className="mt-4 font-serif text-base leading-8 break-words whitespace-pre-wrap text-[#2E1537]">
+                        {song.lyrics}
+                      </p>
+
+                      {song.youtube_url && (
+                        <a
+                          href={song.youtube_url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="mt-5 inline-flex min-h-[40px] items-center text-sm font-semibold text-[#6B2D4F] underline underline-offset-4 hover:text-[#2E1537] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#A87F35]"
+                        >
+                          Watch on YouTube (requires internet)
+                        </a>
+                      )}
+                    </div>
+                  )}
+                </li>
+              ))}
+            </ol>
+          ) : (
+            <div className="border border-dashed border-[#C9B995] bg-[#FFFDF8] px-6 py-12 text-center">
+              <h2 className="font-serif text-2xl font-bold">
+                {songs.length === 0
+                  ? 'No downloaded songs yet'
+                  : 'No matching songs found'}
+              </h2>
+
+              <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-[#5C4A63]">
+                {songs.length === 0
+                  ? 'Connect to the internet and download songs to read them offline.'
+                  : 'Try another search or language filter.'}
+              </p>
+
+              {songs.length === 0 && online && (
+                <Link
+                  href="/songs"
+                  className="mt-6 inline-flex min-h-[48px] items-center bg-[#2E1537] px-6 py-3 text-sm font-semibold text-[#FAF6EE] hover:bg-[#43204F] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#A87F35]"
+                >
+                  Browse Song Library
+                </Link>
+              )}
+            </div>
+          )}
+        </div>
 
         {!loading && songs.length > 0 && (
-          <div className="mt-8 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-white/15 bg-[#24103F]/65 p-5">
+          <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border border-[#DDD2BE] bg-[#FFFDF8] p-5 sm:p-6">
             <div>
-              <h3 className="text-sm font-bold">
+              <h3 className="font-serif text-lg font-bold">
                 Manage Offline Storage
               </h3>
 
-              <p className="mt-1 text-xs text-white/65">
+              <p className="mt-1 text-sm text-[#5C4A63]">
                 Remove downloaded song data from this device.
               </p>
             </div>
@@ -387,7 +374,7 @@ export default function OfflinePage() {
               type="button"
               onClick={handleRemoveAll}
               disabled={removing}
-              className="rounded-xl border border-red-200 bg-red-50 px-5 py-3 text-sm font-semibold text-red-700 transition hover:bg-red-100 disabled:opacity-50"
+              className="min-h-[44px] border border-[#9B2C2C] px-5 py-2.5 text-sm font-semibold text-[#9B2C2C] hover:bg-[#F9EFEA] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#9B2C2C] disabled:opacity-50"
             >
               {removing
                 ? 'Removing...'
@@ -397,10 +384,18 @@ export default function OfflinePage() {
         )}
       </section>
 
-      <footer className="mt-10 border-t border-white/15 bg-[#24103F]/70 px-5 py-5 text-center text-xs text-white/65">
-        © 2026 WorshipVerse
+      {/* Footer */}
+      <footer className="border-t border-[#DDD2BE]">
+        <div className="mx-auto flex max-w-5xl flex-col gap-2 px-5 py-8 sm:flex-row sm:items-baseline sm:justify-between sm:px-8">
+          <p className="font-serif text-lg font-bold">WorshipVerse</p>
+          <p className="font-serif text-sm text-[#5C4A63] italic">
+            Every song, a prayer. Every lyric, an offering.
+          </p>
+          <p className="text-xs text-[#8A7A68]">
+            © 2026 WorshipVerse
+          </p>
+        </div>
       </footer>
     </main>
   );
 }
-

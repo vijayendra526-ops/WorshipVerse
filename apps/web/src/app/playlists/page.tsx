@@ -3,7 +3,6 @@
 
 import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
-import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
@@ -310,320 +309,319 @@ export default function PlaylistsPage() {
     )
   );
 
-  const backgroundStyle = {
-    backgroundImage:
-      "linear-gradient(rgba(36, 16, 63, 0.78), rgba(36, 16, 63, 0.88)), url('/images/worship-background.jpg')",
-  };
+  const labelClass =
+    'text-[11px] font-semibold uppercase tracking-[0.22em] text-[#A87F35]';
+  const focusClass =
+    'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A87F35]';
+  const inputClass =
+    'w-full border border-[#C9B995] bg-[#FFFDF8] px-4 py-3 text-sm text-[#2E1537] outline-none placeholder:text-[#B4A68E] focus:border-[#2E1537] focus:ring-1 focus:ring-[#2E1537]';
 
   if (loading) {
     return (
-      <main
-        className="flex min-h-screen items-center justify-center bg-cover bg-center text-white"
-        style={backgroundStyle}
-      >
-        Loading playlists...
+      <main className="flex min-h-screen items-center justify-center bg-[#FAF6EE] px-5 text-[#2E1537]">
+        <p className="font-serif text-lg text-[#5C4A63] italic">
+          Loading playlists...
+        </p>
       </main>
     );
   }
 
   return (
-    <main
-      className="min-h-screen bg-fixed bg-cover bg-center bg-no-repeat text-white"
-      style={backgroundStyle}
-    >
-      <header className="border-b border-white/15 bg-[#24103F]/75 px-5 py-4 backdrop-blur-lg">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4">
-          <Link href="/" className="text-xl font-bold">
-            <span className="text-[#D8B66C]">Worship</span>Verse
+    <main className="min-h-screen bg-[#FAF6EE] text-[#2E1537]">
+      {/* Masthead */}
+      <header className="sticky top-0 z-30 border-b border-[#DDD2BE] bg-[#FAF6EE]">
+        <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-5 py-3.5 sm:px-8">
+          <Link
+            href="/"
+            className={`font-serif text-xl font-bold tracking-tight ${focusClass}`}
+          >
+            WorshipVerse
+            <span className="mt-0.5 block font-sans text-[9px] font-medium tracking-[0.28em] text-[#A87F35] uppercase">
+              Sharon A.G. Church
+            </span>
           </Link>
 
           <Link
             href="/songs"
-            className="rounded-xl border border-[#D8B66C]/50 px-4 py-2 text-sm font-semibold text-[#F1D99D] hover:bg-white/10"
+            className={`border-b border-[#A87F35] pb-0.5 text-sm font-medium hover:text-[#6B2D4F] ${focusClass}`}
           >
             Browse Songs
           </Link>
         </div>
       </header>
 
-      <section className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
-        <div className="mb-7">
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#D8B66C]">
-            Your Personal Music Collection
-          </p>
-
-          <h1 className="mt-2 text-2xl font-bold sm:text-3xl">
-            <span className="text-[#D8B66C]">♫</span> My Playlists
+      <section className="mx-auto min-h-[75vh] max-w-5xl px-5 py-10 sm:px-8 sm:py-14">
+        <p className={labelClass}>Your Personal Music Collection</p>
+        <div className="mt-3 border-b-2 border-[#2E1537] pb-5">
+          <h1 className="font-serif text-4xl font-bold tracking-tight sm:text-5xl">
+            My Playlists
           </h1>
-
-          <p className="mt-2 text-sm text-white/75">
+          <p className="mt-2 text-sm text-[#5C4A63]">
             Create and organise your favourite worship collections.
           </p>
         </div>
 
-        <form
-          onSubmit={createPlaylist}
-          className="flex flex-col gap-3 rounded-2xl border border-white/20 bg-white/10 p-4 backdrop-blur-md sm:flex-row"
-        >
-          <input
-            value={playlistName}
-            onChange={(e) => setPlaylistName(e.target.value)}
-            maxLength={60}
-            required
-            placeholder="Enter playlist name"
-            aria-label="Playlist name"
-            className="min-w-0 flex-1 rounded-xl border border-[#E9E1D3] bg-[#FAF8F4] px-4 py-3 text-sm text-[#24103F] outline-none focus:border-[#D8B66C]"
-          />
+        <form onSubmit={createPlaylist} className="mt-8">
+          <label htmlFor="playlist-name" className={`block ${labelClass}`}>
+            New Playlist
+          </label>
+          <div className="mt-2.5 flex flex-col gap-3 sm:flex-row">
+            <input
+              id="playlist-name"
+              value={playlistName}
+              onChange={(e) => setPlaylistName(e.target.value)}
+              maxLength={60}
+              required
+              placeholder="Enter playlist name"
+              aria-label="Playlist name"
+              className={`${inputClass} min-w-0 flex-1`}
+            />
 
-          <button
-            type="submit"
-            disabled={saving || !userId}
-            className="rounded-xl bg-[#D8B66C] px-6 py-3 text-sm font-bold text-[#24103F] transition hover:bg-[#E8C987] disabled:opacity-50"
-          >
-            + Create Playlist
-          </button>
+            <button
+              type="submit"
+              disabled={saving || !userId}
+              className={`min-h-[44px] shrink-0 bg-[#2E1537] px-6 py-3 text-sm font-semibold text-[#FAF6EE] hover:bg-[#43204F] disabled:opacity-50 ${focusClass}`}
+            >
+              Create Playlist
+            </button>
+          </div>
         </form>
 
         {message && (
           <p
             role={error ? 'alert' : 'status'}
-            className={`mt-4 rounded-xl p-3 text-sm ${
+            className={`mt-6 border p-4 text-sm ${
               error
-                ? 'border border-red-200 bg-red-50 text-red-700'
-                : 'border border-[#D8B66C]/40 bg-[#FAF8F4] text-[#32165C]'
+                ? 'border-[#D8A7A7] bg-[#F9EFEA] text-[#9B2C2C]'
+                : 'border-[#DDD2BE] bg-[#F3ECDD] text-[#2E1537]'
             }`}
           >
             {message}
           </p>
         )}
 
-        <div className="mt-8 grid items-start gap-6 lg:grid-cols-[0.85fr_1.15fr]">
+        <div className="mt-10 grid items-start gap-10 lg:grid-cols-[0.85fr_1.15fr]">
           <section>
-            <h2 className="mb-4 text-lg font-bold">
-              Your Playlists ({playlists.length})
-            </h2>
+            <div className="flex items-baseline justify-between gap-4">
+              <h2 className="font-serif text-2xl font-bold">
+                Your Playlists
+              </h2>
+              <p className="font-serif text-lg text-[#6B2D4F] italic">
+                {playlists.length}
+              </p>
+            </div>
 
             {playlists.length === 0 ? (
-              <div className="rounded-2xl border border-dashed border-[#D8B66C]/70 bg-white/10 p-8 text-center text-sm text-white/80">
+              <div className="mt-5 border border-dashed border-[#C9B995] bg-[#FFFDF8] px-6 py-10 text-center text-sm text-[#5C4A63]">
                 No playlists yet. Create your first playlist!
               </div>
             ) : (
-              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
-                {playlists.map((playlist) => (
-                  <article
-                    key={playlist.id}
-                    className={`rounded-2xl border bg-[#FAF8F4]/95 p-3 text-[#24103F] shadow-lg transition ${
-                      selectedPlaylist?.id === playlist.id
-                        ? 'border-[#D8B66C] ring-2 ring-[#D8B66C]/50'
-                        : 'border-[#E8E0D2]/60 hover:border-[#D8B66C]'
-                    }`}
-                  >
-                    <div className="flex items-start gap-3">
-                      <button
-                        type="button"
-                        onClick={() => openPlaylist(playlist)}
-                        className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-[#EDE3D2]"
-                        aria-label={`Open playlist ${playlist.name}`}
-                      >
-                        <Image
-                          src="/images/worship-instruments.jpg"
-                          alt="Worship instruments"
-                          fill
-                          sizes="64px"
-                          className="object-cover"
-                        />
-                      </button>
+              <ol className="mt-5 border-t border-[#DDD2BE]">
+                {playlists.map((playlist, index) => {
+                  const isSelected =
+                    selectedPlaylist?.id === playlist.id;
 
-                      <button
-                        type="button"
-                        onClick={() => openPlaylist(playlist)}
-                        className="min-w-0 flex-1 text-left"
-                      >
-                        <h3 className="line-clamp-2 text-sm font-bold sm:text-base">
-                          {playlist.name}
-                        </h3>
-
-                        <p className="mt-1 text-xs text-gray-500">
-                          Created{' '}
-                          {new Date(
-                            playlist.created_at
-                          ).toLocaleDateString()}
-                        </p>
-
-                        <span className="mt-2 inline-block text-xs font-semibold text-[#80601F]">
-                          View songs →
+                  return (
+                    <li
+                      key={playlist.id}
+                      className={`border-b border-[#E7DCC8] px-3 py-4 ${
+                        isSelected ? 'bg-[#F3ECDD]' : ''
+                      }`}
+                    >
+                      <div className="flex items-start gap-4">
+                        <span className="w-8 shrink-0 pt-1 text-right font-serif text-sm text-[#A87F35] italic tabular-nums">
+                          {String(index + 1).padStart(2, '0')}
                         </span>
-                      </button>
-                    </div>
 
-                    <div className="mt-3 flex gap-4 border-t border-[#E8E0D2] pt-3 text-xs">
-                      <button
-                        type="button"
-                        onClick={() => renamePlaylist(playlist)}
-                        disabled={saving}
-                        className="font-semibold text-[#65409A] hover:underline disabled:opacity-50"
-                      >
-                        Rename
-                      </button>
+                        <button
+                          type="button"
+                          onClick={() => openPlaylist(playlist)}
+                          aria-current={isSelected ? 'true' : undefined}
+                          className={`group min-w-0 flex-1 text-left ${focusClass}`}
+                        >
+                          <span
+                            className={`block font-serif text-lg leading-snug font-bold break-words group-hover:text-[#6B2D4F] group-hover:underline group-hover:underline-offset-4 ${
+                              isSelected ? 'text-[#6B2D4F]' : ''
+                            }`}
+                          >
+                            {playlist.name}
+                          </span>
 
-                      <button
-                        type="button"
-                        onClick={() => deletePlaylist(playlist)}
-                        disabled={saving}
-                        className="font-semibold text-red-600 hover:underline disabled:opacity-50"
-                      >
-                        Delete
-                      </button>
-                    </div>
-                  </article>
-                ))}
-              </div>
+                          <span className="mt-1 block text-xs tracking-[0.08em] text-[#8A7A68] uppercase">
+                            Created{' '}
+                            {new Date(
+                              playlist.created_at
+                            ).toLocaleDateString()}
+                          </span>
+
+                          <span className="mt-2 block text-sm font-semibold text-[#6B2D4F]">
+                            View songs →
+                          </span>
+                        </button>
+                      </div>
+
+                      <div className="mt-2 flex gap-2 pl-12">
+                        <button
+                          type="button"
+                          onClick={() => renamePlaylist(playlist)}
+                          disabled={saving}
+                          className={`min-h-[40px] px-2 text-xs font-semibold text-[#6B2D4F] hover:underline hover:underline-offset-4 disabled:opacity-50 ${focusClass}`}
+                        >
+                          Rename
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => deletePlaylist(playlist)}
+                          disabled={saving}
+                          className={`min-h-[40px] px-2 text-xs font-semibold text-[#9B2C2C] hover:underline hover:underline-offset-4 disabled:opacity-50 ${focusClass}`}
+                        >
+                          Delete
+                        </button>
+                      </div>
+                    </li>
+                  );
+                })}
+              </ol>
             )}
           </section>
 
-          <section className="min-w-0 rounded-2xl border border-[#E8E0D2]/70 bg-[#FAF8F4]/95 p-4 text-[#24103F] shadow-xl sm:p-6">
+          <section className="min-w-0 border border-[#DDD2BE] bg-[#FFFDF8] p-5 sm:p-7">
             {selectedPlaylist ? (
               <>
-                <div className="flex items-start gap-3">
-                  <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-xl">
-                    <Image
-                      src="/images/worship-instruments.jpg"
-                      alt="Playlist artwork"
-                      fill
-                      sizes="56px"
-                      className="object-cover"
-                    />
-                  </div>
-
-                  <div className="min-w-0 flex-1">
-                    <h2 className="break-words text-lg font-bold text-[#32165C]">
-                      {selectedPlaylist.name}
-                    </h2>
-                    <p className="mt-1 text-xs text-gray-500">
-                      {playlistSongs.length}{' '}
-                      {playlistSongs.length === 1 ? 'song' : 'songs'}
-                    </p>
-                  </div>
-                </div>
+                <p className={labelClass}>Playlist</p>
+                <h2 className="mt-2 font-serif text-3xl font-bold break-words">
+                  {selectedPlaylist.name}
+                </h2>
+                <p className="mt-1 font-serif text-base text-[#6B2D4F] italic">
+                  {playlistSongs.length}{' '}
+                  {playlistSongs.length === 1 ? 'song' : 'songs'}
+                </p>
 
                 {loadingSongs ? (
-                  <p className="mt-6 text-sm text-gray-500">
+                  <p className="mt-6 border-t border-[#DDD2BE] py-8 font-serif text-base text-[#5C4A63] italic">
                     Loading playlist songs...
                   </p>
                 ) : (
                   <>
-                    <div className="mt-5 space-y-2">
-                      {playlistSongs.map((song) => (
-                        <div
-                          key={song.id}
-                          className="flex items-center gap-3 rounded-xl border border-[#E8E0D2] bg-white p-2.5"
-                        >
-                          <Link
-                            href={`/songs/${song.id}`}
-                            className="relative h-12 w-12 shrink-0 overflow-hidden rounded-lg"
+                    {playlistSongs.length > 0 ? (
+                      <ol className="mt-6 border-t border-[#DDD2BE]">
+                        {playlistSongs.map((song, index) => (
+                          <li
+                            key={song.id}
+                            className="flex items-center gap-4 border-b border-[#E7DCC8] py-4"
                           >
-                            <Image
-                              src="/images/worship-instruments.jpg"
-                              alt="Song artwork"
-                              fill
-                              sizes="48px"
-                              className="object-cover"
-                            />
-                          </Link>
+                            <span className="w-8 shrink-0 text-right font-serif text-sm text-[#A87F35] italic tabular-nums">
+                              {String(index + 1).padStart(2, '0')}
+                            </span>
 
-                          <div className="min-w-0 flex-1">
-                            <Link
-                              href={`/songs/${song.id}`}
-                              className="block truncate text-sm font-bold hover:text-[#65409A]"
+                            <div className="min-w-0 flex-1">
+                              <Link
+                                href={`/songs/${song.id}`}
+                                className={`group ${focusClass}`}
+                              >
+                                <span className="block font-serif text-lg leading-snug font-bold break-words group-hover:text-[#6B2D4F] group-hover:underline group-hover:underline-offset-4">
+                                  {song.title}
+                                </span>
+                              </Link>
+
+                              <p className="mt-0.5 truncate text-xs tracking-[0.08em] text-[#8A7A68] uppercase">
+                                {song.artist || 'WorshipVerse'} ·{' '}
+                                {song.language === 'te'
+                                  ? 'Telugu'
+                                  : 'English'}
+                              </p>
+                            </div>
+
+                            <button
+                              type="button"
+                              onClick={() => removeSong(song.id)}
+                              disabled={saving}
+                              aria-label={`Remove ${song.title} from playlist`}
+                              className={`min-h-[40px] shrink-0 border border-[#D8A7A7] px-3 py-2 text-xs font-semibold text-[#9B2C2C] hover:bg-[#F9EFEA] disabled:opacity-50 ${focusClass}`}
                             >
-                              {song.title}
-                            </Link>
+                              Remove
+                            </button>
+                          </li>
+                        ))}
+                      </ol>
+                    ) : (
+                      <div className="mt-6 border border-dashed border-[#C9B995] bg-[#FAF6EE] px-6 py-10 text-center text-sm text-[#5C4A63]">
+                        This playlist is empty. Add some songs below.
+                      </div>
+                    )}
 
-                            <p className="truncate text-xs text-gray-500">
-                              {song.artist || 'WorshipVerse'} ·{' '}
-                              {song.language === 'te'
-                                ? 'Telugu'
-                                : 'English'}
-                            </p>
-                          </div>
-
-                          <button
-                            type="button"
-                            onClick={() => removeSong(song.id)}
-                            disabled={saving}
-                            className="shrink-0 rounded-lg px-2 py-2 text-xs font-semibold text-red-600 hover:bg-red-50 disabled:opacity-50"
-                          >
-                            Remove
-                          </button>
-                        </div>
-                      ))}
-
-                      {playlistSongs.length === 0 && (
-                        <div className="rounded-xl border border-dashed border-[#D8B66C] bg-white p-6 text-center text-sm text-gray-500">
-                          This playlist is empty. Add some songs below.
-                        </div>
-                      )}
-                    </div>
-
-                    <div className="mt-7 border-t border-[#E9E1D3] pt-5">
-                      <h3 className="mb-3 text-base font-bold text-[#32165C]">
+                    <div className="mt-8 border-t border-[#DDD2BE] pt-6">
+                      <h3 className="font-serif text-xl font-bold">
                         Add Songs
                       </h3>
 
+                      <label
+                        htmlFor="playlist-song-search"
+                        className={`mt-4 block ${labelClass}`}
+                      >
+                        Search Songs
+                      </label>
                       <input
+                        id="playlist-song-search"
                         value={songSearch}
                         onChange={(e) => setSongSearch(e.target.value)}
                         placeholder="Search songs by title..."
                         aria-label="Search songs to add"
-                        className="mb-4 w-full rounded-xl border border-[#E8E0D2] bg-white px-4 py-3 text-sm outline-none focus:border-[#65409A]"
+                        className={`${inputClass} mt-2.5`}
                       />
 
-                      <div className="max-h-80 space-y-2 overflow-y-auto pr-1">
-                        {filteredSongs.map((song) => {
-                          const alreadyAdded = playlistSongs.some(
-                            (item) => item.id === song.id
-                          );
+                      <div className="mt-4 max-h-80 overflow-y-auto pr-1">
+                        {filteredSongs.length > 0 ? (
+                          <ol className="border-t border-[#DDD2BE]">
+                            {filteredSongs.map((song, index) => {
+                              const alreadyAdded = playlistSongs.some(
+                                (item) => item.id === song.id
+                              );
 
-                          return (
-                            <div
-                              key={song.id}
-                              className="flex items-center gap-3 rounded-xl border border-[#E8E0D2] bg-white p-2.5"
-                            >
-                              <div className="relative h-11 w-11 shrink-0 overflow-hidden rounded-lg">
-                                <Image
-                                  src="/images/worship-instruments.jpg"
-                                  alt="Song artwork"
-                                  fill
-                                  sizes="44px"
-                                  className="object-cover"
-                                />
-                              </div>
+                              return (
+                                <li
+                                  key={song.id}
+                                  className="flex items-center gap-4 border-b border-[#E7DCC8] py-3.5"
+                                >
+                                  <span className="w-8 shrink-0 text-right font-serif text-sm text-[#A87F35] italic tabular-nums">
+                                    {String(index + 1).padStart(2, '0')}
+                                  </span>
 
-                              <div className="min-w-0 flex-1">
-                                <p className="truncate text-sm font-semibold">
-                                  {song.title}
-                                </p>
-                                <p className="text-xs text-gray-500">
-                                  {song.language === 'te'
-                                    ? 'Telugu'
-                                    : 'English'}
-                                </p>
-                              </div>
+                                  <div className="min-w-0 flex-1">
+                                    <p className="font-serif text-base leading-snug font-bold break-words">
+                                      {song.title}
+                                    </p>
+                                    <p className="mt-0.5 text-xs tracking-[0.08em] text-[#8A7A68] uppercase">
+                                      {song.language === 'te'
+                                        ? 'Telugu'
+                                        : 'English'}
+                                    </p>
+                                  </div>
 
-                              <button
-                                type="button"
-                                disabled={alreadyAdded || saving}
-                                onClick={() => addSong(song.id)}
-                                className="shrink-0 rounded-lg bg-[#32165C] px-3 py-2 text-xs font-semibold text-white hover:bg-[#4C2778] disabled:bg-gray-300"
-                              >
-                                {alreadyAdded ? 'Added' : '+ Add'}
-                              </button>
-                            </div>
-                          );
-                        })}
-
-                        {filteredSongs.length === 0 && (
-                          <p className="py-5 text-center text-sm text-gray-500">
+                                  <button
+                                    type="button"
+                                    disabled={alreadyAdded || saving}
+                                    onClick={() => addSong(song.id)}
+                                    aria-label={
+                                      alreadyAdded
+                                        ? `${song.title} already added`
+                                        : `Add ${song.title} to playlist`
+                                    }
+                                    className={`min-h-[40px] shrink-0 px-4 py-2 text-xs font-semibold ${
+                                      alreadyAdded
+                                        ? 'border border-[#DDD2BE] bg-[#F3ECDD] text-[#8A7A68]'
+                                        : 'bg-[#2E1537] text-[#FAF6EE] hover:bg-[#43204F]'
+                                    } disabled:opacity-60 ${focusClass}`}
+                                  >
+                                    {alreadyAdded ? 'Added' : 'Add'}
+                                  </button>
+                                </li>
+                              );
+                            })}
+                          </ol>
+                        ) : (
+                          <p className="py-8 text-center text-sm text-[#5C4A63]">
                             No matching songs found.
                           </p>
                         )}
@@ -633,14 +631,12 @@ export default function PlaylistsPage() {
                 )}
               </>
             ) : (
-              <div className="flex min-h-64 flex-col items-center justify-center text-center">
-                <span className="text-5xl text-[#C39A48]">♫</span>
-
-                <h2 className="mt-4 text-xl font-bold text-[#32165C]">
+              <div className="flex min-h-64 flex-col items-center justify-center px-4 text-center">
+                <p className={labelClass}>Your Collection</p>
+                <h2 className="mt-3 font-serif text-2xl font-bold">
                   Select a Playlist
                 </h2>
-
-                <p className="mt-2 text-sm text-gray-500">
+                <p className="mt-2 max-w-sm text-sm leading-6 text-[#5C4A63]">
                   Choose a playlist or create a new one to get started.
                 </p>
               </div>
@@ -649,10 +645,14 @@ export default function PlaylistsPage() {
         </div>
       </section>
 
-      <footer className="mt-12 border-t border-white/15 bg-[#24103F]/70 px-5 py-5 text-center text-xs text-white/65">
-        © 2026 WorshipVerse
+      <footer className="border-t border-[#DDD2BE]">
+        <div className="mx-auto flex max-w-5xl flex-col gap-2 px-5 py-8 sm:flex-row sm:items-baseline sm:justify-between sm:px-8">
+          <p className="font-serif text-lg font-bold">WorshipVerse</p>
+          <p className="text-xs text-[#8A7A68]">
+            © 2026 WorshipVerse · Sharon A.G. Church
+          </p>
+        </div>
       </footer>
     </main>
   );
 }
-

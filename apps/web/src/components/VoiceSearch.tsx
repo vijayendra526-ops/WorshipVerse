@@ -230,29 +230,38 @@ export default function VoiceSearch({
   }
 
   return (
-    <div className="flex flex-col items-center gap-2">
+    <div className="flex shrink-0 flex-col items-center gap-2">
       <button
         type="button"
         onClick={listening ? stopVoiceSearch : startVoiceSearch}
         aria-label={listening ? 'Stop voice search' : 'Start voice search'}
         aria-pressed={listening}
-        className={`relative flex h-12 min-w-14 items-center justify-center gap-2 rounded-xl border px-4 font-semibold transition ${
+        className={`flex min-h-[40px] items-center justify-center gap-2 border px-3.5 py-2 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A87F35] ${
           listening
-            ? 'border-red-600 bg-red-600 text-white shadow-lg shadow-red-200'
-            : 'border-[#D8B66C] bg-white text-[#32165C] hover:bg-[#FAF8F4]'
+            ? 'border-[#9B2C2C] bg-[#9B2C2C] text-[#FAF6EE] hover:bg-[#7E2323]'
+            : 'border-[#C9B995] bg-[#FAF6EE] text-[#2E1537] hover:bg-[#F3ECDD]'
         }`}
       >
-        {listening && (
-          <span className="absolute inset-0 animate-ping rounded-xl border-2 border-red-400 opacity-30" />
+        {listening ? (
+          <span aria-hidden="true" className="h-2.5 w-2.5 shrink-0 bg-[#FAF6EE]" />
+        ) : (
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            className="h-[18px] w-[18px] shrink-0"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="square"
+            strokeLinejoin="miter"
+          >
+            <path d="M12 2a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
+            <path d="M19 10v1a7 7 0 0 1-14 0v-1" />
+            <path d="M12 18v4" />
+          </svg>
         )}
 
-        <span className="relative text-xl">
-          {listening ? '■' : '🎙'}
-        </span>
-
-        <span className="relative">
-          {listening ? 'Stop' : 'Voice'}
-        </span>
+        <span>{listening ? 'Stop' : 'Voice'}</span>
       </button>
 
       {listening && (
@@ -260,7 +269,7 @@ export default function VoiceSearch({
           {[1, 2, 3, 4, 5].map((bar) => (
             <span
               key={bar}
-              className="h-3 w-1 animate-pulse rounded-full bg-[#9B7A3C]"
+              className="w-1 animate-pulse bg-[#6B2D4F]"
               style={{
                 animationDelay: `${bar * 100}ms`,
                 height: `${10 + (bar % 3) * 5}px`,
@@ -272,7 +281,7 @@ export default function VoiceSearch({
 
       {message && (
         <p
-          className="max-w-xs text-center text-xs text-[#65409A]"
+          className="max-w-xs text-center text-xs leading-5 text-[#5C4A63]"
           aria-live="polite"
         >
           {message}

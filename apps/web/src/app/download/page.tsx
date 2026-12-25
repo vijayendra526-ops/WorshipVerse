@@ -1,25 +1,20 @@
-
 import Image from 'next/image';
 import Link from 'next/link';
 
 const features = [
   {
-    icon: '♫',
     title: 'Worship Songs',
     description: 'Explore Telugu and English Christian worship songs.',
   },
   {
-    icon: '⌕',
     title: 'Voice Search',
     description: 'Find your favourite worship songs using your voice.',
   },
   {
-    icon: '♡',
     title: 'Your Favourites',
     description: 'Keep the songs you love together in one place.',
   },
   {
-    icon: '↓',
     title: 'Offline Access',
     description: 'Read songs you have downloaded without internet.',
   },
@@ -50,184 +45,182 @@ const installationSteps = [
   },
 ];
 
+const labelClass =
+  'text-[11px] font-semibold uppercase tracking-[0.22em] text-[#A87F35]';
+
 export default function DownloadPage() {
   return (
-    <main
-      className="min-h-screen bg-fixed bg-cover bg-center bg-no-repeat text-white"
-      style={{
-        backgroundImage:
-          "linear-gradient(rgba(36, 16, 63, 0.78), rgba(36, 16, 63, 0.88)), url('/images/worship-background.jpg')",
-      }}
-    >
-      <header className="border-b border-white/15 bg-[#24103F]/75 px-5 py-4 backdrop-blur-lg">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4">
+    <main className="min-h-screen bg-[#FAF6EE] text-[#2E1537]">
+      {/* Masthead */}
+      <header className="sticky top-0 z-50 border-b border-[#DDD2BE] bg-[#FAF6EE]">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-5 py-3 sm:px-8">
           <Link href="/" className="flex items-center gap-3">
             <Image
               src="/images/worshipverse-logo.png"
               alt="WorshipVerse logo"
-              width={44}
-              height={44}
-              className="rounded-xl object-contain"
+              width={40}
+              height={40}
+              priority
+              className="object-contain"
             />
-
-            <div>
-              <h1 className="text-lg font-bold">
-                <span className="text-[#D8B66C]">Worship</span>
-                Verse
-              </h1>
-              <p className="text-[9px] tracking-[0.16em] text-[#F1D99D]">
-                SHARON A.G. CHURCH
-              </p>
-            </div>
+            <span>
+              <span className="block font-serif text-xl leading-none font-bold tracking-tight">
+                WorshipVerse
+              </span>
+              <span className="mt-1 block text-[9px] tracking-[0.28em] text-[#A87F35] uppercase">
+                Sharon A.G. Church
+              </span>
+            </span>
           </Link>
 
           <Link
             href="/"
-            className="rounded-xl border border-[#D8B66C]/50 px-4 py-2 text-sm font-semibold text-[#F1D99D] transition hover:bg-white/10"
+            className="inline-flex min-h-[40px] items-center border-b border-[#A87F35] px-1 pb-0.5 text-sm font-medium hover:text-[#6B2D4F] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#A87F35]"
           >
             Home
           </Link>
         </div>
       </header>
 
-      <div className="mx-auto max-w-5xl px-4 py-9 sm:px-6 sm:py-12">
-        <section className="overflow-hidden rounded-3xl border border-white/20 bg-[#24103F]/70 shadow-2xl backdrop-blur-md">
-          <div className="grid items-center gap-6 p-6 sm:p-9 md:grid-cols-[1fr_240px]">
-            <div>
-              <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#D8B66C]">
-                Worship • Praise • Songs
-              </p>
+      {/* Hero — editorial split */}
+      <section className="border-b border-[#DDD2BE]">
+        <div className="mx-auto grid max-w-6xl lg:grid-cols-2">
+          <div className="px-5 py-14 sm:px-8 sm:py-20 lg:py-24 lg:pr-14">
+            <p className={labelClass}>Worship · Praise · Songs</p>
+            <div className="mt-5 h-px w-14 bg-[#A87F35]" />
 
-              <h2 className="mt-3 text-3xl font-bold leading-tight sm:text-4xl">
-                WorshipVerse
-                <span className="mt-1 block text-[#D8B66C]">
-                  For Android
-                </span>
-              </h2>
+            <h1 className="mt-6 font-serif text-[42px] leading-[1.12] font-bold tracking-tight sm:text-6xl">
+              WorshipVerse
+              <span className="mt-1 block font-normal text-[#6B2D4F] italic">
+                For Android
+              </span>
+            </h1>
 
-              <p className="mt-4 max-w-lg text-sm leading-7 text-white/80">
-                Take your worship journey wherever you go.
-                Discover Telugu and English Christian songs,
-                search using your voice and enjoy downloaded
-                lyrics offline.
-              </p>
-
-              <a
-                href="/downloads/worshipverse.apk"
-                download="WorshipVerse.apk"
-                className="mt-7 inline-flex w-full items-center justify-center gap-3 rounded-xl bg-[#D8B66C] px-7 py-4 text-sm font-bold text-[#24103F] shadow-lg transition hover:bg-[#E8CA83] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#D8B66C] sm:w-auto"
-              >
-                <span aria-hidden="true" className="text-xl">
-                  ↓
-                </span>
-                Download for Android
-              </a>
-
-              <p className="mt-3 text-xs text-white/60">
-                Android APK · Version 1.1.0
-              </p>
-
-              <p className="mt-1 text-xs text-white/50">
-                Direct download from the WorshipVerse website
-              </p>
-            </div>
-
-            <div className="flex justify-center">
-              <div className="flex h-48 w-48 items-center justify-center rounded-3xl border border-[#D8B66C]/40 bg-white/10 p-7 shadow-xl sm:h-56 sm:w-56">
-                <Image
-                  src="/images/worshipverse-logo.png"
-                  alt="WorshipVerse Android application"
-                  width={160}
-                  height={160}
-                  className="h-auto w-full object-contain"
-                  priority
-                />
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section className="mt-10">
-          <div className="mb-6">
-            <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#D8B66C]">
-              Your Worship Companion
+            <p className="mt-6 max-w-md text-base leading-8 text-[#5C4A63]">
+              Take your worship journey wherever you go.
+              Discover Telugu and English Christian songs,
+              search using your voice and enjoy downloaded
+              lyrics offline.
             </p>
 
-            <h2 className="mt-2 text-2xl font-bold">
+            <a
+              href="/downloads/worshipverse.apk"
+              download="WorshipVerse.apk"
+              className="mt-9 inline-flex min-h-[48px] w-full items-center justify-center bg-[#2E1537] px-6 py-3.5 text-sm font-semibold text-[#FAF6EE] hover:bg-[#43204F] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#A87F35] sm:w-auto"
+            >
+              Download for Android
+              <span aria-hidden="true" className="ml-2">
+                →
+              </span>
+            </a>
+
+            <p className="mt-5 text-[11px] font-semibold tracking-[0.18em] text-[#5C4A63] uppercase">
+              Android APK · Version 1.1.0
+            </p>
+
+            <p className="mt-2 text-xs text-[#8A7A68]">
+              Direct download from the WorshipVerse website
+            </p>
+          </div>
+
+          <figure className="flex flex-col border-t border-[#DDD2BE] bg-[#F3ECDD] lg:border-t-0 lg:border-l">
+            <div className="flex flex-1 items-center justify-center px-10 py-14 sm:py-16">
+              <Image
+                src="/images/worshipverse-logo.png"
+                alt="WorshipVerse Android application"
+                width={220}
+                height={220}
+                className="h-auto w-44 object-contain sm:w-56"
+                priority
+              />
+            </div>
+            <figcaption className="bg-[#2E1537] px-4 py-2 text-center text-[10px] tracking-[0.22em] text-[#E8D5A5] uppercase">
+              Sharon A.G. Church
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+
+      {/* Features — numbered index */}
+      <section className="mx-auto max-w-6xl px-5 py-14 sm:px-8 sm:py-20">
+        <div className="flex items-baseline justify-between gap-4 border-b-2 border-[#2E1537] pb-4">
+          <div>
+            <p className={labelClass}>Your Worship Companion</p>
+            <h2 className="mt-2 font-serif text-3xl font-bold tracking-tight sm:text-4xl">
               Everything in One Place
             </h2>
-
-            <p className="mt-2 text-sm text-white/70">
+            <p className="mt-2 text-sm text-[#5C4A63]">
               WorshipVerse features designed for your daily worship.
             </p>
           </div>
+          <p className="hidden font-serif text-lg text-[#A87F35] italic sm:block">
+            01
+          </p>
+        </div>
 
-          <div className="grid gap-4 sm:grid-cols-2">
-            {features.map((feature) => (
-              <article
-                key={feature.title}
-                className="flex items-start gap-4 rounded-2xl border border-[#E9E1D3]/80 bg-[#FAF8F4]/95 p-5 text-[#24103F] shadow-lg"
-              >
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#F1E6CC] text-2xl font-bold text-[#80601F]">
-                  {feature.icon}
-                </div>
+        <ol className="mt-2">
+          {features.map((feature, index) => (
+            <li
+              key={feature.title}
+              className="grid grid-cols-[3rem_1fr] gap-x-4 border-b border-[#DDD2BE] py-6 sm:grid-cols-[5rem_1fr_1.2fr] sm:items-baseline"
+            >
+              <span className="font-serif text-lg text-[#A87F35] italic">
+                {String(index + 1).padStart(2, '0')}
+              </span>
+              <h3 className="font-serif text-xl font-bold">
+                {feature.title}
+              </h3>
+              <p className="col-start-2 mt-1 text-sm leading-7 text-[#5C4A63] sm:col-start-3 sm:mt-0">
+                {feature.description}
+              </p>
+            </li>
+          ))}
+        </ol>
+      </section>
 
-                <div>
-                  <h3 className="font-bold text-[#32165C]">
-                    {feature.title}
-                  </h3>
-
-                  <p className="mt-1 text-sm leading-6 text-gray-600">
-                    {feature.description}
-                  </p>
-                </div>
-              </article>
-            ))}
+      {/* Installation — numbered steps */}
+      <section className="border-y border-[#DDD2BE] bg-[#FFFDF8]">
+        <div className="mx-auto max-w-6xl px-5 py-14 sm:px-8 sm:py-20">
+          <div className="flex items-baseline justify-between gap-4">
+            <div>
+              <p className={labelClass}>Installation Guide</p>
+              <h2 className="mt-2 font-serif text-3xl font-bold tracking-tight sm:text-4xl">
+                How to Install WorshipVerse
+              </h2>
+              <p className="mt-2 text-sm text-[#5C4A63]">
+                Follow these steps on your Android phone.
+              </p>
+            </div>
+            <p className="hidden font-serif text-lg text-[#A87F35] italic sm:block">
+              02
+            </p>
           </div>
-        </section>
 
-        <section className="mt-10 rounded-3xl border border-[#E9E1D3]/80 bg-[#FAF8F4]/95 p-5 text-[#24103F] shadow-xl sm:p-8">
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#A17B38]">
-            Installation Guide
-          </p>
-
-          <h2 className="mt-2 text-2xl font-bold text-[#32165C]">
-            How to Install WorshipVerse
-          </h2>
-
-          <p className="mt-2 text-sm text-gray-600">
-            Follow these steps on your Android phone.
-          </p>
-
-          <div className="mt-7 grid gap-4 sm:grid-cols-2">
+          <ol className="mt-10 border-t border-[#DDD2BE]">
             {installationSteps.map((step) => (
-              <div
+              <li
                 key={step.number}
-                className="flex gap-4 rounded-2xl border border-[#E9E1D3] bg-white p-4"
+                className="grid grid-cols-[3rem_1fr] gap-x-4 border-b border-[#DDD2BE] py-6 sm:grid-cols-[5rem_1fr_1.2fr] sm:items-baseline"
               >
-                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#32165C] text-sm font-bold text-[#D8B66C]">
+                <span className="font-serif text-lg text-[#A87F35] italic">
                   {step.number}
-                </div>
-
-                <div>
-                  <h3 className="font-bold text-[#32165C]">
-                    {step.title}
-                  </h3>
-
-                  <p className="mt-1 text-sm leading-6 text-gray-600">
-                    {step.description}
-                  </p>
-                </div>
-              </div>
+                </span>
+                <h3 className="font-serif text-xl font-bold">
+                  {step.title}
+                </h3>
+                <p className="col-start-2 mt-1 text-sm leading-7 text-[#5C4A63] sm:col-start-3 sm:mt-0">
+                  {step.description}
+                </p>
+              </li>
             ))}
-          </div>
+          </ol>
 
-          <div className="mt-7 rounded-xl border border-[#D8B66C]/40 bg-[#F4EFF9] p-4">
-            <p className="text-sm font-semibold text-[#32165C]">
+          <div className="mt-8 border border-[#DDD2BE] bg-[#F3ECDD] p-5 sm:p-6">
+            <p className={labelClass}>
               Important installation note
             </p>
 
-            <p className="mt-2 text-xs leading-6 text-gray-600">
+            <p className="mt-3 max-w-3xl text-sm leading-7 text-[#5C4A63]">
               WorshipVerse is currently distributed directly
               through this website rather than Google Play.
               Android may ask you to approve installation from
@@ -237,41 +230,42 @@ export default function DownloadPage() {
             </p>
           </div>
 
-          <div className="mt-7 text-center">
+          <div className="mt-8">
             <a
               href="/downloads/worshipverse.apk"
               download="WorshipVerse.apk"
-              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#32165C] px-7 py-3.5 text-sm font-bold text-white transition hover:bg-[#48247C] sm:w-auto"
+              className="inline-flex min-h-[48px] w-full items-center justify-center bg-[#2E1537] px-6 py-3.5 text-sm font-semibold text-[#FAF6EE] hover:bg-[#43204F] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#A87F35] sm:w-auto"
             >
-              ↓ Download WorshipVerse APK
+              Download WorshipVerse APK
+              <span aria-hidden="true" className="ml-2">
+                →
+              </span>
             </a>
           </div>
-        </section>
-
-        <div className="mt-8 text-center">
-          <Link
-            href="/songs"
-            className="text-sm font-semibold text-[#F1D99D] hover:underline"
-          >
-            Browse Worship Songs Online
-          </Link>
         </div>
+      </section>
+
+      <div className="mx-auto max-w-6xl px-5 py-10 text-center sm:px-8">
+        <Link
+          href="/songs"
+          className="inline-flex min-h-[40px] items-center text-sm font-semibold text-[#6B2D4F] hover:underline hover:underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#A87F35]"
+        >
+          Browse Worship Songs Online
+        </Link>
       </div>
 
-      <footer className="border-t border-white/15 bg-[#24103F]/70 px-5 py-6 text-center">
-        <p className="font-bold">
-          <span className="text-[#D8B66C]">Worship</span>Verse
-        </p>
-
-        <p className="mt-2 text-xs text-[#F1D99D]">
-          Every Song, A Prayer. Every Verse, A Praise.
-        </p>
-
-        <p className="mt-3 text-xs text-white/60">
-          © 2026 WorshipVerse · SHARON A.G. CHURCH
-        </p>
+      {/* Footer */}
+      <footer className="border-t border-[#DDD2BE]">
+        <div className="mx-auto flex max-w-6xl flex-col gap-2 px-5 py-8 sm:flex-row sm:items-baseline sm:justify-between sm:px-8">
+          <p className="font-serif text-lg font-bold">WorshipVerse</p>
+          <p className="font-serif text-sm text-[#5C4A63] italic">
+            Every Song, A Prayer. Every Verse, A Praise.
+          </p>
+          <p className="text-xs text-[#8A7A68]">
+            © 2026 WorshipVerse · Sharon A.G. Church
+          </p>
+        </div>
       </footer>
     </main>
   );
 }
-
