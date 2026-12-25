@@ -1,4 +1,6 @@
+import type { Metadata } from 'next';
 
+import { createClient } from '@/lib/supabase/server';
 import SongDetailClient from '../SongDetailClient';
 
 export const instant = false;
@@ -6,6 +8,44 @@ export const instant = false;
 type SongDetailProps = {
   params: Promise<{ id: string }>;
 };
+
+export async function generateMetadata({
+  params,
+}: SongDetailProps): Promise<Metadata> {
+  const fallback: Metadata = {
+    title: 'WorshipVerse | Sharon A.G. Church',
+    description: 'Telugu and English Christian worship songs and lyrics.',
+  };
+
+  try {
+    const { id } = await params;
+    const supabase = await createClient();
+    const { data, error } = await supabase
+      .from('songs')
+      .select('title, artist, language')
+      .eq('id', id)
+      .maybeSingle();
+
+    if (error || !data?.title) return fallback;
+
+    const description =
+      data.language === 'te'
+        ? `${data.title} — తెలుగు ఆరాధన పాట సాహిత్యం, WorshipVerse.`
+        : `${data.title} — worship song lyrics on WorshipVerse.`;
+
+    return {
+      title: `${data.title} | WorshipVerse`,
+      description,
+      openGraph: {
+        title: `${data.title} | WorshipVerse`,
+        description,
+        type: 'article',
+      },
+    };
+  } catch {
+    return fallback;
+  }
+}
 
 export default async function SongDetailPage({
   params,

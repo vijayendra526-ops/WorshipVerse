@@ -107,6 +107,8 @@ export default function SongDetailClient({ id }: Props) {
   const [error, setError] = useState('');
 
   const [lyricsView, setLyricsView] = useState<'te' | 'en'>('te');
+  const [pageUrl, setPageUrl] = useState('');
+  const [linkCopied, setLinkCopied] = useState(false);
 
   const [fontSize, setFontSize] = useState(DEFAULT_FONT_SIZE);
   const [fontControlsOpen, setFontControlsOpen] = useState(false);
@@ -173,6 +175,11 @@ export default function SongDetailClient({ id }: Props) {
       document.removeEventListener('keydown', handleEscape);
     };
   }, [fontControlsOpen]);
+
+  // Current page URL, for share links.
+  useEffect(() => {
+    setPageUrl(window.location.href);
+  }, []);
 
   const increaseFontSize = () => {
     setFontSize((current) =>
@@ -360,6 +367,44 @@ export default function SongDetailClient({ id }: Props) {
   const isTelugu = song.language === 'te';
   const transliteration = song.lyrics_transliteration?.trim();
 
+  const shareUrl = pageUrl || `/songs/${song.id}`;
+
+  async function copyShareLink() {
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+    } catch {
+      const textarea = document.createElement('textarea');
+      textarea.value = shareUrl;
+      document.body.appendChild(textarea);
+      textarea.select();
+      document.execCommand('copy');
+      textarea.remove();
+    }
+    setLinkCopied(true);
+    window.setTimeout(() => setLinkCopied(false), 2000);
+  }
+
+  async function handleShare() {
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: song!.title,
+          text: `${song!.title} — WorshipVerse`,
+          url: shareUrl,
+        });
+        return;
+      } catch (shareError) {
+        if (
+          shareError instanceof DOMException &&
+          shareError.name === 'AbortError'
+        ) {
+          return;
+        }
+      }
+    }
+    await copyShareLink();
+  }
+
   const youtubeVideoId = getYouTubeVideoId(song.youtube_url);
   const safeYouTubeUrl = getSafeYouTubeUrl(song.youtube_url);
 
@@ -411,11 +456,30 @@ export default function SongDetailClient({ id }: Props) {
             {offline ? '  ·  Available offline' : ''}
           </p>
 
-          {!offline && (
-            <div className="mt-5 flex justify-center">
-              <FavouriteButton songId={song.id} />
-            </div>
-          )}
+          <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
+            {!offline && <FavouriteButton songId={song.id} />}
+            <button
+              type="button"
+              onClick={handleShare}
+              className={`inline-flex min-h-[44px] items-center border border-[#2E1537] px-5 py-2.5 text-sm font-semibold hover:bg-[#F3ECDD] ${focusClass}`}
+            >
+              {linkCopied
+                ? isTelugu
+                  ? 'లింక్ కాపీ అయింది'
+                  : 'Link copied'
+                : isTelugu
+                  ? 'పంచుకోండి'
+                  : 'Share'}
+            </button>
+            <a
+              href={`https://wa.me/?text=${encodeURIComponent(`${song.title} — WorshipVerse\n${shareUrl}`)}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={`inline-flex min-h-[44px] items-center border border-[#C9B995] px-5 py-2.5 text-sm font-semibold hover:bg-[#F3ECDD] ${focusClass}`}
+            >
+              {isTelugu ? 'WhatsApp లో పంచుకోండి' : 'Share on WhatsApp'}
+            </a>
+          </div>
         </div>
 
         {/* Lyrics */}
