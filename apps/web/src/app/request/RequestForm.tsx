@@ -3,6 +3,8 @@
 import Link from 'next/link';
 import { useState } from 'react';
 
+import { createClient } from '@/lib/supabase/client';
+
 export default function RequestForm() {
   const [name, setName] = useState('');
   const [songName, setSongName] = useState('');
@@ -10,6 +12,9 @@ export default function RequestForm() {
   const [message, setMessage] = useState('');
   const [copied, setCopied] = useState(false);
   const [copyFailed, setCopyFailed] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [sent, setSent] = useState(false);
+  const [sendFailed, setSendFailed] = useState(false);
 
   function requestText() {
     const lines = ['Song request — WorshipVerse', ''];
@@ -21,6 +26,33 @@ export default function RequestForm() {
       lines.push(message.trim());
     }
     return lines.join('\n');
+  }
+
+  async function sendRequest() {
+    if (!songName.trim() || sending) return;
+    setSending(true);
+    setSent(false);
+    setSendFailed(false);
+    setCopied(false);
+    setCopyFailed(false);
+    try {
+      const supabase = createClient();
+      const { error } = await supabase.from('song_requests').insert({
+        name: name.trim() || null,
+        song_name: songName.trim(),
+        language,
+        message: message.trim() || null,
+      });
+      if (error) throw error;
+      setSent(true);
+      setSongName('');
+      setMessage('');
+    } catch {
+      // e.g. song_requests table not created yet — copy fallback below.
+      setSendFailed(true);
+    } finally {
+      setSending(false);
+    }
   }
 
   async function copyRequest() {
@@ -128,19 +160,46 @@ export default function RequestForm() {
           </div>
 
           <div className="border border-[#C9B995] bg-[#FFFDF8] px-5 py-5">
-            <p className="font-serif text-lg font-bold">Requests open soon.</p>
-            <p className="mt-1.5 text-sm leading-6 text-[#5C4A63]">
-              Online requests are not open yet. Copy your request and keep it
-              ready — or share it with the church team directly.
-            </p>
-            <button
-              type="button"
-              onClick={copyRequest}
-              disabled={!songName.trim()}
-              className="mt-4 min-h-[48px] border border-[#2E1537] px-6 text-sm font-semibold tracking-[0.08em] text-[#2E1537] uppercase hover:bg-[#F3ECDD] disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              {copied ? 'Copied ✓' : 'Copy My Request'}
-            </button>
+            {sent ? (
+              <>
+                <p className="font-serif text-lg font-bold">
+                  Thank you — request received.
+                </p>
+                <p className="mt-1.5 text-sm leading-6 text-[#5C4A63]">
+                  ధన్యవాదాలు! The church team will look at adding this song.
+                  You can request another song above.
+                </p>
+              </>
+            ) : (
+              <p className="text-sm leading-6 text-[#5C4A63]">
+                Send your request to the church team, or copy it and share it
+                with them directly.
+              </p>
+            )}
+            {sendFailed && (
+              <p className="mt-3 text-sm leading-6 text-[#9B2C2C]">
+                Your request could not be sent right now. Please copy it
+                below and share it with the church team directly.
+              </p>
+            )}
+            <div className="mt-4 flex flex-wrap gap-3">
+              <button
+                type="button"
+                onClick={sendRequest}
+                disabled={!songName.trim() || sending}
+                className="min-h-[48px] bg-[#2E1537] px-6 text-sm font-semibold tracking-[0.08em] text-[#FAF6EE] uppercase hover:bg-[#43204F] disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {sending ? 'Sending...' : 'Send Request'}
+              </button>
+              <button
+                type="button"
+                onClick={copyRequest}
+                disabled={!songName.trim()}
+                className="min-h-[48px] border border-[#2E1537] px-6 text-sm font-semibold tracking-[0.08em] text-[#2E1537] uppercase hover:bg-[#F3ECDD] disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {copied ? 'Copied ✓' : 'Copy My Request'}
+              </button>
+            </div>
             {copyFailed && (
               <p className="mt-3 text-sm text-[#9B2C2C]">
                 Copy did not work on this device. Please take a screenshot of
