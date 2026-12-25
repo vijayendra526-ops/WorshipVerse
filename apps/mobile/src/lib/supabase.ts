@@ -28,8 +28,8 @@ const webStorage = {
   },
 };
 
-const supabaseUrl = process.env.EXPO_PUBLIC_SUPABASE_URL!;
-const supabaseKey = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY!;
+const supabaseUrl = process.env.EXPO_PUBLIC_SUPABASE_URL || 'https://hlxuuietpeqepfwlkihd.supabase.co';
+const supabaseKey = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY || 'sb_publishable_ck2-XyiAJulmLewVtOq8Ew_p3VFHpKh';
 
 export const supabase = createClient(supabaseUrl, supabaseKey, {
   auth: {
