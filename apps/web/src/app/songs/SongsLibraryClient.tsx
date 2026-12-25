@@ -22,7 +22,6 @@ import {
 } from '@/lib/recently-viewed';
 
 import VoiceSearchForm from './VoiceSearchForm';
-import DownloadAllSongs from './DownloadAllSongs';
 import FavouriteButton from './FavouriteButton';
 
 type Props = {
@@ -581,34 +580,12 @@ export default function SongsLibraryClient({
         <VerseOfDay />
         </div>
 
-        {/* Heading */}
-        <p className="mt-8 text-[11px] font-semibold tracking-[0.22em] text-[#A87F35] uppercase">
-          {isTelugu ? 'పాటల సూచిక' : 'Song index'}
-        </p>
-        <div className="mt-3 flex flex-wrap items-end justify-between gap-4 border-b-2 border-[#2E1537] pb-5">
-          <div>
-            <h1 className="font-serif text-4xl font-bold tracking-tight sm:text-5xl">
-              {isTelugu ? 'పాటల సేకరణ' : 'Explore Songs'}
-            </h1>
-            <p className="mt-2 text-sm text-[#5C4A63]">
-              {isTelugu
-                ? 'మీకు ఇష్టమైన పాటలను ఎంచుకోండి'
-                : 'Find your favourite worship songs'}
-            </p>
-          </div>
-          {!loading && songs.length > 0 && (
-            <p className="font-serif text-lg text-[#6B2D4F] italic">
-              {filteredSongs.length} / {songs.length}{' '}
-              {isTelugu ? 'పాటలు' : 'songs'}
-            </p>
-          )}
-        </div>
-
-        {/* Download all songs */}
-        {online && (
-          <div className="mt-2">
-            <DownloadAllSongs />
-          </div>
+        {/* Song count */}
+        {!loading && songs.length > 0 && (
+          <p className="mt-6 text-right font-serif text-base text-[#6B2D4F] italic">
+            {filteredSongs.length} / {songs.length}{' '}
+            {isTelugu ? 'పాటలు' : 'songs'}
+          </p>
         )}
 
         {/* Recently viewed (this device) */}
