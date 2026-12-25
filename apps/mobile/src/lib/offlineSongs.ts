@@ -10,6 +10,11 @@ export type OfflineSong = {
   lyrics: string;
   lyrics_transliteration: string | null;
   youtube_url: string | null;
+  category: string | null;
+  chords: string | null;
+  musical_key: string | null;
+  status: string | null;
+  created_at: string | null;
 };
 
 let databasePromise: Promise<SQLite.SQLiteDatabase> | null = null;
@@ -29,9 +34,23 @@ async function getDatabase() {
       language TEXT NOT NULL,
       lyrics TEXT NOT NULL,
       lyrics_transliteration TEXT,
-      youtube_url TEXT
+      youtube_url TEXT,
+      category TEXT,
+      chords TEXT,
+      musical_key TEXT,
+      status TEXT,
+      created_at TEXT
     );
   `);
+
+  // Add columns to libraries created before categories/chords existed.
+  for (const column of ['category', 'chords', 'musical_key', 'status', 'created_at']) {
+    try {
+      await db.execAsync(`ALTER TABLE offline_songs ADD COLUMN ${column} TEXT`);
+    } catch {
+      // Column already exists.
+    }
+  }
 
   return db;
 }
@@ -45,7 +64,7 @@ export async function getOfflineSongs(
   if (language) {
     return db.getAllAsync<OfflineSong>(
       `SELECT * FROM offline_songs
-       WHERE language = ?
+       WHERE language = ? AND (status IS NULL OR status = 'published')
        ORDER BY title COLLATE NOCASE ASC`,
       language
     );
@@ -62,8 +81,9 @@ export async function syncOfflineSongs(): Promise<OfflineSong[]> {
   const { data, error } = await supabase
     .from('songs')
     .select(
-      'id, title, artist, language, lyrics, lyrics_transliteration, youtube_url'
+      'id, title, artist, language, lyrics, lyrics_transliteration, youtube_url, category, chords, musical_key, status, created_at'
     )
+    .eq('status', 'published')
     .order('created_at', { ascending: false });
 
   if (error) {
@@ -94,7 +114,12 @@ export async function syncOfflineSongs(): Promise<OfflineSong[]> {
         song.language,
         song.lyrics,
         song.lyrics_transliteration,
-        song.youtube_url
+        song.youtube_url,
+        song.category,
+        song.chords,
+        song.musical_key,
+        song.status,
+        song.created_at
       );
     }
   });

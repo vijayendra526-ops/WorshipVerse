@@ -28,7 +28,7 @@ export default function App() {
   if (checking) {
     return (
       <View style={styles.loading}>
-        <ActivityIndicator size="large" color="#56318C" />
+        <ActivityIndicator size="large" color="#32165C" />
         <Text>Loading WorshipVerse...</Text>
       </View>
     );
@@ -50,7 +50,7 @@ export default function App() {
 const styles = StyleSheet.create({
   loading: {
     flex: 1,
-    backgroundColor: '#FAF8F4',
+    backgroundColor: '#FAF6EE',
     justifyContent: 'center',
     alignItems: 'center',
     gap: 15,
