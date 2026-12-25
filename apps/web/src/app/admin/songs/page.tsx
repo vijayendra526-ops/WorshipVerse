@@ -33,10 +33,38 @@ export default async function ManageSongsPage() {
     redirect('/');
   }
 
-  const { data: songs, error } = await supabase
+  // Include status/category once the migration adding them has run.
+  // Before that, fall back to the old column list so this page keeps
+  // working, defaulting every song to published with no category.
+  const extended = await supabase
     .from('songs')
-    .select('id, title, language, youtube_url, created_at')
+    .select('id, title, language, youtube_url, created_at, status, category')
     .order('created_at', { ascending: false });
+
+  let songs = extended.data
+    ? extended.data.map((song) => ({
+        ...song,
+        status: song.status ?? 'published',
+        category: song.category ?? null,
+      }))
+    : null;
+  let error = extended.error;
+
+  if (error) {
+    const fallback = await supabase
+      .from('songs')
+      .select('id, title, language, youtube_url, created_at')
+      .order('created_at', { ascending: false });
+
+    error = fallback.error;
+    songs = fallback.data
+      ? fallback.data.map((song) => ({
+          ...song,
+          status: 'published' as const,
+          category: null,
+        }))
+      : null;
+  }
 
   const total = songs?.length ?? 0;
   const telugu = songs?.filter((song) => song.language === 'te').length ?? 0;

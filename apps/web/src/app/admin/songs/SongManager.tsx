@@ -25,6 +25,8 @@ type Song = {
   language: 'te' | 'en';
   youtube_url: string | null;
   created_at: string;
+  status?: 'published' | 'draft' | null;
+  category?: string | null;
 };
 
 type Props = {
@@ -32,6 +34,12 @@ type Props = {
 };
 
 type LanguageFilter = 'all' | 'te' | 'en';
+
+type StatusFilter = 'all' | 'published' | 'draft';
+
+type SortOption = 'newest' | 'oldest' | 'title';
+
+const PAGE_SIZE = 25;
 
 // Telugu vowels written independently.
 const VOWELS: Record<string, string> = {
@@ -231,6 +239,15 @@ const FILTER_OPTIONS: {
   { value: 'en', label: 'English' },
 ];
 
+const STATUS_OPTIONS: {
+  value: StatusFilter;
+  label: string;
+}[] = [
+  { value: 'all', label: 'All' },
+  { value: 'published', label: 'Published' },
+  { value: 'draft', label: 'Drafts' },
+];
+
 export default function SongManager({
   initialSongs,
 }: Props) {
@@ -240,7 +257,14 @@ export default function SongManager({
   const [search, setSearch] = useState('');
   const [filter, setFilter] =
     useState<LanguageFilter>('all');
+  const [statusFilter, setStatusFilter] =
+    useState<StatusFilter>('all');
+  const [sort, setSort] = useState<SortOption>('newest');
+  const [visibleCount, setVisibleCount] =
+    useState(PAGE_SIZE);
   const [deletingId, setDeletingId] =
+    useState<string | null>(null);
+  const [togglingId, setTogglingId] =
     useState<string | null>(null);
 
   const [message, setMessage] = useState<{
@@ -251,6 +275,12 @@ export default function SongManager({
   useEffect(() => {
     setSongs(initialSongs);
   }, [initialSongs]);
+
+  // Start again from the first page whenever the
+  // search, filters or sort order change.
+  useEffect(() => {
+    setVisibleCount(PAGE_SIZE);
+  }, [search, filter, statusFilter, sort]);
 
   /**
    * Build the searchable titles once whenever
@@ -287,6 +317,13 @@ export default function SongManager({
             return false;
           }
 
+          if (
+            statusFilter !== 'all' &&
+            (song.status ?? 'published') !== statusFilter
+          ) {
+            return false;
+          }
+
           if (searchTerms.length === 0) {
             return true;
           }
@@ -307,15 +344,99 @@ export default function SongManager({
           });
         }
       )
-      .map(({ song }) => song);
-  }, [searchableSongs, search, filter]);
+      .map(({ song }) => song)
+      .sort((a, b) => {
+        if (sort === 'title') {
+          return a.title.localeCompare(b.title);
+        }
+
+        const difference =
+          new Date(a.created_at).getTime() -
+          new Date(b.created_at).getTime();
+
+        return sort === 'oldest' ? difference : -difference;
+      });
+  }, [searchableSongs, search, filter, statusFilter, sort]);
+
+  const visibleSongs = filteredSongs.slice(0, visibleCount);
 
   const hasFilters =
-    search.trim().length > 0 || filter !== 'all';
+    search.trim().length > 0 ||
+    filter !== 'all' ||
+    statusFilter !== 'all';
 
   function clearFilters() {
     setSearch('');
     setFilter('all');
+    setStatusFilter('all');
+    setVisibleCount(PAGE_SIZE);
+  }
+
+  async function handleToggleStatus(song: Song) {
+    if (togglingId !== null) return;
+
+    const previousStatus = song.status ?? 'published';
+    const nextStatus =
+      previousStatus === 'draft' ? 'published' : 'draft';
+
+    // Optimistic update; reverted below if the save fails
+    // (for example before the status column exists).
+    setTogglingId(song.id);
+    setMessage(null);
+    setSongs((current) =>
+      current.map((item) =>
+        item.id === song.id
+          ? { ...item, status: nextStatus }
+          : item
+      )
+    );
+
+    try {
+      const supabase = createClient();
+
+      const { data, error } = await supabase
+        .from('songs')
+        .update({ status: nextStatus })
+        .eq('id', song.id)
+        .select('id')
+        .maybeSingle();
+
+      if (error) throw error;
+
+      if (!data) {
+        throw new Error(
+          'Song status could not be updated. Check your Supabase permissions.'
+        );
+      }
+
+      setMessage({
+        type: 'success',
+        text:
+          nextStatus === 'published'
+            ? 'Song published successfully.'
+            : 'Song moved to drafts.',
+      });
+
+      router.refresh();
+    } catch (error) {
+      setSongs((current) =>
+        current.map((item) =>
+          item.id === song.id
+            ? { ...item, status: previousStatus }
+            : item
+        )
+      );
+
+      setMessage({
+        type: 'error',
+        text:
+          error instanceof Error
+            ? error.message
+            : 'Unable to update song status.',
+      });
+    } finally {
+      setTogglingId(null);
+    }
   }
 
   async function handleDelete(song: Song) {
@@ -483,17 +604,70 @@ export default function SongManager({
           })}
         </div>
 
+        <div className="mt-4 flex flex-wrap items-end justify-between gap-3">
+          <div
+            className="flex flex-wrap gap-2"
+            role="group"
+            aria-label="Song status filter"
+          >
+            {STATUS_OPTIONS.map((option) => {
+              const selected =
+                statusFilter === option.value;
+
+              return (
+                <button
+                  key={option.value}
+                  type="button"
+                  aria-pressed={selected}
+                  onClick={() =>
+                    setStatusFilter(option.value)
+                  }
+                  className={`min-h-[44px] border px-4 py-2.5 text-xs font-semibold transition-colors sm:text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A87F35] ${
+                    selected
+                      ? 'border-[#2E1537] bg-[#2E1537] text-[#FAF6EE]'
+                      : 'border-[#DDD2BE] bg-[#FFFDF8] text-[#5C4A63] hover:border-[#A87F35] hover:bg-[#F3ECDD] hover:text-[#2E1537]'
+                  }`}
+                >
+                  {option.label}
+                </button>
+              );
+            })}
+          </div>
+
+          <div>
+            <label
+              htmlFor="admin-song-sort"
+              className="mb-2 block text-[11px] font-semibold uppercase tracking-[0.2em] text-[#5C4A63]"
+            >
+              Sort By
+            </label>
+
+            <select
+              id="admin-song-sort"
+              value={sort}
+              onChange={(event) =>
+                setSort(event.target.value as SortOption)
+              }
+              className="min-h-[44px] border border-[#C9B995] bg-[#FFFDF8] px-3 py-2.5 text-xs font-semibold text-[#2E1537] transition-colors outline-none focus:border-[#2E1537] focus:ring-2 focus:ring-[#A87F35]/40 sm:text-sm"
+            >
+              <option value="newest">Newest</option>
+              <option value="oldest">Oldest</option>
+              <option value="title">Title A–Z</option>
+            </select>
+          </div>
+        </div>
+
         <div
           className="mt-4 border-t border-[#DDD2BE] pt-4 text-xs text-[#5C4A63]"
           aria-live="polite"
         >
           Showing{' '}
           <span className="font-serif text-sm font-bold text-[#6B2D4F] tabular-nums">
-            {filteredSongs.length}
+            {visibleSongs.length}
           </span>{' '}
           of{' '}
           <span className="font-serif text-sm font-bold text-[#6B2D4F] tabular-nums">
-            {songs.length}
+            {filteredSongs.length}
           </span>{' '}
           songs
         </div>
@@ -537,7 +711,7 @@ export default function SongManager({
           </h3>
 
           <p className="mt-1 text-xs text-[#5C4A63]">
-            Manage your published worship songs.
+            Manage your published songs and drafts.
           </p>
         </div>
 
@@ -554,7 +728,7 @@ export default function SongManager({
       {filteredSongs.length > 0 ? (
         <div className="border border-[#DDD2BE] bg-[#FFFDF8] text-[#2E1537]">
           <div className="divide-y divide-[#DDD2BE]">
-            {filteredSongs.map((song) => (
+            {visibleSongs.map((song) => (
               <article
                 key={song.id}
                 className="p-4 transition-colors hover:bg-[#F3ECDD] sm:px-5 sm:py-5"
@@ -576,6 +750,18 @@ export default function SongManager({
                             ? 'తెలుగు · Telugu'
                             : 'English'}
                         </span>
+
+                        {song.category && (
+                          <span className="inline-block border border-[#A87F35] bg-[#FFFDF8] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#6B2D4F]">
+                            {song.category}
+                          </span>
+                        )}
+
+                        {song.status === 'draft' && (
+                          <span className="inline-block border border-[#6B2D4F] bg-[#6B2D4F] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#FAF6EE]">
+                            Draft
+                          </span>
+                        )}
 
                         {song.created_at && (
                           <span className="inline-flex items-center gap-1.5 text-[11px] text-[#8A7A68]">
@@ -607,7 +793,30 @@ export default function SongManager({
                     </div>
                   </div>
 
-                  <div className="flex w-full shrink-0 items-center gap-2 sm:w-auto">
+                  <div className="flex w-full shrink-0 flex-wrap items-center gap-2 sm:w-auto">
+                    <button
+                      type="button"
+                      disabled={togglingId !== null}
+                      onClick={() =>
+                        handleToggleStatus(song)
+                      }
+                      className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 border border-[#A87F35] bg-[#FFFDF8] px-3.5 py-2.5 text-xs font-semibold text-[#6B2D4F] transition-colors hover:bg-[#F3ECDD] disabled:opacity-50 sm:flex-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A87F35]"
+                    >
+                      {togglingId === song.id ? (
+                        <>
+                          <LoaderCircle
+                            size={14}
+                            className="animate-spin"
+                          />
+                          Saving
+                        </>
+                      ) : song.status === 'draft' ? (
+                        'Publish'
+                      ) : (
+                        'Unpublish'
+                      )}
+                    </button>
+
                     <Link
                       href={`/admin/songs/${song.id}/edit`}
                       className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 border border-[#2E1537] px-3.5 py-2.5 text-xs font-semibold text-[#2E1537] transition-colors hover:bg-[#F3ECDD] sm:flex-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A87F35]"
@@ -644,6 +853,22 @@ export default function SongManager({
               </article>
             ))}
           </div>
+
+          {visibleCount < filteredSongs.length && (
+            <div className="border-t border-[#DDD2BE] p-4 text-center">
+              <button
+                type="button"
+                onClick={() =>
+                  setVisibleCount(
+                    (current) => current + PAGE_SIZE
+                  )
+                }
+                className="inline-flex min-h-[44px] items-center justify-center border border-[#2E1537] px-5 py-2.5 text-xs font-semibold text-[#2E1537] transition-colors hover:bg-[#F3ECDD] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A87F35]"
+              >
+                Show more
+              </button>
+            </div>
+          )}
         </div>
       ) : (
         <div className="border border-dashed border-[#C9B995] bg-[#FFFDF8] px-5 py-12 text-center text-[#2E1537]">
@@ -661,7 +886,7 @@ export default function SongManager({
           <p className="mt-2 text-sm text-[#5C4A63]">
             {songs.length === 0
               ? 'Publish your first song to get started.'
-              : 'Try a different spelling or language filter.'}
+              : 'Try a different spelling or filter.'}
           </p>
 
           {songs.length === 0 ? (
