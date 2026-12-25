@@ -54,6 +54,24 @@ function firstLetter(title: string) {
   return [...trimmed][0].toUpperCase();
 }
 
+// Roman (transliterated) title for display, e.g. చుక్క పుట్టింది ->
+// "Chukka Puttindi". Empty for titles already in Roman script.
+function romanTitle(title: string) {
+  if (!/[\u0C00-\u0C7F]/.test(title)) return '';
+  return toRomanSearchQuery(title)
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(' ');
+}
+
+// Generic artist values carry no information; the Roman title is
+// shown in their place in the song index.
+function isGenericArtist(artist?: string | null) {
+  const value = artist?.trim() ?? '';
+  return !value || /^(worship\s?verse|sharon a\.?g\.? church)$/i.test(value);
+}
+
 function isNewSong(createdAt?: string | null) {
   if (!createdAt) return false;
   const created = new Date(createdAt).getTime();
@@ -111,6 +129,8 @@ export default function SongsLibraryClient({
   const [signingOut, setSigningOut] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
   const moreRef = useRef<HTMLDivElement>(null);
+  const [suggestOpen, setSuggestOpen] = useState(false);
+  const searchRef = useRef<HTMLDivElement>(null);
 
   const isTelugu = language === 'te';
 
@@ -138,6 +158,31 @@ export default function SongsLibraryClient({
       document.removeEventListener('keydown', handleKeyDown);
     };
   }, [moreOpen]);
+
+  // Search suggestions close on outside click and Escape.
+  useEffect(() => {
+    if (!suggestOpen) return;
+
+    function handlePointerDown(event: MouseEvent) {
+      if (
+        searchRef.current &&
+        !searchRef.current.contains(event.target as Node)
+      ) {
+        setSuggestOpen(false);
+      }
+    }
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape') setSuggestOpen(false);
+    }
+
+    document.addEventListener('mousedown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [suggestOpen]);
 
   // PWA install: keep Chrome's prompt so the More menu can offer
   // "Install App" only when the browser says the app is installable.
@@ -610,7 +655,7 @@ export default function SongsLibraryClient({
 
       <section className="mx-auto min-h-[75vh] max-w-5xl px-5 pt-5 pb-8 sm:px-8 sm:pt-7 sm:pb-12">
         {/* Search */}
-        <div>
+        <div ref={searchRef} className="relative">
           <label
             htmlFor="manual-song-search"
             className="block text-[11px] font-semibold tracking-[0.22em] text-[#A87F35] uppercase"
@@ -618,23 +663,32 @@ export default function SongsLibraryClient({
             {isTelugu ? 'పాట పేరు టైప్ చేయండి' : 'Search songs by title'}
           </label>
 
-          <div className="mt-2.5 flex items-center gap-3 border border-[#C9B995] bg-[#FFFDF8] px-4 py-2 focus-within:border-[#2E1537]">
+          <div className="relative mt-2.5 flex items-center gap-3 border border-[#C9B995] bg-[#FFFDF8] px-4 py-2 focus-within:border-[#2E1537]">
             <input
               id="manual-song-search"
               type="search"
               value={manualSearch}
-              onChange={(event) => setManualSearch(event.target.value)}
+              onChange={(event) => {
+                setManualSearch(event.target.value);
+                setSuggestOpen(true);
+              }}
+              onFocus={() => {
+                if (manualSearch.trim()) setSuggestOpen(true);
+              }}
               placeholder={
                 isTelugu ? 'పాట పేరు టైప్ చేయండి...' : 'Type a song title...'
               }
-              className="min-w-0 flex-1 bg-transparent py-1.5 font-serif text-lg text-[#2E1537] outline-none placeholder:text-[#B4A68E]"
+              className="min-w-0 flex-1 bg-transparent py-1.5 font-serif text-lg text-[#2E1537] outline-none placeholder:text-[#B4A68E] [&::-webkit-search-cancel-button]:hidden"
               autoComplete="off"
             />
 
             {manualSearch && (
               <button
                 type="button"
-                onClick={() => setManualSearch('')}
+                onClick={() => {
+                  setManualSearch('');
+                  setSuggestOpen(false);
+                }}
                 aria-label="Clear search"
                 className="shrink-0 px-1 text-xl leading-none text-[#6B2D4F]"
               >
@@ -644,8 +698,57 @@ export default function SongsLibraryClient({
 
             <VoiceSearchForm
               language={language}
-              onTranscript={(transcript) => setManualSearch(transcript)}
+              onTranscript={(transcript) => {
+                setManualSearch(transcript);
+                setSuggestOpen(true);
+              }}
             />
+            {/* Instant search suggestions */}
+            {suggestOpen &&
+              manualSearch.trim() &&
+              !loading &&
+              songs.length > 0 && (
+                <div className="absolute -inset-x-px top-full z-40 mt-1 border border-[#C9B995] bg-[#FFFDF8]">
+                  <p className="border-b border-[#E7DCC8] px-4 py-2 text-[11px] font-semibold tracking-[0.22em] text-[#A87F35] uppercase">
+                    {searchFilteredSongs.length}{' '}
+                    {isTelugu ? 'ఫలితాలు' : 'results'}
+                  </p>
+                  {searchFilteredSongs.length > 0 ? (
+                    <ol className="max-h-[50vh] overflow-y-auto">
+                      {searchFilteredSongs.slice(0, 8).map((song) => {
+                        const roman = romanTitle(song.title);
+                        return (
+                          <li
+                            key={song.id}
+                            className="border-b border-[#E7DCC8] last:border-b-0"
+                          >
+                            <Link
+                              href={`/songs/${song.id}`}
+                              onClick={() => setSuggestOpen(false)}
+                              className="block min-h-[44px] px-4 py-2.5 hover:bg-[#F3ECDD]"
+                            >
+                              <span className="block font-serif text-base leading-snug font-bold break-words text-[#2E1537]">
+                                {song.title}
+                              </span>
+                              {roman && (
+                                <span className="mt-0.5 block truncate text-xs tracking-[0.08em] text-[#A87F35] uppercase">
+                                  {roman}
+                                </span>
+                              )}
+                            </Link>
+                          </li>
+                        );
+                      })}
+                    </ol>
+                  ) : (
+                    <p className="px-4 py-3 font-serif text-sm text-[#5C4A63] italic">
+                      {isTelugu
+                        ? 'పాటలు కనుగొనబడలేదు'
+                        : 'No songs found'}
+                    </p>
+                  )}
+                </div>
+              )}
           </div>
 
           <p className="mt-2 text-xs leading-5 text-[#8A7A68]">
@@ -893,7 +996,9 @@ export default function SongsLibraryClient({
                       )}
                     </span>
                     <span className="mt-0.5 block truncate text-xs tracking-[0.08em] text-[#8A7A68] uppercase">
-                      {song.artist || 'WorshipVerse'}
+                      {isGenericArtist(song.artist)
+                        ? romanTitle(song.title) || song.artist || 'WorshipVerse'
+                        : song.artist}
                     </span>
                   </Link>
                   <div className="shrink-0">
