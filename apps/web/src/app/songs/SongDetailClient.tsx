@@ -10,6 +10,7 @@ import {
   saveSong,
   type OfflineSong,
 } from '@/lib/offline/song-storage';
+import { recordRecentlyViewed } from '@/lib/recently-viewed';
 import FavouriteButton from './FavouriteButton';
 
 type Props = {
@@ -115,6 +116,17 @@ export default function SongDetailClient({ id }: Props) {
   const [fontPreferenceLoaded, setFontPreferenceLoaded] = useState(false);
 
   const fontControlsRef = useRef<HTMLDivElement>(null);
+
+  // Remember this song in the device-local recently viewed list.
+  useEffect(() => {
+    if (song) {
+      recordRecentlyViewed({
+        id: song.id,
+        title: song.title,
+        language: song.language,
+      });
+    }
+  }, [song]);
 
   // Load the saved lyrics font size.
   useEffect(() => {
