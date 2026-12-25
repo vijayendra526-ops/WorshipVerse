@@ -2,7 +2,7 @@
   "expo": {
     "name": "WorshipVerse",
     "slug": "worshipverse",
-    "version": "1.0.0",
+    "version": "1.2.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
@@ -26,7 +26,7 @@
         "android.permission.RECORD_AUDIO"
       ],
       "package": "com.sharonagchurch.worshipverse",
-      "versionCode": 1
+      "versionCode": 4
     },
     "web": {
       "favicon": "./assets/favicon.png"
@@ -45,6 +45,12 @@
         }
       ],
       "expo-sqlite"
-    ]
+    ],
+    "owner": "vijayendravarma",
+    "extra": {
+      "eas": {
+        "projectId": "d16e77a9-a705-423c-89e4-60031922298e"
+      }
+    }
   }
 }
