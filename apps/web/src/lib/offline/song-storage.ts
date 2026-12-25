@@ -8,6 +8,9 @@ export type OfflineSong = {
   lyrics_transliteration?: string | null;
   youtube_url: string | null;
   created_at: string;
+  // Admin-features columns; absent in older cached songs.
+  category?: string | null;
+  chords?: string | null;
 };
 
 const DB_NAME = 'worshipverse-offline';

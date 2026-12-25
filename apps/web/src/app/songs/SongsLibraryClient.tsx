@@ -64,6 +64,12 @@ function isNewSong(createdAt?: string | null) {
 
 type SortMode = 'az' | 'latest' | 'oldest';
 
+// Chrome's install prompt event (not in the standard DOM types).
+type BeforeInstallPromptEvent = Event & {
+  prompt: () => Promise<void>;
+  userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
+};
+
 function songTime(createdAt?: string | null) {
   if (!createdAt) return null;
   const time = new Date(createdAt).getTime();
@@ -94,6 +100,10 @@ export default function SongsLibraryClient({
   const [selectedLetter, setSelectedLetter] = useState('');
   const [sortMode, setSortMode] = useState<SortMode>('az');
   const [christmasOnly, setChristmasOnly] = useState(false);
+  const [selectedCategory, setSelectedCategory] = useState('');
+  const [chordsOnly, setChordsOnly] = useState(false);
+  const [installPrompt, setInstallPrompt] =
+    useState<BeforeInstallPromptEvent | null>(null);
   const [recentlyViewed, setRecentlyViewed] = useState<
     RecentlyViewedSong[]
   >([]);
@@ -128,6 +138,36 @@ export default function SongsLibraryClient({
       document.removeEventListener('keydown', handleKeyDown);
     };
   }, [moreOpen]);
+
+  // PWA install: keep Chrome's prompt so the More menu can offer
+  // "Install App" only when the browser says the app is installable.
+  useEffect(() => {
+    function handleBeforeInstallPrompt(event: Event) {
+      event.preventDefault();
+      setInstallPrompt(event as BeforeInstallPromptEvent);
+    }
+    function handleAppInstalled() {
+      setInstallPrompt(null);
+    }
+    window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
+    window.addEventListener('appinstalled', handleAppInstalled);
+    return () => {
+      window.removeEventListener(
+        'beforeinstallprompt',
+        handleBeforeInstallPrompt
+      );
+      window.removeEventListener('appinstalled', handleAppInstalled);
+    };
+  }, []);
+
+  async function handleInstallApp() {
+    if (!installPrompt) return;
+    const promptEvent = installPrompt;
+    setInstallPrompt(null);
+    setMoreOpen(false);
+    await promptEvent.prompt();
+    await promptEvent.userChoice;
+  }
 
   // Track sign-in state so the menu can show My Account / Sign Out
   // instead of Sign In once the user is signed in.
@@ -180,6 +220,8 @@ export default function SongsLibraryClient({
   useEffect(() => {
     setSelectedLetter('');
     setChristmasOnly(false);
+    setSelectedCategory('');
+    setChordsOnly(false);
   }, [language]);
 
   // Device-local recently viewed songs for this language.
@@ -261,6 +303,21 @@ export default function SongsLibraryClient({
     [songs]
   );
 
+  // Distinct categories present in the loaded songs (admin-set).
+  const categories = useMemo(() => {
+    const distinct = new Set<string>();
+    for (const song of songs) {
+      const category = song.category?.trim();
+      if (category) distinct.add(category);
+    }
+    return [...distinct].sort((a, b) => a.localeCompare(b, 'en'));
+  }, [songs]);
+
+  const hasChordsSongs = useMemo(
+    () => songs.some((song) => song.chords?.trim()),
+    [songs]
+  );
+
   const filteredSongs = useMemo(() => {
     let result = searchFilteredSongs;
     if (selectedLetter) {
@@ -270,6 +327,14 @@ export default function SongsLibraryClient({
     }
     if (christmasOnly) {
       result = result.filter(isChristmasSong);
+    }
+    if (selectedCategory) {
+      result = result.filter(
+        (song) => song.category?.trim() === selectedCategory
+      );
+    }
+    if (chordsOnly) {
+      result = result.filter((song) => song.chords?.trim());
     }
     const sorted = [...result];
     if (sortMode === 'az') {
@@ -288,7 +353,7 @@ export default function SongsLibraryClient({
       });
     }
     return sorted;
-  }, [searchFilteredSongs, selectedLetter, christmasOnly, sortMode, isTelugu]);
+  }, [searchFilteredSongs, selectedLetter, christmasOnly, selectedCategory, chordsOnly, sortMode, isTelugu]);
 
   // Load cached songs first, then refresh from Supabase.
   useEffect(() => {
@@ -349,16 +414,34 @@ export default function SongsLibraryClient({
       try {
         const supabase = createClient();
 
-        // Published songs only. Before the admin-features migration runs
-        // there is no status column, so retry without the filter on error.
-        let { data, error: fetchError } = await supabase
+        // Published songs only, with category/chords for the filters.
+        // (Chords text is fetched with the list; at this library size
+        // that is fine and keeps offline copies complete.) Before the
+        // admin-features migration those columns do not exist, so fall
+        // back step by step: without category/chords, then without the
+        // status filter.
+        let { data, error: fetchError }: {
+          data: OfflineSong[] | null;
+          error: { message: string } | null;
+        } = await supabase
           .from('songs')
           .select(
-            'id, title, artist, language, lyrics, lyrics_transliteration, youtube_url, created_at'
+            'id, title, artist, language, lyrics, lyrics_transliteration, youtube_url, created_at, category, chords'
           )
           .eq('language', language)
           .eq('status', 'published')
           .order('created_at', { ascending: false });
+
+        if (fetchError) {
+          ({ data, error: fetchError } = await supabase
+            .from('songs')
+            .select(
+              'id, title, artist, language, lyrics, lyrics_transliteration, youtube_url, created_at'
+            )
+            .eq('language', language)
+            .eq('status', 'published')
+            .order('created_at', { ascending: false }));
+        }
 
         if (fetchError) {
           ({ data, error: fetchError } = await supabase
@@ -495,6 +578,16 @@ export default function SongsLibraryClient({
                     {item.label}
                   </Link>
                 ))}
+                {installPrompt && (
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => void handleInstallApp()}
+                    className="flex min-h-[44px] w-full items-center px-4 text-left font-serif text-base text-[#2E1537] hover:bg-[#F3ECDD] hover:text-[#6B2D4F]"
+                  >
+                    Install App
+                  </button>
+                )}
                 {userEmail && (
                   <button
                     type="button"
@@ -649,6 +742,21 @@ export default function SongsLibraryClient({
                 </span>
               ))}
             </div>
+            <span className="flex flex-wrap items-baseline gap-x-5">
+            {hasChordsSongs && (
+              <button
+                type="button"
+                aria-pressed={chordsOnly}
+                onClick={() => setChordsOnly((current) => !current)}
+                className={`min-h-[40px] font-serif text-base ${
+                  chordsOnly
+                    ? 'font-bold text-[#2E1537] underline decoration-[#A87F35] decoration-2 underline-offset-6'
+                    : 'text-[#8A7A68] hover:text-[#2E1537]'
+                }`}
+              >
+                {isTelugu ? 'Chords ఉన్నవి' : 'With chords'}
+              </button>
+            )}
             {hasChristmasSongs && (
               <button
                 type="button"
@@ -671,6 +779,45 @@ export default function SongsLibraryClient({
                 {isTelugu ? 'క్రిస్మస్ పాటలు' : 'Christmas songs'}
               </button>
             )}
+            </span>
+          </div>
+        )}
+
+        {/* Category filter */}
+        {!loading && categories.length > 0 && (
+          <div className="mt-4">
+            <p className="text-[11px] font-semibold tracking-[0.22em] text-[#A87F35] uppercase">
+              {isTelugu ? 'వర్గం' : 'Category'}
+            </p>
+            <div className="mt-2 flex flex-wrap items-baseline gap-x-2 gap-y-1 border-y border-[#DDD2BE] py-2">
+              {[isTelugu ? 'అన్నీ' : 'All', ...categories].map(
+                (category, index) => {
+                  const value = index === 0 ? '' : category;
+                  const active = selectedCategory === value;
+                  return (
+                    <span key={category} className="flex items-baseline gap-2">
+                      {index > 0 && <span className="text-[#C9B995]">·</span>}
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setSelectedCategory((current) =>
+                            current === value ? '' : value
+                          )
+                        }
+                        aria-pressed={active}
+                        className={`min-h-[40px] px-1 font-serif text-base ${
+                          active
+                            ? 'font-bold text-[#2E1537] underline decoration-[#A87F35] decoration-2 underline-offset-6'
+                            : 'text-[#8A7A68] hover:text-[#2E1537]'
+                        }`}
+                      >
+                        {category}
+                      </button>
+                    </span>
+                  );
+                }
+              )}
+            </div>
           </div>
         )}
 
@@ -765,13 +912,15 @@ export default function SongsLibraryClient({
                   ? 'No songs found. Try another search.'
                   : 'No downloaded songs are available in this language.'}
               </p>
-              {(manualSearch || selectedLetter || christmasOnly) && (
+              {(manualSearch || selectedLetter || christmasOnly || selectedCategory || chordsOnly) && (
                 <button
                   type="button"
                   onClick={() => {
                     setManualSearch('');
                     setSelectedLetter('');
                     setChristmasOnly(false);
+                    setSelectedCategory('');
+                    setChordsOnly(false);
                   }}
                   className="mt-6 border border-[#2E1537] px-5 py-2.5 text-sm font-semibold hover:bg-[#F3ECDD]"
                 >
