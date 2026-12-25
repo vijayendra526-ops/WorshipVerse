@@ -580,13 +580,6 @@ export default function SongsLibraryClient({
         <VerseOfDay />
         </div>
 
-        {/* Song count */}
-        {!loading && songs.length > 0 && (
-          <p className="mt-6 text-right font-serif text-base text-[#6B2D4F] italic">
-            {filteredSongs.length} / {songs.length}{' '}
-            {isTelugu ? 'పాటలు' : 'songs'}
-          </p>
-        )}
 
         {/* Recently viewed (this device) */}
         {!loading && recentlyViewed.length > 0 && (
