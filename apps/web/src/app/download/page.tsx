@@ -77,7 +77,7 @@ export default function DownloadPage() {
             href="/"
             className="inline-flex min-h-[40px] items-center border-b border-[#A87F35] px-1 pb-0.5 text-sm font-medium hover:text-[#6B2D4F] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#A87F35]"
           >
-            Home
+            Songs
           </Link>
         </div>
       </header>
