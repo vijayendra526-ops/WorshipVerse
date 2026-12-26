@@ -92,7 +92,7 @@ def cmd_build_seed(args):
                                        q(s.get("category") or "Worship"), q(s["lyrics"]),
                                        q(s.get("lyrics_transliteration", "")))
         for s in songs)
-    sql = f"""-- WorshipVerse bulk seed: {len(songs)} traditional Telugu keerthanalu (2026-12-25)
+    sql = f"""-- WorshipVerse bulk seed: {len(songs)} traditional Telugu keerthanalu (2026-12-26)
 -- Source: UECF Andhra Kraisthava Keerthanalu (English-script edition, Rev. Dr. Samuel Thiparala),
 -- Telugu script + Roman transliteration prepared from those pages. NOT christianlyricz.com.
 -- Idempotent: inserts only titles not already present for language 'te'. Safe to re-run.

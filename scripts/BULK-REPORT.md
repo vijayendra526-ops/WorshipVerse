@@ -64,3 +64,20 @@ avoiding ranges already added via Olive Lyrics batches.
 - Categories in seed: Worship 73, Praise 25, Christmas 2.
 - After running all 5: expected Telugu 345, total 365.
 - Next chapters: 27–31 (hymns ~634–755), then 2–13, 15, 18–20.
+
+## Bulk batch 003 (2026-12-26, daily-100 run)
+- Live before batch: Telugu 345, English 20 (365 total), verified via Supabase REST.
+- `supabase/seed-bulk-003-1.sql` .. `-5.sql` — 20 each, 100 new Telugu songs total.
+  Hymns 632–743: leftover 632–633 from batch 002 + UECF chapters 27 (634–661),
+  28 (662–686), 29 (687–715), 30 (716–734), 31 (743 in this batch; 744–767 leftover).
+- Extracted 123 candidates in `scripts/bulk-extracted-003.json` (chapter files
+  bulk-003-ch27..31.json kept); 123 unique vs live titles, 0 duplicates.
+  Leftover unique for next batch: 23 songs, hymns 744–767
+  (`scripts/bulk-003-leftover-next.json`).
+- Skipped garbled/incomplete: 674, 690, 709, 754; 723 absent on page;
+  735–742 skipped (Banjara/Lambadi dialect, not Telugu).
+- Categories in seed: Worship 69, Praise 28, Christmas 3.
+- After running all 5: expected Telugu 445, total 465.
+- Next chapters: 2–13, 15, 18–20 (hymns 1–305, 331–355, 407–482), avoiding
+  ranges already added via Olive Lyrics batches; AKK English-script edition
+  ends at hymn 767 (chapter 31), so remaining AKK is the early chapters.
