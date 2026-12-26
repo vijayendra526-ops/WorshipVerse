@@ -7,7 +7,6 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { createClient } from '@/lib/supabase/client';
 import {
   getAllOfflineSongs,
-  saveSongs,
   type OfflineSong,
 } from '@/lib/offline/song-storage';
 import {
@@ -94,23 +93,54 @@ function songTime(createdAt?: string | null) {
   return Number.isFinite(time) ? time : null;
 }
 
-// Christmas songs: title, Roman title, lyrics or transliteration
-// mentioning Christmas (variants normalised by normalizeSearchText).
-function isChristmasSong(song: OfflineSong) {
+// Lightweight list row: no lyrics/transliteration/chords text.
+// Full text loads only on the song page or via offline Download.
+type LibrarySong = {
+  id: string;
+  title: string;
+  artist: string | null;
+  language: 'te' | 'en';
+  created_at: string;
+  category?: string | null;
+  has_chords: boolean;
+  is_christmas: boolean;
+};
+
+function titleMentionsChristmas(title: string) {
   const haystack = [
-    normalizeSearchText(song.title),
-    normalizeSearchText(toRomanSearchQuery(song.title)),
-    normalizeSearchText(song.lyrics ?? ''),
-    normalizeSearchText(song.lyrics_transliteration ?? ''),
+    normalizeSearchText(title),
+    normalizeSearchText(toRomanSearchQuery(title)),
   ].join(' ');
   return haystack.includes('christmas') || haystack.includes('క్రిస్మస్');
+}
+
+function isChristmasSong(song: LibrarySong) {
+  return song.is_christmas || titleMentionsChristmas(song.title);
+}
+
+function toLibrarySong(song: OfflineSong): LibrarySong {
+  const lyricsHaystack = normalizeSearchText(
+    `${song.lyrics ?? ''} ${song.lyrics_transliteration ?? ''}`
+  );
+  return {
+    id: song.id,
+    title: song.title,
+    artist: song.artist,
+    language: song.language,
+    created_at: song.created_at,
+    category: song.category ?? null,
+    has_chords: Boolean(song.chords?.trim()),
+    is_christmas:
+      lyricsHaystack.includes('christmas') ||
+      lyricsHaystack.includes('క్రిస్మస్'),
+  };
 }
 
 export default function SongsLibraryClient({
   language,
   search,
 }: Props) {
-  const [songs, setSongs] = useState<OfflineSong[]>([]);
+  const [songs, setSongs] = useState<LibrarySong[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [online, setOnline] = useState(true);
@@ -359,7 +389,7 @@ export default function SongsLibraryClient({
   }, [songs]);
 
   const hasChordsSongs = useMemo(
-    () => songs.some((song) => song.chords?.trim()),
+    () => songs.some((song) => song.has_chords),
     [songs]
   );
 
@@ -379,7 +409,7 @@ export default function SongsLibraryClient({
       );
     }
     if (chordsOnly) {
-      result = result.filter((song) => song.chords?.trim());
+      result = result.filter((song) => song.has_chords);
     }
     const sorted = [...result];
     if (sortMode === 'az') {
@@ -418,9 +448,9 @@ export default function SongsLibraryClient({
 
         if (active) {
           setSongs(
-            cachedSongs.filter(
-              (song) => song.language === language
-            )
+            cachedSongs
+              .filter((song) => song.language === language)
+              .map(toLibrarySong)
           );
 
           if (cachedSongs.length > 0) {
@@ -455,24 +485,21 @@ export default function SongsLibraryClient({
         return;
       }
 
-      // STEP 3: Fetch songs from Supabase.
+      // STEP 3: Fetch the lightweight song list from Supabase.
+      // Lyrics/transliteration/chords text is NOT downloaded here;
+      // it loads on the song page and via offline Download. Two
+      // extra id-only queries keep the chords and Christmas
+      // filters exact without pulling full text for every song.
       try {
         const supabase = createClient();
 
-        // Published songs only, with category/chords for the filters.
-        // (Chords text is fetched with the list; at this library size
-        // that is fine and keeps offline copies complete.) Before the
-        // admin-features migration those columns do not exist, so fall
-        // back step by step: without category/chords, then without the
-        // status filter.
+        type ListRow = Omit<LibrarySong, 'has_chords' | 'is_christmas'>;
         let { data, error: fetchError }: {
-          data: OfflineSong[] | null;
+          data: ListRow[] | null;
           error: { message: string } | null;
         } = await supabase
           .from('songs')
-          .select(
-            'id, title, artist, language, lyrics, lyrics_transliteration, youtube_url, created_at, category, chords'
-          )
+          .select('id, title, artist, language, created_at, category')
           .eq('language', language)
           .eq('status', 'published')
           .order('created_at', { ascending: false });
@@ -480,9 +507,7 @@ export default function SongsLibraryClient({
         if (fetchError) {
           ({ data, error: fetchError } = await supabase
             .from('songs')
-            .select(
-              'id, title, artist, language, lyrics, lyrics_transliteration, youtube_url, created_at'
-            )
+            .select('id, title, artist, language, created_at')
             .eq('language', language)
             .eq('status', 'published')
             .order('created_at', { ascending: false }));
@@ -491,28 +516,48 @@ export default function SongsLibraryClient({
         if (fetchError) {
           ({ data, error: fetchError } = await supabase
             .from('songs')
-            .select(
-              'id, title, artist, language, lyrics, lyrics_transliteration, youtube_url, created_at'
-            )
+            .select('id, title, artist, language, created_at')
             .eq('language', language)
             .order('created_at', { ascending: false }));
         }
 
         if (fetchError) throw fetchError;
 
+        const rows = data ?? [];
+
+        const [chordsResult, christmasResult] = await Promise.all([
+          supabase
+            .from('songs')
+            .select('id')
+            .eq('language', language)
+            .eq('status', 'published')
+            .not('chords', 'is', null)
+            .neq('chords', ''),
+          supabase
+            .from('songs')
+            .select('id')
+            .eq('language', language)
+            .eq('status', 'published')
+            .or(
+              'lyrics.ilike.%christmas%,lyrics.ilike.%క్రిస్మస్%,lyrics_transliteration.ilike.%christmas%'
+            ),
+        ]);
+
+        const chordsIds = new Set(
+          (chordsResult.data ?? []).map((row) => row.id as string)
+        );
+        const christmasIds = new Set(
+          (christmasResult.data ?? []).map((row) => row.id as string)
+        );
+
         if (!active) return;
 
-        const latestSongs = (data ?? []) as OfflineSong[];
-
-        // STEP 4: Cache songs without deleting other downloads.
-        try {
-          await saveSongs(latestSongs);
-        } catch (storageError) {
-          console.warn(
-            'Unable to update offline song storage:',
-            storageError
-          );
-        }
+        const latestSongs: LibrarySong[] = rows.map((row) => ({
+          ...row,
+          category: row.category ?? null,
+          has_chords: chordsIds.has(row.id),
+          is_christmas: christmasIds.has(row.id),
+        }));
 
         if (active) {
           setSongs(latestSongs);
@@ -981,7 +1026,7 @@ export default function SongsLibraryClient({
               {filteredSongs.map((song, index) => (
                 <li
                   key={song.id}
-                  className="flex items-center gap-4 border-b border-[#E7DCC8] py-4 sm:gap-6"
+                  className="flex items-center gap-4 border-b border-[#E7DCC8] py-4 [contain-intrinsic-size:auto_76px] [content-visibility:auto] sm:gap-6"
                 >
                   <span className="w-10 shrink-0 text-right font-serif text-sm text-[#A87F35] italic tabular-nums">
                     {String(index + 1).padStart(2, '0')}

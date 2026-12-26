@@ -8,6 +8,37 @@ type Props = {
   songId: string;
 };
 
+// Shared across every row: one auth check and one favourites query
+// for the whole list, instead of one per song.
+let sharedState: Promise<{
+  userId: string | null;
+  favouriteIds: Set<string>;
+}> | null = null;
+
+function loadSharedState(
+  supabase: ReturnType<typeof createClient>
+) {
+  if (!sharedState) {
+    sharedState = (async () => {
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+      if (!user) return { userId: null, favouriteIds: new Set<string>() };
+      const { data } = await supabase
+        .from('favourites')
+        .select('song_id')
+        .eq('user_id', user.id);
+      return {
+        userId: user.id,
+        favouriteIds: new Set(
+          (data ?? []).map((row) => row.song_id as string)
+        ),
+      };
+    })();
+  }
+  return sharedState;
+}
+
 export default function FavouriteButton({ songId }: Props) {
   const [supabase] = useState(() => createClient());
   const [userId, setUserId] = useState<string | null>(null);
@@ -16,31 +47,16 @@ export default function FavouriteButton({ songId }: Props) {
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
-    async function loadFavourite() {
-      const { data: { user } } = await supabase.auth.getUser();
-
-      if (!user) {
-        setLoading(false);
-        return;
-      }
-
-      setUserId(user.id);
-
-      const { data, error } = await supabase
-        .from('favourites')
-        .select('id')
-        .eq('user_id', user.id)
-        .eq('song_id', songId)
-        .maybeSingle();
-
-      if (!error) {
-        setFavourite(!!data);
-      }
-
+    let active = true;
+    loadSharedState(supabase).then((state) => {
+      if (!active) return;
+      setUserId(state.userId);
+      setFavourite(state.favouriteIds.has(songId));
       setLoading(false);
-    }
-
-    loadFavourite();
+    });
+    return () => {
+      active = false;
+    };
   }, [songId, supabase]);
 
   async function toggleFavourite() {
@@ -55,7 +71,12 @@ export default function FavouriteButton({ songId }: Props) {
         .eq('user_id', userId)
         .eq('song_id', songId);
 
-      if (!error) setFavourite(false);
+      if (!error) {
+        setFavourite(false);
+        void loadSharedState(supabase).then((state) =>
+          state.favouriteIds.delete(songId)
+        );
+      }
     } else {
       const { error } = await supabase
         .from('favourites')
@@ -64,7 +85,12 @@ export default function FavouriteButton({ songId }: Props) {
           song_id: songId,
         });
 
-      if (!error) setFavourite(true);
+      if (!error) {
+        setFavourite(true);
+        void loadSharedState(supabase).then((state) =>
+          state.favouriteIds.add(songId)
+        );
+      }
     }
 
     setSaving(false);
