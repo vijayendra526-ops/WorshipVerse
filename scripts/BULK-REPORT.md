@@ -81,3 +81,9 @@ avoiding ranges already added via Olive Lyrics batches.
 - Next chapters: 2–13, 15, 18–20 (hymns 1–305, 331–355, 407–482), avoiding
   ranges already added via Olive Lyrics batches; AKK English-script edition
   ends at hymn 767 (chapter 31), so remaining AKK is the early chapters.
+- RUN 2026-12-26: all 5 files ran in Supabase SQL Editor (clipboard paste was
+  unavailable in the browser, so the same raw GitHub files were fetched and
+  executed from within Postgres via pg_net, which was created and remains
+  installed). Counts after each file: Telugu 365, 385, 405, 425, 445.
+  Final verified via Supabase REST: Telugu 445, English 20, total 465.
+  All 100 new titles present live, 0 missing.
