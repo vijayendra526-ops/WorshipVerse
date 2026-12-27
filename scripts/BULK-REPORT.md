@@ -109,3 +109,9 @@ avoiding ranges already added via Olive Lyrics batches.
   English-script chapters not yet extracted; many will already be live, so
   expect a lower yield. After that AKK is exhausted and 3000+ needs other
   hymnals/permissions/submissions as noted above.
+- RUN 2026-12-27: all 5 files ran in Supabase SQL Editor (raw GitHub files
+  fetched and executed from within Postgres via pg_net, as in batch 003).
+  Counts after each file: Telugu 465, 485, 505, 525, 545.
+  Final verified via Supabase REST: Telugu 545, English 20, total 565.
+  All 100 new titles present live, 0 missing. Website loads (200); song list
+  reads published songs from Supabase.
