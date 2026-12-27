@@ -23,7 +23,7 @@ Usage:
       # lyrics_transliteration (Roman), hymn_number, source_url
       # Dedupes vs existing-titles.json and within batch; idempotent SQL.
 """
-import argparse, json, pathlib, re, sys, time, urllib.request
+import argparse, datetime, json, pathlib, re, sys, time, urllib.request
 
 BASE = "https://www.uecf.net/books/andhra-kraisthava-keerthanalu-rev-dr-samuel-thiparala/chapter{n}.html"
 HERE = pathlib.Path(__file__).resolve().parent
@@ -92,7 +92,7 @@ def cmd_build_seed(args):
                                        q(s.get("category") or "Worship"), q(s["lyrics"]),
                                        q(s.get("lyrics_transliteration", "")))
         for s in songs)
-    sql = f"""-- WorshipVerse bulk seed: {len(songs)} traditional Telugu keerthanalu (2026-12-26)
+    sql = f"""-- WorshipVerse bulk seed: {len(songs)} traditional Telugu keerthanalu ({datetime.date.today().isoformat()})
 -- Source: UECF Andhra Kraisthava Keerthanalu (English-script edition, Rev. Dr. Samuel Thiparala),
 -- Telugu script + Roman transliteration prepared from those pages. NOT christianlyricz.com.
 -- Idempotent: inserts only titles not already present for language 'te'. Safe to re-run.
