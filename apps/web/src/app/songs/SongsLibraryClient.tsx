@@ -81,6 +81,10 @@ function isNewSong(createdAt?: string | null) {
 
 type SortMode = 'az' | 'latest' | 'oldest';
 
+// Songs shown at first, and added each time the reader scrolls
+// near the end of the list.
+const PAGE_SIZE = 30;
+
 // Chrome's install prompt event (not in the standard DOM types).
 type BeforeInstallPromptEvent = Event & {
   prompt: () => Promise<void>;
@@ -160,6 +164,8 @@ export default function SongsLibraryClient({
   const [moreOpen, setMoreOpen] = useState(false);
   const moreRef = useRef<HTMLDivElement>(null);
   const [suggestOpen, setSuggestOpen] = useState(false);
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
+  const loadMoreRef = useRef<HTMLDivElement>(null);
   const searchRef = useRef<HTMLDivElement>(null);
 
   const isTelugu = language === 'te';
@@ -429,6 +435,30 @@ export default function SongsLibraryClient({
     }
     return sorted;
   }, [searchFilteredSongs, selectedLetter, christmasOnly, selectedCategory, chordsOnly, sortMode, isTelugu]);
+
+  // Any search/filter/sort change starts again from the first page.
+  useEffect(() => {
+    setVisibleCount(PAGE_SIZE);
+  }, [manualSearch, selectedLetter, christmasOnly, selectedCategory, chordsOnly, sortMode, language]);
+
+  const visibleSongs = filteredSongs.slice(0, visibleCount);
+  const hasMoreSongs = visibleCount < filteredSongs.length;
+
+  // Load the next page as the end of the list scrolls into view.
+  useEffect(() => {
+    const sentinel = loadMoreRef.current;
+    if (!sentinel || !hasMoreSongs) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setVisibleCount((count) => count + PAGE_SIZE);
+        }
+      },
+      { rootMargin: '600px' }
+    );
+    observer.observe(sentinel);
+    return () => observer.disconnect();
+  }, [hasMoreSongs, visibleCount]);
 
   // Load cached songs first, then refresh from Supabase.
   useEffect(() => {
@@ -937,31 +967,33 @@ export default function SongsLibraryClient({
             <p className="text-[11px] font-semibold tracking-[0.22em] text-[#A87F35] uppercase">
               {isTelugu ? 'వర్గం' : 'Category'}
             </p>
-            <div className="mt-2 flex flex-wrap items-baseline gap-x-2 gap-y-1 border-y border-[#DDD2BE] py-2">
+            <div className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
               {[isTelugu ? 'అన్నీ' : 'All', ...categories].map(
                 (category, index) => {
                   const value = index === 0 ? '' : category;
                   const active = selectedCategory === value;
                   return (
-                    <span key={category} className="flex items-baseline gap-2">
-                      {index > 0 && <span className="text-[#C9B995]">·</span>}
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setSelectedCategory((current) =>
-                            current === value ? '' : value
-                          )
-                        }
-                        aria-pressed={active}
-                        className={`min-h-[40px] px-1 font-serif text-base ${
-                          active
-                            ? 'font-bold text-[#2E1537] underline decoration-[#A87F35] decoration-2 underline-offset-6'
-                            : 'text-[#8A7A68] hover:text-[#2E1537]'
-                        }`}
-                      >
-                        {category}
-                      </button>
-                    </span>
+                    <button
+                      key={category}
+                      type="button"
+                      onClick={() =>
+                        setSelectedCategory((current) =>
+                          current === value ? '' : value
+                        )
+                      }
+                      aria-pressed={active}
+                      className={`min-h-[56px] border px-3 py-2.5 text-left font-serif text-base ${
+                        active
+                          ? 'border-[#2E1537] bg-[#2E1537] font-bold text-[#FAF6EE]'
+                          : 'border-[#C9B995] bg-[#FFFDF8] text-[#2E1537] hover:border-[#2E1537]'
+                      }`}
+                    >
+                      <span
+                        aria-hidden="true"
+                        className={`mb-1 block h-0.5 w-6 ${active ? 'bg-[#D4AF37]' : 'bg-[#A87F35]'}`}
+                      />
+                      {category}
+                    </button>
                   );
                 }
               )}
@@ -1022,8 +1054,9 @@ export default function SongsLibraryClient({
               {error}
             </div>
           ) : filteredSongs.length > 0 ? (
+            <>
             <ol className="border-t border-[#DDD2BE]">
-              {filteredSongs.map((song, index) => (
+              {visibleSongs.map((song, index) => (
                 <li
                   key={song.id}
                   className="flex items-center gap-4 border-b border-[#E7DCC8] py-4 [contain-intrinsic-size:auto_76px] [content-visibility:auto] sm:gap-6"
@@ -1052,6 +1085,14 @@ export default function SongsLibraryClient({
                 </li>
               ))}
             </ol>
+            {hasMoreSongs && (
+              <div ref={loadMoreRef} className="py-8 text-center">
+                <p className="font-serif text-sm text-[#8A7A68] italic">
+                  {isTelugu ? 'మరిన్ని పాటలు లోడ్ అవుతున్నాయి...' : 'Loading more songs...'}
+                </p>
+              </div>
+            )}
+            </>
           ) : (
             <div className="border border-dashed border-[#C9B995] bg-[#FFFDF8] px-6 py-12 text-center">
               <h2 className="font-serif text-2xl font-bold">

@@ -115,3 +115,24 @@ avoiding ranges already added via Olive Lyrics batches.
   Final verified via Supabase REST: Telugu 545, English 20, total 565.
   All 100 new titles present live, 0 missing. Website loads (200); song list
   reads published songs from Supabase.
+
+## Bulk batch 005 (2026-12-28, daily-100 run)
+- Live before batch: Telugu 545, English 20 (565 total), verified via Supabase REST.
+- `supabase/seed-bulk-005-1.sql` .. `-5.sql` — 20 each, 100 new Telugu songs total.
+  Hymns: leftover 345–355, 407–482 excl. 423, 465 (85) + chapter 7 new
+  (128–137, 139–143; 15).
+- Extracted chapters 7–9 (chapter files bulk-005-ch7..9.json kept; 75 hymns,
+  none skipped; ch7 Christmas 128–134) plus the 85 leftover = 160 examined.
+  Deduped against live titles AND live first lines (Telugu + transliteration):
+  1 duplicate (138, already live), 159 genuinely new.
+- Selected 100 in `scripts/bulk-extracted-005.json`; leftover 59 new songs for
+  the next batch in `scripts/bulk-005-leftover-next.json` (hymns 144–202).
+- Categories in seed: Worship 73, Praise 20, Christmas 7.
+- After running all 5: expected Telugu 645, total 665.
+- Next: leftover 59 first, then chapters 10–13 (hymns ~203–305) — the only AKK
+  English-script chapters not yet extracted. After that AKK is exhausted
+  (~700 Telugu reachable) and 3000+ needs other hymnals/permissions/submissions.
+- NOT RUN 2026-12-28: GitHub push approval was declined, so the seed files are
+  committed locally only (e73954c) and were not run in Supabase. Live count
+  remains Telugu 545, English 20, total 565. Needs Vijay's approval to push,
+  then run the 5 files; expected Telugu 645, total 665.

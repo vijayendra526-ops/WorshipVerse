@@ -70,6 +70,10 @@ function matches(song: Song, terms: string[]): boolean {
 
 const CATEGORIES = ['All', 'Christmas', 'Praise', 'Worship'];
 
+// Songs shown at first, and added each time the reader scrolls
+// near the end of the list.
+const PAGE_SIZE = 30;
+
 export default function SongsScreen({ language = 'te', initialSearch = '', onBack, menuItems }: Props) {
   const [activeLanguage, setActiveLanguage] = useState<Language>(language);
   const [songs, setSongs] = useState<Song[]>([]);
@@ -85,6 +89,7 @@ export default function SongsScreen({ language = 'te', initialSearch = '', onBac
   const [letter, setLetter] = useState<string | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [requestVersion, setRequestVersion] = useState(0);
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const verse = useMemo(() => verseOfTheDay(), []);
   const isTe = activeLanguage === 'te';
 
@@ -164,6 +169,14 @@ export default function SongsScreen({ language = 'te', initialSearch = '', onBac
       : (b.created_at ?? '').localeCompare(a.created_at ?? ''));
   }, [songs, search, terms, category, chordsOnly, letter, sort]);
 
+  // Any search/filter/sort change starts again from the first page.
+  useEffect(() => {
+    setVisibleCount(PAGE_SIZE);
+  }, [search, category, chordsOnly, letter, sort, activeLanguage]);
+
+  const visibleSongs = filtered.slice(0, visibleCount);
+  const hasMoreSongs = visibleCount < filtered.length;
+
   if (selectedSong) {
     return <SongDetailsScreen song={selectedSong} onBack={() => setSelectedSong(null)} />;
   }
@@ -190,7 +203,15 @@ export default function SongsScreen({ language = 'te', initialSearch = '', onBac
       <View style={styles.goldRule} />
 
       <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}
-        contentContainerStyle={styles.content}>
+        contentContainerStyle={styles.content}
+        scrollEventThrottle={200}
+        onScroll={(event) => {
+          const { contentOffset, contentSize, layoutMeasurement } = event.nativeEvent;
+          if (hasMoreSongs &&
+              contentOffset.y + layoutMeasurement.height >= contentSize.height - 600) {
+            setVisibleCount((count) => count + PAGE_SIZE);
+          }
+        }}>
         <View style={styles.searchRow}>
           <TextInput
             style={styles.searchInput}
@@ -301,7 +322,7 @@ export default function SongsScreen({ language = 'te', initialSearch = '', onBac
           </View>
         )}
 
-        {!loading && !error && filtered.map((song) => (
+        {!loading && !error && visibleSongs.map((song) => (
           <TouchableOpacity key={song.id} style={styles.songRow} activeOpacity={0.8}
             onPress={() => { Keyboard.dismiss(); setSelectedSong(song); }}>
             <View style={styles.songInfo}>
@@ -317,6 +338,12 @@ export default function SongsScreen({ language = 'te', initialSearch = '', onBac
             <Text style={styles.chevron}>›</Text>
           </TouchableOpacity>
         ))}
+
+        {!loading && !error && hasMoreSongs && (
+          <Text style={styles.loadingMore}>
+            {isTe ? 'మరిన్ని పాటలు లోడ్ అవుతున్నాయి...' : 'Loading more songs...'}
+          </Text>
+        )}
 
         <View style={styles.footer}>
           <Text style={styles.footerBrand}>WorshipVerse</Text>
@@ -415,6 +442,7 @@ const styles = StyleSheet.create({
   songSub: { fontSize: 13, color: theme.muted, marginTop: 2 },
   songMeta: { fontSize: 9, letterSpacing: 1.5, color: theme.gold, marginTop: 4, fontWeight: '700' },
   chevron: { fontSize: 22, color: theme.gold, paddingLeft: 10 },
+  loadingMore: { textAlign: 'center', color: theme.muted, fontSize: 13, marginTop: 20 },
   footer: { alignItems: 'center', marginTop: 36 },
   footerBrand: { fontFamily: theme.serif, fontSize: 18, color: theme.plum, fontWeight: '700' },
   footerSub: { fontSize: 9, letterSpacing: 2, color: theme.gold, marginTop: 4 },
