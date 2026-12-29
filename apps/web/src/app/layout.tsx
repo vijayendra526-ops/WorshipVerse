@@ -4,6 +4,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import ServiceWorkerRegistration from "./ServiceWorkerRegistration";
 import BottomNav from "@/components/BottomNav";
+import AutoDownloadSongs from "@/components/AutoDownloadSongs";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -128,6 +129,7 @@ export default function RootLayout({
         />
         <ServiceWorkerRegistration />
         {children}
+        <AutoDownloadSongs />
         <BottomNav />
       </body>
     </html>

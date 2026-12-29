@@ -11,6 +11,8 @@ export type OfflineSong = {
   // Admin-features columns; absent in older cached songs.
   category?: string | null;
   chords?: string | null;
+  musical_key?: string | null;
+  updated_at?: string | null;
 };
 
 const DB_NAME = 'worshipverse-offline';
@@ -161,6 +163,24 @@ export async function removeAllOfflineSongs(): Promise<void> {
 
       transaction.objectStore(STORE_NAME).clear();
 
+      transaction.oncomplete = () => resolve();
+      transaction.onerror = () => reject(transaction.error);
+      transaction.onabort = () => reject(transaction.error);
+    });
+  } finally {
+    db.close();
+  }
+}
+
+// Remove specific downloaded songs (e.g. unpublished on the server).
+export async function deleteOfflineSongs(ids: string[]): Promise<void> {
+  if (ids.length === 0) return;
+  const db = await openDatabase();
+  try {
+    await new Promise<void>((resolve, reject) => {
+      const transaction = db.transaction(STORE_NAME, 'readwrite');
+      const store = transaction.objectStore(STORE_NAME);
+      for (const id of ids) store.delete(id);
       transaction.oncomplete = () => resolve();
       transaction.onerror = () => reject(transaction.error);
       transaction.onabort = () => reject(transaction.error);

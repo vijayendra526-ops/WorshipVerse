@@ -614,7 +614,7 @@ export default function SongsLibraryClient({
           )
         ) {
           setError(
-            'No downloaded songs are available. Connect to the internet and download songs first.'
+            'Internet tho okasari open cheyyandi, anni songs automatic ga download avutayi. (Open once with internet — all songs download automatically.)'
           );
         }
 

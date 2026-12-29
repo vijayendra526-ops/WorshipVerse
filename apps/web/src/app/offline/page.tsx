@@ -37,7 +37,13 @@ export default function OfflinePage() {
 
     async function loadSongs() {
       try {
-        const savedSongs = await getAllOfflineSongs();
+        // Never spin forever if IndexedDB is blocked (airplane mode etc.).
+        const savedSongs = await Promise.race([
+          getAllOfflineSongs(),
+          new Promise<never>((_, reject) =>
+            setTimeout(() => reject(new Error('timeout')), 4000)
+          ),
+        ]);
 
         if (active) {
           setSongs(savedSongs);
@@ -64,7 +70,12 @@ export default function OfflinePage() {
 
     void loadSongs();
 
+    // Refresh counts live while auto-download runs in background.
+    const onUpdated = () => void loadSongs();
+    window.addEventListener('wv-offline-updated', onUpdated);
+
     return () => {
+      window.removeEventListener('wv-offline-updated', onUpdated);
       active = false;
       window.removeEventListener('online', handleOnline);
       window.removeEventListener('offline', handleOffline);
@@ -342,7 +353,9 @@ export default function OfflinePage() {
 
               <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-[#5C4A63]">
                 {songs.length === 0
-                  ? 'Connect to the internet and download songs to read them offline.'
+                  ? online
+                    ? 'Songs automatic ga download avutunnayi, konchem wait cheyyandi. (Songs are downloading automatically — please wait a moment.)'
+                    : 'Internet tho okasari open cheyyandi, anni songs download avutayi. (Open once with internet — all songs download automatically for offline use.)'
                   : 'Try another search or language filter.'}
               </p>
 

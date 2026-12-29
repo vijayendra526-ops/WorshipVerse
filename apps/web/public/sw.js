@@ -1,5 +1,5 @@
 
-const CACHE_NAME = "worshipverse-v3";
+const CACHE_NAME = "worshipverse-v4";
 const OFFLINE_URL = "/offline";
 
 self.addEventListener("install", (event) => {
@@ -155,4 +155,20 @@ self.addEventListener("fetch", (event) => {
       })()
     );
   }
+});
+
+// Cache the current page + its static assets on first visit, so an
+// offline reload works even if the service worker registered after
+// the first load (assets were fetched before it controlled the page).
+self.addEventListener("message", (event) => {
+  if (!event.data || event.data.type !== "CACHE_URLS") return;
+  const urls = (event.data.urls || []).filter(
+    (url) => typeof url === "string" && url.startsWith(self.location.origin)
+  );
+  event.waitUntil(
+    (async () => {
+      const cache = await caches.open(CACHE_NAME);
+      await Promise.allSettled(urls.map((url) => cache.add(url)));
+    })()
+  );
 });

@@ -96,6 +96,7 @@ export default function SongsScreen({ language = 'te', initialSearch = '', onBac
   const [suggestOpen, setSuggestOpen] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [downloadProgress, setDownloadProgress] = useState<{downloaded:number;total:number;done:boolean}|null>(null);
   const [selectedSong, setSelectedSong] = useState<Song | null>(null);
   const [isListening, setIsListening] = useState(false);
   const [sort, setSort] = useState<'latest' | 'az'>('latest');
@@ -167,13 +168,17 @@ export default function SongsScreen({ language = 'te', initialSearch = '', onBac
       return;
     }
     try {
-      const updated = await syncOfflineSongs();
+      const updated = await syncOfflineSongs((progress) => {
+        if (progress.downloaded < progress.total || progress.done) {
+          setDownloadProgress(progress);
+        }
+      });
       setSongs(updated.filter((s) => s.language === activeLanguage));
       setError('');
     } catch {
       if (cached.length === 0) {
         setSongs([]);
-        setError('Unable to load songs. Please check your internet connection.');
+        setError('Internet tho okasari open cheyyandi, anni songs automatic ga download avutayi. (Open once with internet — all songs download automatically.)');
       }
     } finally {
       setLoading(false);
@@ -284,6 +289,15 @@ export default function SongsScreen({ language = 'te', initialSearch = '', onBac
         ) : <View style={styles.headerSpacer} />}
       </View>
       <View style={styles.goldRule} />
+      {downloadProgress && downloadProgress.total > 0 && (
+        <View style={styles.downloadBanner}>
+          <Text style={styles.downloadText}>
+            {downloadProgress.done
+              ? `✓ ${downloadProgress.total} songs downloaded — offline ready`
+              : `Downloading songs… ${downloadProgress.downloaded}/${downloadProgress.total}`}
+          </Text>
+        </View>
+      )}
 
       <ScrollView ref={scrollRef} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.content}
@@ -589,6 +603,8 @@ function makeStyles(t: Palette) {
   voiceBtn: { paddingHorizontal: 12, paddingVertical: 10 },
   voiceText: { fontSize: 17 },
   listening: { color: t.plum, fontSize: 13, marginTop: 8 },
+  downloadBanner: { paddingHorizontal: 16, paddingVertical: 8, backgroundColor: t.white, borderBottomWidth: 1, borderBottomColor: t.border },
+  downloadText: { color: t.plum, fontSize: 13, fontWeight: '600', textAlign: 'center' },
   suggestBox: { borderWidth: 1, borderTopWidth: 0, borderColor: t.border, backgroundColor: t.white },
   suggestRow: { paddingHorizontal: 14, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: t.border },
   suggestTitle: {
