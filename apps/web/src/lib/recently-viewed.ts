@@ -41,3 +41,11 @@ export function recordRecentlyViewed(song: RecentlyViewedSong) {
     // Storage may be unavailable (private mode); recently viewed is optional.
   }
 }
+
+export function clearRecentlyViewed() {
+  try {
+    window.localStorage.removeItem(STORAGE_KEY);
+  } catch {
+    // Optional device-only history.
+  }
+}

@@ -286,6 +286,22 @@ export default function SongDetailClient({ id }: Props) {
     };
   }, [fontControlsOpen]);
 
+  // Count one view per browser session (real trending data).
+  // Silently does nothing until the view_count migration runs.
+  useEffect(() => {
+    const key = `wv-viewed-${id}`;
+    try {
+      if (window.sessionStorage.getItem(key)) return;
+      window.sessionStorage.setItem(key, '1');
+    } catch {
+      return;
+    }
+    const supabase = createClient();
+    void supabase
+      .rpc('increment_song_view', { song_id: id })
+      .then(() => undefined, () => undefined);
+  }, [id]);
+
   // Current page URL, for share links.
   useEffect(() => {
     setPageUrl(window.location.href);

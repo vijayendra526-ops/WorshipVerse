@@ -51,6 +51,20 @@ export async function generateMetadata({
         title: `${data.title} | WorshipVerse`,
         description,
         type: 'article',
+        images: [
+          {
+            url: '/images/worshipverse-hero-artwork.png',
+            width: 924,
+            height: 375,
+            alt: 'WorshipVerse - Telugu Christian Songs',
+          },
+        ],
+      },
+      twitter: {
+        card: 'summary_large_image',
+        title: `${data.title} | WorshipVerse`,
+        description,
+        images: ['/images/worshipverse-hero-artwork.png'],
       },
     };
   } catch {

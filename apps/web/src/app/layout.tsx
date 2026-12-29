@@ -42,9 +42,18 @@ export const metadata: Metadata = {
     description:
       "Telugu Christian songs, keerthanalu and English hymns with lyrics and chords - Sharon A.G. Church.",
     url: "https://teluguworshipverse.vercel.app",
+    images: [
+      {
+        url: "/images/worshipverse-hero-artwork.png",
+        width: 924,
+        height: 375,
+        alt: "WorshipVerse - Telugu Christian Songs",
+      },
+    ],
   },
   twitter: {
-    card: "summary",
+    card: "summary_large_image",
+    images: ["/images/worshipverse-hero-artwork.png"],
     title: "WorshipVerse - Telugu Christian Songs & Lyrics",
     description:
       "Telugu Christian songs, keerthanalu and English hymns with lyrics and chords.",

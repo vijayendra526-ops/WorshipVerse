@@ -16,6 +16,7 @@ import {
 
 import VerseOfDay from '@/components/VerseOfDay';
 import {
+  clearRecentlyViewed,
   readRecentlyViewed,
   type RecentlyViewedSong,
 } from '@/lib/recently-viewed';
@@ -120,6 +121,7 @@ type LibrarySong = {
   category?: string | null;
   has_chords: boolean;
   is_christmas: boolean;
+  view_count?: number | null;
 };
 
 function titleMentionsChristmas(title: string) {
@@ -145,6 +147,7 @@ function toLibrarySong(song: OfflineSong): LibrarySong {
     language: song.language,
     created_at: song.created_at,
     category: song.category ?? null,
+    view_count: 0,
     has_chords: Boolean(song.chords?.trim()),
     is_christmas:
       lyricsHaystack.includes('christmas') ||
@@ -181,6 +184,7 @@ export default function SongsLibraryClient({
   // Default home view stops at the first 10 newest songs until the
   // reader taps "View all songs"; only then does scrolling load more.
   const [showAllSongs, setShowAllSongs] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
   const loadMoreRef = useRef<HTMLDivElement>(null);
   const songListRef = useRef<HTMLDivElement>(null);
   const searchRef = useRef<HTMLDivElement>(null);
@@ -424,10 +428,18 @@ export default function SongsLibraryClient({
     [songs]
   );
 
-  // Trending: no view/favourite counts exist in the schema
-  // (favourites are private per user), so this is honestly the
-  // newest additions from the last 30 days, newest first.
+  // Trending: real view counts once the view_count migration has
+  // run; until then (all zero/absent) honestly newest additions.
+  const hasViewCounts = useMemo(
+    () => songs.some((song) => (song.view_count ?? 0) > 0),
+    [songs]
+  );
   const trendingSongs = useMemo(() => {
+    if (hasViewCounts) {
+      return [...songs]
+        .sort((a, b) => (b.view_count ?? 0) - (a.view_count ?? 0))
+        .slice(0, 12);
+    }
     const recent = songs
       .filter((song) => isNewSong(song.created_at))
       .sort(
@@ -439,7 +451,7 @@ export default function SongsLibraryClient({
         (songTime(b.created_at) ?? 0) - (songTime(a.created_at) ?? 0)
     );
     return pool.slice(0, 12);
-  }, [songs]);
+  }, [songs, hasViewCounts]);
 
   // Artists with song counts, most songs first. Generic/empty
   // artist values are skipped.
@@ -606,10 +618,20 @@ export default function SongsLibraryClient({
           error: { message: string } | null;
         } = await supabase
           .from('songs')
-          .select('id, title, artist, language, created_at, category')
+          .select('id, title, artist, language, created_at, category, view_count')
           .eq('language', language)
           .eq('status', 'published')
           .order('created_at', { ascending: false });
+
+        if (fetchError) {
+          // view_count/category may not exist before migrations run.
+          ({ data, error: fetchError } = await supabase
+            .from('songs')
+            .select('id, title, artist, language, created_at, category')
+            .eq('language', language)
+            .eq('status', 'published')
+            .order('created_at', { ascending: false }));
+        }
 
         if (fetchError) {
           ({ data, error: fetchError } = await supabase
@@ -721,7 +743,7 @@ export default function SongsLibraryClient({
       window.removeEventListener('online', handleOnline);
       window.removeEventListener('offline', handleOffline);
     };
-  }, [language]);
+  }, [language, reloadKey]);
 
   return (
     <main className="min-h-screen bg-[#FAF6EE] text-[#2E1537]">
@@ -952,7 +974,7 @@ export default function SongsLibraryClient({
                 {isTelugu ? 'ట్రెండింగ్ పాటలు' : 'Trending songs'}
               </p>
               <p className="font-serif text-sm text-[#8A7A68] italic">
-                {isTelugu ? 'కొత్తగా చేరిన పాటలు' : 'Newest additions'}
+                {hasViewCounts ? (isTelugu ? 'ఎక్కువగా చూసిన పాటలు' : 'Most viewed') : isTelugu ? 'కొత్తగా చేరిన పాటలు' : 'Newest additions'}
               </p>
             </div>
             <ol className="wv-no-scrollbar -mx-5 mt-3 flex snap-x gap-2.5 overflow-x-auto px-5 pb-1 sm:-mx-8 sm:gap-4 sm:px-8">
@@ -981,7 +1003,9 @@ export default function SongsLibraryClient({
                         : song.artist}
                     </span>
                     <span className="mt-3 inline-block bg-[#A87F35] px-1.5 py-0.5 text-[9px] font-semibold tracking-[0.14em] text-[#FFFDF8] uppercase">
-                      New
+                      {hasViewCounts && (song.view_count ?? 0) > 0
+                        ? `${song.view_count} ${isTelugu ? 'వీక్షణలు' : 'views'}`
+                        : 'New'}
                     </span>
                   </Link>
                 </li>
@@ -1053,9 +1077,21 @@ export default function SongsLibraryClient({
         {/* Recently viewed (this device) */}
         {!loading && recentlyViewed.length > 0 && (
           <div className="mt-10">
-            <p className="text-[11px] font-semibold tracking-[0.22em] text-[#A87F35] uppercase">
-              {isTelugu ? 'ఇటీవల చూసినవి' : 'Recently viewed'}
-            </p>
+            <div className="flex items-baseline justify-between gap-4">
+              <p className="text-[11px] font-semibold tracking-[0.22em] text-[#A87F35] uppercase">
+                {isTelugu ? 'ఇటీవల చూసినవి' : 'Recently viewed'}
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  clearRecentlyViewed();
+                  setRecentlyViewed([]);
+                }}
+                className="min-h-[40px] text-[11px] font-semibold tracking-[0.14em] text-[#8A7A68] uppercase hover:text-[#2E1537]"
+              >
+                {isTelugu ? 'తొలగించండి' : 'Clear'}
+              </button>
+            </div>
             <ol className="mt-2 flex flex-wrap gap-x-5 gap-y-1 border-y border-[#DDD2BE] py-2">
               {recentlyViewed.map((item, index) => (
                 <li key={item.id}>
@@ -1260,8 +1296,15 @@ export default function SongsLibraryClient({
               </div>
             </div>
           ) : error && songs.length === 0 ? (
-            <div className="border border-[#D8A7A7] bg-[#F9EFEA] p-5 text-sm text-[#9B2C2C]">
-              {error}
+            <div role="alert" className="border border-[#D8A7A7] bg-[#F9EFEA] p-5 text-sm text-[#9B2C2C]">
+              <p>{error}</p>
+              <button
+                type="button"
+                onClick={() => setReloadKey((key) => key + 1)}
+                className="mt-4 min-h-[44px] border border-[#9B2C2C] px-5 py-2 font-semibold hover:bg-[#FFFDF8] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#A87F35]"
+              >
+                {isTelugu ? 'మళ్లీ ప్రయత్నించండి' : 'Try again'}
+              </button>
             </div>
           ) : filteredSongs.length > 0 ? (
             <>
