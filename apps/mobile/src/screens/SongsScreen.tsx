@@ -303,9 +303,21 @@ export default function SongsScreen({ language = 'te', initialSearch = '', onBac
         )}
 
         {loading && (
-          <View style={styles.status}>
-            <ActivityIndicator size="large" color={theme.plum} />
-            <Text style={styles.statusText}>{isTe ? 'పాటలు లోడ్ అవుతున్నాయి...' : 'Loading songs...'}</Text>
+          <View>
+            <View style={styles.songGrid} accessibilityLabel="Loading songs">
+              {Array.from({ length: 6 }).map((_, i) => (
+                <View key={i} style={[styles.songCard, styles.skeletonCard]}>
+                  <View style={styles.skeletonIcon} />
+                  <View style={[styles.skeletonLine, { width: '92%' }]} />
+                  <View style={[styles.skeletonLine, { width: '64%' }]} />
+                  <View style={[styles.skeletonLine, { width: '48%', height: 10 }]} />
+                </View>
+              ))}
+            </View>
+            <View style={styles.status}>
+              <ActivityIndicator size="large" color={theme.plum} />
+              <Text style={styles.statusText}>{isTe ? 'పాటలు లోడ్ అవుతున్నాయి...' : 'Loading songs...'}</Text>
+            </View>
           </View>
         )}
         {!loading && error !== '' && (
@@ -322,22 +334,33 @@ export default function SongsScreen({ language = 'te', initialSearch = '', onBac
           </View>
         )}
 
-        {!loading && !error && visibleSongs.map((song) => (
-          <TouchableOpacity key={song.id} style={styles.songRow} activeOpacity={0.8}
-            onPress={() => { Keyboard.dismiss(); setSelectedSong(song); }}>
-            <View style={styles.songInfo}>
-              <Text style={styles.songTitle} numberOfLines={2}>
-                {song.title}
-                {isNew(song) && <Text style={styles.newLabel}>{'  NEW'}</Text>}
-              </Text>
-              {!!romanTitle(song) && (
-                <Text style={styles.songSub} numberOfLines={1}>{romanTitle(song)}</Text>
-              )}
-              {!!song.category && <Text style={styles.songMeta}>{song.category.toUpperCase()}</Text>}
-            </View>
-            <Text style={styles.chevron}>›</Text>
-          </TouchableOpacity>
-        ))}
+        {!loading && !error && (
+          <View style={styles.songGrid}>
+            {visibleSongs.map((song) => {
+              const artistLine = song.artist && !/^(worship\s?verse|sharon a\.?g\.? church)$/i.test(song.artist.trim())
+                ? song.artist
+                : romanTitle(song);
+              return (
+                <TouchableOpacity key={song.id} style={styles.songCard} activeOpacity={0.8}
+                  accessibilityRole="button" accessibilityLabel={song.title}
+                  onPress={() => { Keyboard.dismiss(); setSelectedSong(song); }}>
+                  <View style={styles.songIcon}><Text style={styles.songIconText}>♪</Text></View>
+                  <Text style={styles.songTitle} numberOfLines={2}>{song.title}</Text>
+                  {!!artistLine && (
+                    <Text style={styles.songSub} numberOfLines={1}>{artistLine}</Text>
+                  )}
+                  <View style={styles.cardFooter}>
+                    <Text style={styles.langPill}>{song.language === 'te' ? 'TELUGU' : 'ENGLISH'}</Text>
+                    {isNew(song) && <Text style={styles.newPill}>NEW</Text>}
+                    {!!song.category && (
+                      <Text style={styles.songMeta} numberOfLines={1}>{song.category.toUpperCase()}</Text>
+                    )}
+                  </View>
+                </TouchableOpacity>
+              );
+            })}
+          </View>
+        )}
 
         {!loading && !error && hasMoreSongs && (
           <Text style={styles.loadingMore}>
@@ -432,16 +455,35 @@ const styles = StyleSheet.create({
   retry: { borderWidth: 1, borderColor: theme.plum, paddingHorizontal: 18, paddingVertical: 9 },
   retryText: { color: theme.plum, fontWeight: '700' },
   emptyTitle: { fontFamily: theme.serif, fontSize: 18, color: theme.plum },
-  songRow: {
-    flexDirection: 'row', alignItems: 'center',
-    paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: theme.border,
+  songGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 14 },
+  songCard: {
+    width: '48.5%', borderWidth: 1, borderColor: theme.border,
+    backgroundColor: theme.white, padding: 12, minHeight: 158,
   },
-  songInfo: { flex: 1 },
-  songTitle: { fontFamily: theme.serif, fontSize: 18, color: theme.ink, lineHeight: 25 },
-  newLabel: { fontSize: 9, letterSpacing: 1, color: theme.gold, fontWeight: '800' },
-  songSub: { fontSize: 13, color: theme.muted, marginTop: 2 },
-  songMeta: { fontSize: 9, letterSpacing: 1.5, color: theme.gold, marginTop: 4, fontWeight: '700' },
-  chevron: { fontSize: 22, color: theme.gold, paddingLeft: 10 },
+  songIcon: {
+    width: 36, height: 36, backgroundColor: theme.plum,
+    alignItems: 'center', justifyContent: 'center',
+  },
+  songIconText: { fontFamily: theme.serif, fontSize: 18, color: theme.gold },
+  songTitle: {
+    fontFamily: theme.serif, fontSize: 15, color: theme.ink,
+    lineHeight: 20, fontWeight: '700', marginTop: 10, minHeight: 40,
+  },
+  songSub: { fontSize: 11, color: theme.muted, marginTop: 4, textTransform: 'uppercase', letterSpacing: 0.5 },
+  cardFooter: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 6, marginTop: 'auto', paddingTop: 12 },
+  langPill: {
+    fontSize: 8, letterSpacing: 1.2, color: theme.plum, fontWeight: '700',
+    borderWidth: 1, borderColor: theme.border, paddingHorizontal: 5, paddingVertical: 2,
+    overflow: 'hidden',
+  },
+  newPill: {
+    fontSize: 8, letterSpacing: 1.2, color: theme.white, fontWeight: '800',
+    backgroundColor: theme.gold, paddingHorizontal: 5, paddingVertical: 3, overflow: 'hidden',
+  },
+  songMeta: { fontSize: 8, letterSpacing: 1.2, color: theme.gold, fontWeight: '700', flexShrink: 1 },
+  skeletonCard: { opacity: 0.65 },
+  skeletonIcon: { width: 36, height: 36, backgroundColor: theme.border },
+  skeletonLine: { height: 13, backgroundColor: theme.border, marginTop: 12 },
   loadingMore: { textAlign: 'center', color: theme.muted, fontSize: 13, marginTop: 20 },
   footer: { alignItems: 'center', marginTop: 36 },
   footerBrand: { fontFamily: theme.serif, fontSize: 18, color: theme.plum, fontWeight: '700' },

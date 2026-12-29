@@ -1046,44 +1046,85 @@ export default function SongsLibraryClient({
         {/* Song index */}
         <div className="mt-6">
           {loading ? (
-            <p className="border-t border-[#DDD2BE] py-12 font-serif text-lg text-[#5C4A63] italic">
-              Loading songs...
-            </p>
+            <div role="status" aria-label="Loading songs">
+              <span className="sr-only">Loading songs...</span>
+              <div
+                aria-hidden="true"
+                className="grid grid-cols-2 gap-2.5 sm:gap-4 lg:grid-cols-3"
+              >
+                {Array.from({ length: 12 }).map((_, index) => (
+                  <div
+                    key={index}
+                    className="animate-pulse border border-[#E7DCC8] bg-[#FFFDF8] p-3 sm:p-4"
+                  >
+                    <div className="h-9 w-9 bg-[#E7DCC8]" />
+                    <div className="mt-3 h-4 w-11/12 bg-[#E7DCC8]" />
+                    <div className="mt-2 h-4 w-2/3 bg-[#EFE6D2]" />
+                    <div className="mt-3 h-3 w-1/2 bg-[#EFE6D2]" />
+                    <div className="mt-4 h-5 w-16 border border-[#E7DCC8]" />
+                  </div>
+                ))}
+              </div>
+            </div>
           ) : error && songs.length === 0 ? (
             <div className="border border-[#D8A7A7] bg-[#F9EFEA] p-5 text-sm text-[#9B2C2C]">
               {error}
             </div>
           ) : filteredSongs.length > 0 ? (
             <>
-            <ol className="border-t border-[#DDD2BE]">
-              {visibleSongs.map((song, index) => (
+            <ol className="grid grid-cols-2 gap-2.5 sm:gap-4 lg:grid-cols-3">
+              {visibleSongs.map((song, index) => {
+                const artistLine = isGenericArtist(song.artist)
+                  ? romanTitle(song.title) || song.artist || 'WorshipVerse'
+                  : song.artist;
+                return (
                 <li
                   key={song.id}
-                  className="flex items-center gap-4 border-b border-[#E7DCC8] py-4 [contain-intrinsic-size:auto_76px] [content-visibility:auto] sm:gap-6"
+                  className="flex min-w-0 flex-col border border-[#DDD2BE] bg-[#FFFDF8] p-3 [contain-intrinsic-size:auto_168px] [content-visibility:auto] hover:border-[#2E1537] sm:p-4"
                 >
-                  <span className="w-10 shrink-0 text-right font-serif text-sm text-[#A87F35] italic tabular-nums">
-                    {String(index + 1).padStart(2, '0')}
-                  </span>
-                  <Link href={`/songs/${song.id}`} className="group min-w-0 flex-1">
-                    <span className="block font-serif text-lg leading-snug font-bold break-words group-hover:text-[#6B2D4F] group-hover:underline group-hover:underline-offset-4 sm:text-xl">
+                  <div className="flex items-start justify-between gap-2">
+                    <span
+                      aria-hidden="true"
+                      className="flex h-9 w-9 shrink-0 items-center justify-center bg-[#2E1537] font-serif text-lg text-[#D4AF37] sm:h-10 sm:w-10"
+                    >
+                      ♪
+                    </span>
+                    <span className="flex shrink-0 items-center gap-1.5">
+                      <span className="hidden font-serif text-xs text-[#A87F35] italic tabular-nums sm:inline">
+                        {String(index + 1).padStart(2, '0')}
+                      </span>
+                      <FavouriteButton songId={song.id} />
+                    </span>
+                  </div>
+                  <Link
+                    href={`/songs/${song.id}`}
+                    className="group mt-3 flex min-w-0 flex-1 flex-col focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#A87F35]"
+                  >
+                    <span className="line-clamp-2 min-h-[2.6em] font-serif text-[15px] leading-snug font-bold break-words group-hover:text-[#6B2D4F] group-hover:underline group-hover:underline-offset-4 sm:text-lg">
                       {song.title}
+                    </span>
+                    <span className="mt-1 block truncate text-[11px] tracking-[0.06em] text-[#8A7A68] uppercase sm:text-xs">
+                      {artistLine}
+                    </span>
+                    <span className="mt-auto flex flex-wrap items-center gap-1.5 pt-3">
+                      <span className="border border-[#C9B995] px-1.5 py-0.5 text-[9px] font-semibold tracking-[0.14em] text-[#6B2D4F] uppercase">
+                        {song.language === 'te' ? 'Telugu' : 'English'}
+                      </span>
                       {isNewSong(song.created_at) && (
-                        <span className="ml-2.5 align-middle font-sans text-[10px] font-semibold tracking-[0.22em] text-[#A87F35] uppercase">
+                        <span className="bg-[#A87F35] px-1.5 py-0.5 text-[9px] font-semibold tracking-[0.14em] text-[#FFFDF8] uppercase">
                           New
                         </span>
                       )}
-                    </span>
-                    <span className="mt-0.5 block truncate text-xs tracking-[0.08em] text-[#8A7A68] uppercase">
-                      {isGenericArtist(song.artist)
-                        ? romanTitle(song.title) || song.artist || 'WorshipVerse'
-                        : song.artist}
+                      {song.category?.trim() && (
+                        <span className="max-w-full truncate text-[9px] font-semibold tracking-[0.14em] text-[#A87F35] uppercase">
+                          {song.category.trim()}
+                        </span>
+                      )}
                     </span>
                   </Link>
-                  <div className="shrink-0">
-                    <FavouriteButton songId={song.id} />
-                  </div>
                 </li>
-              ))}
+                );
+              })}
             </ol>
             {hasMoreSongs && (
               <div ref={loadMoreRef} className="py-8 text-center">
