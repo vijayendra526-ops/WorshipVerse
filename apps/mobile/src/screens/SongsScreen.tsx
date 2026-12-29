@@ -1,7 +1,8 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   View, Text, ScrollView, StyleSheet, TouchableOpacity, TextInput,
   Keyboard, ActivityIndicator, Alert, Modal,
+  type ScrollViewInstance,
 } from 'react-native';
 import {
   ExpoSpeechRecognitionModule, useSpeechRecognitionEvent,
@@ -72,7 +73,7 @@ const CATEGORIES = ['All', 'Christmas', 'Praise', 'Worship'];
 
 // Songs shown at first, and added each time the reader scrolls
 // near the end of the list.
-const PAGE_SIZE = 30;
+const PAGE_SIZE = 10;
 
 export default function SongsScreen({ language = 'te', initialSearch = '', onBack, menuItems }: Props) {
   const [activeLanguage, setActiveLanguage] = useState<Language>(language);
@@ -90,6 +91,8 @@ export default function SongsScreen({ language = 'te', initialSearch = '', onBac
   const [menuOpen, setMenuOpen] = useState(false);
   const [requestVersion, setRequestVersion] = useState(0);
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
+  const scrollRef = useRef<ScrollViewInstance | null>(null);
+  const songListY = useRef(0);
   const verse = useMemo(() => verseOfTheDay(), []);
   const isTe = activeLanguage === 'te';
 
@@ -202,7 +205,7 @@ export default function SongsScreen({ language = 'te', initialSearch = '', onBac
       </View>
       <View style={styles.goldRule} />
 
-      <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}
+      <ScrollView ref={scrollRef} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.content}
         scrollEventThrottle={200}
         onScroll={(event) => {
@@ -270,7 +273,12 @@ export default function SongsScreen({ language = 'te', initialSearch = '', onBac
           {CATEGORIES.map((c) => (
             <TouchableOpacity key={c}
               style={[styles.chip, category === c && styles.chipActive]}
-              onPress={() => setCategory(c)}>
+              onPress={() => {
+                setCategory(c);
+                // Bring the song list into view so the
+                // category's songs are seen right away.
+                scrollRef.current?.scrollTo({ y: songListY.current, animated: true });
+              }}>
               <Text style={[styles.chipText, category === c && styles.chipTextActive]}>{c}</Text>
             </TouchableOpacity>
           ))}
@@ -335,7 +343,8 @@ export default function SongsScreen({ language = 'te', initialSearch = '', onBac
         )}
 
         {!loading && !error && (
-          <View style={styles.songGrid}>
+          <View style={styles.songGrid}
+            onLayout={(e) => { songListY.current = e.nativeEvent.layout.y; }}>
             {visibleSongs.map((song) => {
               const artistLine = song.artist && !/^(worship\s?verse|sharon a\.?g\.? church)$/i.test(song.artist.trim())
                 ? song.artist

@@ -83,7 +83,7 @@ type SortMode = 'az' | 'latest' | 'oldest';
 
 // Songs shown at first, and added each time the reader scrolls
 // near the end of the list.
-const PAGE_SIZE = 30;
+const PAGE_SIZE = 10;
 
 // Chrome's install prompt event (not in the standard DOM types).
 type BeforeInstallPromptEvent = Event & {
@@ -150,7 +150,7 @@ export default function SongsLibraryClient({
   const [online, setOnline] = useState(true);
   const [manualSearch, setManualSearch] = useState(search);
   const [selectedLetter, setSelectedLetter] = useState('');
-  const [sortMode, setSortMode] = useState<SortMode>('az');
+  const [sortMode, setSortMode] = useState<SortMode>('latest');
   const [christmasOnly, setChristmasOnly] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState('');
   const [chordsOnly, setChordsOnly] = useState(false);
@@ -166,6 +166,7 @@ export default function SongsLibraryClient({
   const [suggestOpen, setSuggestOpen] = useState(false);
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const loadMoreRef = useRef<HTMLDivElement>(null);
+  const songListRef = useRef<HTMLDivElement>(null);
   const searchRef = useRef<HTMLDivElement>(null);
 
   const isTelugu = language === 'te';
@@ -976,11 +977,19 @@ export default function SongsLibraryClient({
                     <button
                       key={category}
                       type="button"
-                      onClick={() =>
+                      onClick={() => {
                         setSelectedCategory((current) =>
                           current === value ? '' : value
-                        )
-                      }
+                        );
+                        // Bring the song list into view so the
+                        // category's songs are seen right away.
+                        requestAnimationFrame(() =>
+                          songListRef.current?.scrollIntoView({
+                            behavior: 'smooth',
+                            block: 'start',
+                          })
+                        );
+                      }}
                       aria-pressed={active}
                       className={`min-h-[56px] border px-3 py-2.5 text-left font-serif text-base ${
                         active
@@ -1044,7 +1053,7 @@ export default function SongsLibraryClient({
         )}
 
         {/* Song index */}
-        <div className="mt-6">
+        <div ref={songListRef} className="mt-6 scroll-mt-4">
           {loading ? (
             <div role="status" aria-label="Loading songs">
               <span className="sr-only">Loading songs...</span>
@@ -1052,7 +1061,7 @@ export default function SongsLibraryClient({
                 aria-hidden="true"
                 className="grid grid-cols-2 gap-2.5 sm:gap-4 lg:grid-cols-3"
               >
-                {Array.from({ length: 12 }).map((_, index) => (
+                {Array.from({ length: 10 }).map((_, index) => (
                   <div
                     key={index}
                     className="animate-pulse border border-[#E7DCC8] bg-[#FFFDF8] p-3 sm:p-4"
