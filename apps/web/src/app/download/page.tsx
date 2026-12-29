@@ -106,7 +106,7 @@ export default function DownloadPage() {
             <a
               href="/downloads/worshipverse.apk"
               download="WorshipVerse.apk"
-              className="mt-9 inline-flex min-h-[48px] w-full items-center justify-center bg-[#2E1537] px-6 py-3.5 text-sm font-semibold text-[#FAF6EE] hover:bg-[#43204F] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#A87F35] sm:w-auto"
+              className="wv-press mt-9 inline-flex min-h-[48px] w-full items-center justify-center rounded-full bg-[#2E1537] px-6 py-3.5 shadow-lg text-sm font-semibold text-[#FAF6EE] hover:bg-[#43204F] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#A87F35] sm:w-auto"
             >
               Download for Android
               <span aria-hidden="true" className="ml-2">

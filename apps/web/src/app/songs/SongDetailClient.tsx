@@ -34,7 +34,7 @@ type RelatedSong = {
   created_at?: string | null;
 };
 
-const DEFAULT_FONT_SIZE = 20;
+const DEFAULT_FONT_SIZE = 22;
 const MIN_FONT_SIZE = 14;
 const MAX_FONT_SIZE = 34;
 const FONT_SIZE_STEP = 2;
@@ -325,7 +325,7 @@ export default function SongDetailClient({ id }: Props) {
 
   const lyricsStyle = {
     fontSize: `${fontSize}px`,
-    lineHeight: `${Math.round(fontSize * 1.8)}px`,
+    lineHeight: `${Math.round(fontSize * 1.9)}px`,
   };
 
   // Load the song from offline storage first, then refresh from Supabase.
@@ -560,7 +560,7 @@ export default function SongDetailClient({ id }: Props) {
   return (
     <main className="min-h-screen bg-[#FAF6EE] text-[#2E1537]">
       {/* Masthead */}
-      <header className="sticky top-0 z-30 border-b border-[#DDD2BE] bg-[#FAF6EE]">
+      <header className="sticky top-0 z-30 border-b border-[#DDD2BE]/70 bg-[#FAF6EE]/90 backdrop-blur-md">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-5 py-3.5 sm:px-8">
           <Link
             href={`/songs?language=${song.language}`}
@@ -623,7 +623,7 @@ export default function SongDetailClient({ id }: Props) {
             <button
               type="button"
               onClick={handleShare}
-              className={`inline-flex min-h-[44px] items-center border border-[#2E1537] px-5 py-2.5 text-sm font-semibold hover:bg-[#F3ECDD] ${focusClass}`}
+              className={`wv-press inline-flex min-h-[44px] items-center rounded-full border border-[#2E1537] bg-[#FFFDF8] px-5 py-2.5 text-sm font-semibold shadow-sm hover:bg-[#F3ECDD] ${focusClass}`}
             >
               {linkCopied
                 ? isTelugu
@@ -637,7 +637,7 @@ export default function SongDetailClient({ id }: Props) {
               href={`https://wa.me/?text=${encodeURIComponent(`${song.title} — WorshipVerse\n${shareUrl}`)}`}
               target="_blank"
               rel="noopener noreferrer"
-              className={`inline-flex min-h-[44px] items-center border border-[#C9B995] px-5 py-2.5 text-sm font-semibold hover:bg-[#F3ECDD] ${focusClass}`}
+              className={`wv-press inline-flex min-h-[44px] items-center rounded-full border border-[#C9B995] bg-[#FFFDF8] px-5 py-2.5 text-sm font-semibold shadow-sm hover:bg-[#F3ECDD] ${focusClass}`}
             >
               {isTelugu ? 'WhatsApp లో పంచుకోండి' : 'Share on WhatsApp'}
             </a>
@@ -658,13 +658,13 @@ export default function SongDetailClient({ id }: Props) {
                 onClick={() => setFontControlsOpen((open) => !open)}
                 aria-label="Lyrics text settings"
                 aria-expanded={fontControlsOpen}
-                className={`flex h-11 w-11 items-center justify-center border border-[#C9B995] bg-[#FFFDF8] font-serif text-sm font-bold hover:bg-[#F3ECDD] ${focusClass}`}
+                className={`wv-press flex h-11 w-11 items-center justify-center rounded-full border border-[#C9B995] bg-[#FFFDF8] font-serif text-sm font-bold shadow-sm hover:bg-[#F3ECDD] ${focusClass}`}
               >
                 Aa
               </button>
 
               {fontControlsOpen && (
-                <div className="absolute top-12 right-0 z-40 flex items-center gap-1 border border-[#DDD2BE] bg-[#FFFDF8] p-2 sm:gap-2 sm:p-3">
+                <div className="wv-animate-in absolute top-12 right-0 z-40 flex items-center gap-1 rounded-2xl border border-[#DDD2BE] bg-[#FFFDF8] p-2 shadow-xl sm:gap-2 sm:p-3">
                   <button
                     type="button"
                     onClick={decreaseFontSize}
@@ -742,7 +742,7 @@ export default function SongDetailClient({ id }: Props) {
             </div>
           )}
 
-          <div className="py-9 sm:py-11">
+          <div className="wv-animate-in mt-6 rounded-3xl border border-[#E7DCC8] bg-[#FFFDF8] px-5 py-8 shadow-[0_14px_36px_rgba(46,21,55,0.07)] sm:px-9 sm:py-10">
             {isTelugu ? (
               lyricsView === 'te' ? (
                 <p
@@ -775,7 +775,7 @@ export default function SongDetailClient({ id }: Props) {
         {song.chords?.trim() && (
           <section className="mx-auto mt-2 w-full max-w-3xl pb-10">
             <h2 className={labelClass}>Chords</h2>
-            <pre className="mt-4 overflow-x-auto border border-[#DDD2BE] bg-[#FFFDF8] px-5 py-5 font-mono text-sm leading-6 whitespace-pre-wrap text-[#2E1537]">
+            <pre className="mt-4 overflow-x-auto rounded-2xl border border-[#DDD2BE] bg-[#FFFDF8] px-5 py-5 shadow-sm font-mono text-sm leading-6 whitespace-pre-wrap text-[#2E1537]">
               {song.chords.trim()}
             </pre>
           </section>
@@ -789,7 +789,7 @@ export default function SongDetailClient({ id }: Props) {
               {isTelugu ? 'పాట వినండి' : 'Watch & Listen'}
             </h2>
 
-            <div className="mt-5 aspect-video w-full overflow-hidden border border-[#DDD2BE] bg-black">
+            <div className="mt-5 aspect-video w-full overflow-hidden rounded-2xl border border-[#DDD2BE] bg-black shadow-lg">
               <iframe
                 key={youtubeVideoId}
                 src={`https://www.youtube-nocookie.com/embed/${youtubeVideoId}?rel=0`}

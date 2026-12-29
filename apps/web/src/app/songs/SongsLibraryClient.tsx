@@ -748,7 +748,7 @@ export default function SongsLibraryClient({
   return (
     <main className="min-h-screen bg-[#FAF6EE] text-[#2E1537]">
       {/* Masthead */}
-      <header className="sticky top-0 z-30 border-b border-[#DDD2BE] bg-[#FAF6EE]">
+      <header className="sticky top-0 z-30 border-b border-[#DDD2BE]/70 bg-[#FAF6EE]/90 backdrop-blur-md">
         <div className="mx-auto flex max-w-5xl items-start justify-between gap-4 px-5 py-3.5 sm:px-8">
           <Link href="/" className="font-serif text-xl font-bold tracking-tight">
             WorshipVerse
@@ -766,7 +766,7 @@ export default function SongsLibraryClient({
               onClick={() => setMoreOpen((current) => !current)}
               aria-haspopup="menu"
               aria-expanded={moreOpen}
-              className="inline-flex min-h-[40px] items-center gap-2 border border-[#C9B995] bg-[#FFFDF8] px-4 text-[11px] font-semibold tracking-[0.14em] text-[#2E1537] uppercase hover:border-[#2E1537]"
+              className="wv-press inline-flex min-h-[40px] items-center gap-2 rounded-full border border-[#C9B995] bg-[#FFFDF8] px-4 shadow-sm text-[11px] font-semibold tracking-[0.14em] text-[#2E1537] uppercase hover:border-[#2E1537]"
             >
               More
               <span aria-hidden="true" className="text-[9px] text-[#A87F35]">
@@ -778,7 +778,7 @@ export default function SongsLibraryClient({
               <nav
                 aria-label="More"
                 role="menu"
-                className="absolute right-0 top-full z-40 mt-2 w-56 max-w-[calc(100vw-2.5rem)] border border-[#C9B995] bg-[#FFFDF8] py-1.5"
+                className="wv-animate-in absolute right-0 top-full z-40 mt-2 w-56 max-w-[calc(100vw-2.5rem)] overflow-hidden rounded-2xl border border-[#C9B995] bg-[#FFFDF8] py-1.5 shadow-xl"
               >
                 {[
                   { label: 'Favourites', href: '/favourites' },
@@ -840,7 +840,7 @@ export default function SongsLibraryClient({
             {isTelugu ? 'పాట పేరు టైప్ చేయండి' : 'Search songs by title'}
           </label>
 
-          <div className="relative mt-2.5 flex items-center gap-3 border border-[#C9B995] bg-[#FFFDF8] px-4 py-2 focus-within:border-[#2E1537]">
+          <div className="relative mt-2.5 flex items-center gap-3 rounded-2xl border border-[#C9B995] bg-[#FFFDF8] px-4 py-2 shadow-[0_10px_28px_rgba(46,21,55,0.08)] transition focus-within:border-[#2E1537] focus-within:shadow-[0_14px_34px_rgba(46,21,55,0.13)]">
             <input
               id="manual-song-search"
               type="search"
@@ -885,7 +885,7 @@ export default function SongsLibraryClient({
               manualSearch.trim() &&
               !loading &&
               songs.length > 0 && (
-                <div className="absolute -inset-x-px top-full z-40 mt-1 border border-[#C9B995] bg-[#FFFDF8]">
+                <div className="wv-animate-in absolute -inset-x-px top-full z-40 mt-2 overflow-hidden rounded-2xl border border-[#C9B995] bg-[#FFFDF8] shadow-xl">
                   <p className="border-b border-[#E7DCC8] px-4 py-2 text-[11px] font-semibold tracking-[0.22em] text-[#A87F35] uppercase">
                     {searchFilteredSongs.length}{' '}
                     {isTelugu ? 'ఫలితాలు' : 'results'}
@@ -981,12 +981,12 @@ export default function SongsLibraryClient({
               {trendingSongs.map((song, index) => (
                 <li
                   key={song.id}
-                  className="wv-card w-40 shrink-0 snap-start border border-[#DDD2BE] bg-[#FFFDF8] p-3 hover:border-[#2E1537] sm:w-52 sm:p-4"
+                  className="wv-card w-40 shrink-0 snap-start rounded-2xl border border-[#DDD2BE] bg-[#FFFDF8] p-3 hover:border-[#C9B995] sm:w-52 sm:p-4"
                   style={{ animationDelay: `${Math.min(index, 9) * 40}ms` }}
                 >
                   <span
                     aria-hidden="true"
-                    className="flex h-9 w-9 items-center justify-center bg-[#2E1537] font-serif text-lg font-bold text-[#D4AF37]"
+                    className="wv-monogram flex h-9 w-9 items-center justify-center rounded-xl font-serif text-lg font-bold text-[#D4AF37]"
                   >
                     {monogramLetter(song.title)}
                   </span>
@@ -1002,7 +1002,7 @@ export default function SongsLibraryClient({
                         ? romanTitle(song.title) || 'WorshipVerse'
                         : song.artist}
                     </span>
-                    <span className="mt-3 inline-block bg-[#A87F35] px-1.5 py-0.5 text-[9px] font-semibold tracking-[0.14em] text-[#FFFDF8] uppercase">
+                    <span className="mt-3 inline-block rounded-full bg-[#A87F35] px-2 py-0.5 text-[9px] font-semibold tracking-[0.14em] text-[#FFFDF8] uppercase">
                       {hasViewCounts && (song.view_count ?? 0) > 0
                         ? `${song.view_count} ${isTelugu ? 'వీక్షణలు' : 'views'}`
                         : 'New'}
@@ -1034,12 +1034,12 @@ export default function SongsLibraryClient({
                       })
                     );
                   }}
-                  className="wv-card w-36 shrink-0 snap-start border border-[#C9B995] bg-[#FFFDF8] p-3 text-left hover:border-[#2E1537] sm:w-44 sm:p-4"
+                  className="wv-card w-36 shrink-0 snap-start rounded-2xl border border-[#C9B995] bg-[#FFFDF8] p-3 text-left hover:border-[#2E1537] sm:w-44 sm:p-4"
                   style={{ animationDelay: `${Math.min(index, 9) * 40}ms` }}
                 >
                   <span
                     aria-hidden="true"
-                    className="flex h-10 w-10 items-center justify-center rounded-full bg-[#2E1537] font-serif text-base font-bold text-[#D4AF37]"
+                    className="wv-monogram flex h-10 w-10 items-center justify-center rounded-full font-serif text-base font-bold text-[#D4AF37]"
                   >
                     {artist.name.trim().charAt(0).toUpperCase()}
                   </span>
@@ -1193,10 +1193,22 @@ export default function SongsLibraryClient({
                 (category, index) => {
                   const value = index === 0 ? '' : category;
                   const active = selectedCategory === value;
+                  const categoryImages = [
+                    '/images/telugu-worship.jpg',
+                    '/images/worship-instruments.jpg',
+                    '/images/english-worship.jpg',
+                    '/images/worship-background.jpg',
+                  ];
                   return (
                     <button
                       key={category}
                       type="button"
+                      style={{
+                        backgroundImage: `linear-gradient(160deg, rgba(36,16,63,0.55), rgba(36,16,63,0.88)), url(${categoryImages[index % categoryImages.length]})`,
+                        backgroundSize: 'cover',
+                        backgroundPosition: 'center',
+                        animationDelay: `${index * 60}ms`,
+                      }}
                       onClick={() => {
                         setSelectedCategory((current) =>
                           current === value ? '' : value
@@ -1211,15 +1223,15 @@ export default function SongsLibraryClient({
                         );
                       }}
                       aria-pressed={active}
-                      className={`min-h-[56px] border px-3 py-2.5 text-left font-serif text-base ${
+                      className={`wv-card wv-category min-h-[76px] rounded-2xl border px-4 py-3.5 text-left font-serif text-base text-[#FAF6EE] sm:min-h-[88px] ${
                         active
-                          ? 'border-[#2E1537] bg-[#2E1537] font-bold text-[#FAF6EE]'
-                          : 'border-[#C9B995] bg-[#FFFDF8] text-[#2E1537] hover:border-[#2E1537]'
+                          ? 'border-[#D4AF37] font-bold ring-2 ring-[#D4AF37]/70'
+                          : 'border-transparent'
                       }`}
                     >
                       <span
                         aria-hidden="true"
-                        className={`mb-1 block h-0.5 w-6 ${active ? 'bg-[#D4AF37]' : 'bg-[#A87F35]'}`}
+                        className={`mb-1.5 block h-0.5 w-6 ${active ? 'bg-[#D4AF37]' : 'bg-[#D8B66C]'}`}
                       />
                       {category}
                     </button>
@@ -1284,7 +1296,7 @@ export default function SongsLibraryClient({
                 {Array.from({ length: 10 }).map((_, index) => (
                   <div
                     key={index}
-                    className="animate-pulse border border-[#E7DCC8] bg-[#FFFDF8] p-3 sm:p-4"
+                    className="animate-pulse rounded-2xl border border-[#E7DCC8] bg-[#FFFDF8] p-3 sm:p-4"
                   >
                     <div className="h-9 w-9 bg-[#E7DCC8]" />
                     <div className="mt-3 h-4 w-11/12 bg-[#E7DCC8]" />
@@ -1316,13 +1328,13 @@ export default function SongsLibraryClient({
                 return (
                 <li
                   key={song.id}
-                  className="wv-card flex min-w-0 gap-3 border border-[#DDD2BE] bg-[#FFFDF8] p-3 [contain-intrinsic-size:auto_96px] [content-visibility:auto] hover:border-[#2E1537] sm:flex-col sm:gap-0 sm:p-4 sm:[contain-intrinsic-size:auto_168px]"
+                  className="wv-card flex min-w-0 gap-3 rounded-2xl border border-[#E7DCC8] bg-[#FFFDF8] p-3 [contain-intrinsic-size:auto_96px] [content-visibility:auto] hover:border-[#C9B995] sm:flex-col sm:gap-0 sm:p-4 sm:[contain-intrinsic-size:auto_168px]"
                   style={{ animationDelay: `${(index % PAGE_SIZE) * 40}ms` }}
                 >
                   <div className="flex shrink-0 flex-col items-center gap-1.5 sm:flex-row sm:items-start sm:justify-between sm:gap-2">
                     <span
                       aria-hidden="true"
-                      className="flex h-9 w-9 shrink-0 items-center justify-center bg-[#2E1537] font-serif text-lg font-bold text-[#D4AF37] sm:h-10 sm:w-10"
+                      className="wv-monogram flex h-10 w-10 shrink-0 items-center justify-center rounded-xl font-serif text-lg font-bold text-[#D4AF37] sm:h-11 sm:w-11"
                     >
                       {monogramLetter(song.title)}
                     </span>
@@ -1344,11 +1356,11 @@ export default function SongsLibraryClient({
                       {artistLine}
                     </span>
                     <span className="mt-auto flex flex-wrap items-center gap-1.5 pt-3">
-                      <span className="border border-[#C9B995] px-1.5 py-0.5 text-[9px] font-semibold tracking-[0.14em] text-[#6B2D4F] uppercase">
+                      <span className="rounded-full border border-[#C9B995] px-2 py-0.5 text-[9px] font-semibold tracking-[0.14em] text-[#6B2D4F] uppercase">
                         {song.language === 'te' ? 'Telugu' : 'English'}
                       </span>
                       {isNewSong(song.created_at) && (
-                        <span className="bg-[#A87F35] px-1.5 py-0.5 text-[9px] font-semibold tracking-[0.14em] text-[#FFFDF8] uppercase">
+                        <span className="rounded-full bg-[#A87F35] px-2 py-0.5 text-[9px] font-semibold tracking-[0.14em] text-[#FFFDF8] uppercase">
                           New
                         </span>
                       )}
@@ -1368,7 +1380,7 @@ export default function SongsLibraryClient({
                 <button
                   type="button"
                   onClick={() => setShowAllSongs(true)}
-                  className="min-h-[48px] border border-[#2E1537] bg-[#2E1537] px-8 py-3 font-serif text-base font-bold text-[#FAF6EE] hover:bg-[#6B2D4F] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#A87F35]"
+                  className="wv-press min-h-[48px] rounded-full border border-[#2E1537] bg-[#2E1537] px-8 py-3 font-serif text-base font-bold text-[#FAF6EE] shadow-lg hover:bg-[#6B2D4F] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#A87F35]"
                 >
                   {isTelugu ? 'అన్ని పాటలు చూడండి' : 'View all songs'}
                   <span className="mt-0.5 block text-[11px] font-semibold tracking-[0.14em] text-[#D4AF37] uppercase">

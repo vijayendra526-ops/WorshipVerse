@@ -298,7 +298,7 @@ input {
 @media (hover: hover) {
   .wv-card:hover {
     transform: translateY(-3px);
-    box-shadow: 0 10px 24px rgba(46, 21, 55, 0.14);
+    box-shadow: 0 14px 32px rgba(46, 21, 55, 0.16);
   }
   [data-theme="dark"] .wv-card:hover {
     box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
@@ -315,3 +315,18 @@ input {
 @media (max-width: 767px) {
   body { padding-bottom: calc(62px + env(safe-area-inset-bottom)); }
 }
+
+/* ---- Premium polish (2026-12-29): soft depth, gentle tap ---- */
+.wv-card { box-shadow: 0 1px 2px rgba(46,21,55,.05), 0 6px 18px rgba(46,21,55,.05); }
+.wv-card:active { transform: scale(.985); }
+[data-theme="dark"] .wv-card { box-shadow: 0 1px 2px rgba(0,0,0,.35), 0 8px 22px rgba(0,0,0,.30); }
+.wv-press { transition: transform .16s ease, box-shadow .16s ease, background-color .16s ease, border-color .16s ease; }
+.wv-press:active { transform: scale(.97); }
+.wv-monogram { background: linear-gradient(145deg,#43204F,#24103F 70%); box-shadow: inset 0 0 0 1px rgba(216,182,108,.45), 0 6px 14px rgba(36,16,63,.25); }
+.wv-verse { background: linear-gradient(150deg,#32165C,#24103F 65%,#3A1B4D); box-shadow: 0 16px 36px rgba(36,16,63,.28); }
+.wv-verse blockquote, .wv-verse p { color: #F7EFE0 !important; }
+.wv-verse figcaption { color: #D8B66C !important; }
+.wv-category { position:relative; overflow:hidden; isolation:isolate; transition: transform .18s ease, box-shadow .18s ease; box-shadow: 0 8px 20px rgba(36,16,63,.20); }
+.wv-category:active { transform: scale(.97); }
+@media (hover:hover){ .wv-category:hover{ transform: translateY(-3px); box-shadow:0 14px 30px rgba(36,16,63,.28);} }
+@media (prefers-reduced-motion: reduce){ .wv-card:active,.wv-press:active,.wv-category:active{transform:none} }

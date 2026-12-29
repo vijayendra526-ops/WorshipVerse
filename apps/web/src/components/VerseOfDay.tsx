@@ -177,7 +177,7 @@ export default function VerseOfDay() {
   const verse = VERSES_OF_THE_DAY[verseIndex];
 
   return (
-    <figure className="border-y border-[#DDD2BE] py-4">
+    <figure className="wv-verse rounded-3xl px-5 py-5 sm:px-7 sm:py-6">
       <figcaption className="text-[10px] font-semibold tracking-[0.22em] text-[#A87F35] uppercase">
         Verse of the Day
       </figcaption>
