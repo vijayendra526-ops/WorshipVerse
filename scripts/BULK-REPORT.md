@@ -132,7 +132,12 @@ avoiding ranges already added via Olive Lyrics batches.
 - Next: leftover 59 first, then chapters 10–13 (hymns ~203–305) — the only AKK
   English-script chapters not yet extracted. After that AKK is exhausted
   (~700 Telugu reachable) and 3000+ needs other hymnals/permissions/submissions.
-- NOT RUN 2026-12-28: GitHub push approval was declined, so the seed files are
-  committed locally only (e73954c) and were not run in Supabase. Live count
-  remains Telugu 545, English 20, total 565. Needs Vijay's approval to push,
-  then run the 5 files; expected Telugu 645, total 665.
+- NOT RUN 2026-12-28: GitHub push approval was declined that day, so the seed
+  files were not run in Supabase then; live count stayed Telugu 545,
+  English 20, total 565. (The seed files later reached GitHub main in the
+  full-live-tree sync commit, identical to the local copies.)
+- RUN 2026-12-29: all 5 files ran in Supabase SQL Editor (raw GitHub files
+  fetched and executed from within Postgres via pg_net, as in batches
+  003–004; HTTP 200 for each). Counts after each file: Telugu 565, 585, 605,
+  625, 645. Final verified via Supabase REST: Telugu 645, English 20,
+  total 665. All 100 new titles present live, 0 missing.
