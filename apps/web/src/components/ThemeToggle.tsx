@@ -4,8 +4,17 @@ import { useEffect, useState } from 'react';
 
 export const THEME_STORAGE_KEY = 'wv-theme';
 
+export function syncThemeColor(theme: 'light' | 'dark') {
+  const color = theme === 'dark' ? '#180E21' : '#FAF6EE';
+  document.documentElement.style.backgroundColor = color;
+  document
+    .querySelectorAll('meta[name="theme-color"]')
+    .forEach((meta) => meta.setAttribute('content', color));
+}
+
 export function applyTheme(theme: 'light' | 'dark') {
   document.documentElement.dataset.theme = theme;
+  syncThemeColor(theme);
   try {
     localStorage.setItem(THEME_STORAGE_KEY, theme);
   } catch {
@@ -32,6 +41,8 @@ export default function ThemeToggle({
 
   useEffect(() => {
     setTheme(currentTheme());
+    // Re-sync browser chrome in case hydration re-added a meta.
+    syncThemeColor(currentTheme());
     const observer = new MutationObserver(() =>
       setTheme(currentTheme())
     );

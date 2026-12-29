@@ -72,7 +72,18 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#2E1537",
+  width: "device-width",
+  initialScale: 1,
+  // Extend under the iOS status bar; headers pad with
+  // env(safe-area-inset-top) so nothing hides beneath it.
+  viewportFit: "cover",
+  // Tint the iOS Safari / browser chrome to match the theme.
+  // The inline script and ThemeToggle keep these in sync with a
+  // manually chosen theme that differs from the system setting.
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#FAF6EE" },
+    { media: "(prefers-color-scheme: dark)", color: "#180E21" },
+  ],
 };
 
 export default function RootLayout({
@@ -91,7 +102,7 @@ export default function RootLayout({
         <script
           dangerouslySetInnerHTML={{
             __html:
-              "try{var t=localStorage.getItem('wv-theme');if(t!=='dark'&&t!=='light'){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.dataset.theme=t;}catch(e){}",
+              "try{var t=localStorage.getItem('wv-theme');if(t!=='dark'&&t!=='light'){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.dataset.theme=t;var c=t==='dark'?'#180E21':'#FAF6EE';document.documentElement.style.backgroundColor=c;document.querySelectorAll('meta[name=\"theme-color\"]').forEach(function(m){m.setAttribute('content',c);});}catch(e){}",
           }}
         />
         <script

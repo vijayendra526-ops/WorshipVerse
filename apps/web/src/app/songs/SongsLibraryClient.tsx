@@ -181,12 +181,13 @@ export default function SongsLibraryClient({
   const moreRef = useRef<HTMLDivElement>(null);
   const [suggestOpen, setSuggestOpen] = useState(false);
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
-  // Default home view stops at the first 10 newest songs until the
-  // reader taps "View all songs"; only then does scrolling load more.
-  const [showAllSongs, setShowAllSongs] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
   const loadMoreRef = useRef<HTMLDivElement>(null);
   const songListRef = useRef<HTMLDivElement>(null);
+  // Set when a category/artist card is tapped; the effect below
+  // scrolls only after the re-render settles (trending/artist rows
+  // unmount on filter, which used to make the scroll land wrong).
+  const pendingListScrollRef = useRef(false);
   const searchRef = useRef<HTMLDivElement>(null);
 
   const isTelugu = language === 'te';
@@ -510,15 +511,15 @@ export default function SongsLibraryClient({
     return sorted;
   }, [searchFilteredSongs, selectedLetter, christmasOnly, selectedCategory, selectedArtist, chordsOnly, sortMode, isTelugu]);
 
-  // Any search/filter/sort change starts again from the first page,
-  // and the default view goes back behind the "View all songs" button.
+  // Any search/filter/sort change starts again from the first page.
   useEffect(() => {
     setVisibleCount(PAGE_SIZE);
-    setShowAllSongs(false);
   }, [manualSearch, selectedLetter, christmasOnly, selectedCategory, selectedArtist, chordsOnly, sortMode, language]);
 
-  // The button gate applies only to the untouched default home view.
-  // Search, category, letter and other filters show their songs directly.
+  // The untouched default view is the "new songs" (కొత్తవి) view:
+  // only the 10 newest songs, and scrolling never loads more there.
+  // Search, category, letter and other filters — and the A–Z /
+  // oldest sorts — page through all matching songs as before.
   const isDefaultView =
     !manualSearch.trim() &&
     !selectedLetter &&
@@ -527,16 +528,18 @@ export default function SongsLibraryClient({
     !selectedArtist &&
     !chordsOnly &&
     sortMode === 'latest';
-  const viewAllGateActive = isDefaultView && !showAllSongs;
+  const newSongsOnly = isDefaultView;
 
-  const visibleSongs = filteredSongs.slice(0, visibleCount);
-  const hasMoreSongs = visibleCount < filteredSongs.length;
+  const visibleSongs = newSongsOnly
+    ? filteredSongs.slice(0, PAGE_SIZE)
+    : filteredSongs.slice(0, visibleCount);
+  const hasMoreSongs = !newSongsOnly && visibleCount < filteredSongs.length;
 
   // Load the next page as the end of the list scrolls into view.
-  // Behind the gate, scrolling must not load beyond the first 10.
+  // In the new-songs view there is no sentinel, so no endless list.
   useEffect(() => {
     const sentinel = loadMoreRef.current;
-    if (!sentinel || !hasMoreSongs || viewAllGateActive) return;
+    if (!sentinel || !hasMoreSongs) return;
     const observer = new IntersectionObserver(
       (entries) => {
         if (entries.some((entry) => entry.isIntersecting)) {
@@ -547,7 +550,21 @@ export default function SongsLibraryClient({
     );
     observer.observe(sentinel);
     return () => observer.disconnect();
-  }, [hasMoreSongs, visibleCount, viewAllGateActive]);
+  }, [hasMoreSongs, visibleCount]);
+
+  // After a category/artist tap, bring the filtered list into view
+  // once the new layout has painted.
+  useEffect(() => {
+    if (!pendingListScrollRef.current) return;
+    pendingListScrollRef.current = false;
+    const frame = requestAnimationFrame(() =>
+      songListRef.current?.scrollIntoView({
+        behavior: 'smooth',
+        block: 'start',
+      })
+    );
+    return () => cancelAnimationFrame(frame);
+  }, [selectedCategory, selectedArtist]);
 
   // Load cached songs first, then refresh from Supabase.
   useEffect(() => {
@@ -1026,13 +1043,8 @@ export default function SongsLibraryClient({
                   key={artist.name}
                   type="button"
                   onClick={() => {
+                    pendingListScrollRef.current = true;
                     setSelectedArtist(artist.name);
-                    requestAnimationFrame(() =>
-                      songListRef.current?.scrollIntoView({
-                        behavior: 'smooth',
-                        block: 'start',
-                      })
-                    );
                   }}
                   className="wv-card w-36 shrink-0 snap-start rounded-2xl border border-[#C9B995] bg-[#FFFDF8] p-3 text-left hover:border-[#2E1537] sm:w-44 sm:p-4"
                   style={{ animationDelay: `${Math.min(index, 9) * 40}ms` }}
@@ -1204,28 +1216,24 @@ export default function SongsLibraryClient({
                       key={category}
                       type="button"
                       style={{
-                        backgroundImage: `linear-gradient(160deg, rgba(36,16,63,0.55), rgba(36,16,63,0.88)), url(${categoryImages[index % categoryImages.length]})`,
+                        backgroundImage: `linear-gradient(180deg, rgba(24,10,40,0.45), rgba(24,10,40,0.82) 55%, rgba(18,7,32,0.95)), url(${categoryImages[index % categoryImages.length]})`,
                         backgroundSize: 'cover',
                         backgroundPosition: 'center',
                         animationDelay: `${index * 60}ms`,
                       }}
                       onClick={() => {
+                        // Scroll after the filtered list re-renders.
+                        if (value !== '' || selectedCategory !== '') {
+                          pendingListScrollRef.current = true;
+                        }
                         setSelectedCategory((current) =>
                           current === value ? '' : value
                         );
-                        // Bring the song list into view so the
-                        // category's songs are seen right away.
-                        requestAnimationFrame(() =>
-                          songListRef.current?.scrollIntoView({
-                            behavior: 'smooth',
-                            block: 'start',
-                          })
-                        );
                       }}
                       aria-pressed={active}
-                      className={`wv-card wv-category min-h-[76px] rounded-2xl border px-4 py-3.5 text-left font-serif text-base text-[#FAF6EE] sm:min-h-[88px] ${
+                      className={`wv-card wv-category flex min-h-[88px] flex-col justify-end rounded-2xl border-2 px-4 py-3.5 text-left font-serif text-lg font-bold text-[#FAF6EE] sm:min-h-[96px] ${
                         active
-                          ? 'border-[#D4AF37] font-bold ring-2 ring-[#D4AF37]/70'
+                          ? 'border-[#D4AF37] ring-2 ring-[#D4AF37]/80'
                           : 'border-transparent'
                       }`}
                     >
@@ -1233,7 +1241,14 @@ export default function SongsLibraryClient({
                         aria-hidden="true"
                         className={`mb-1.5 block h-0.5 w-6 ${active ? 'bg-[#D4AF37]' : 'bg-[#D8B66C]'}`}
                       />
-                      {category}
+                      <span className="wv-category-label flex items-center gap-1.5 leading-snug">
+                        {category}
+                        {active && value !== '' && (
+                          <span aria-hidden="true" className="text-[#D4AF37]">
+                            ✓
+                          </span>
+                        )}
+                      </span>
                     </button>
                   );
                 }
@@ -1285,7 +1300,7 @@ export default function SongsLibraryClient({
         )}
 
         {/* Song index */}
-        <div ref={songListRef} className="mt-6 scroll-mt-4">
+        <div ref={songListRef} className="mt-6 scroll-mt-28">
           {loading ? (
             <div role="status" aria-label="Loading songs">
               <span className="sr-only">Loading songs...</span>
@@ -1375,29 +1390,19 @@ export default function SongsLibraryClient({
                 );
               })}
             </ol>
-            {viewAllGateActive && hasMoreSongs ? (
-              <div className="py-8 text-center">
-                <button
-                  type="button"
-                  onClick={() => setShowAllSongs(true)}
-                  className="wv-press min-h-[48px] rounded-full border border-[#2E1537] bg-[#2E1537] px-8 py-3 font-serif text-base font-bold text-[#FAF6EE] shadow-lg hover:bg-[#6B2D4F] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#A87F35]"
-                >
-                  {isTelugu ? 'అన్ని పాటలు చూడండి' : 'View all songs'}
-                  <span className="mt-0.5 block text-[11px] font-semibold tracking-[0.14em] text-[#D4AF37] uppercase">
-                    {isTelugu
-                      ? `View all songs · ${filteredSongs.length} పాటలు`
-                      : `${filteredSongs.length} songs`}
-                  </span>
-                </button>
+            {newSongsOnly && filteredSongs.length > PAGE_SIZE && (
+              <p className="py-8 text-center font-serif text-sm text-[#8A7A68] italic">
+                {isTelugu
+                  ? 'అన్ని పాటల కోసం అక్షర క్రమం ఎంచుకోండి, లేదా పైన వెతకండి.'
+                  : 'For all songs, choose A–Z above or search.'}
+              </p>
+            )}
+            {hasMoreSongs && (
+              <div ref={loadMoreRef} className="py-8 text-center">
+                <p className="font-serif text-sm text-[#8A7A68] italic">
+                  {isTelugu ? 'మరిన్ని పాటలు లోడ్ అవుతున్నాయి...' : 'Loading more songs...'}
+                </p>
               </div>
-            ) : (
-              hasMoreSongs && (
-                <div ref={loadMoreRef} className="py-8 text-center">
-                  <p className="font-serif text-sm text-[#8A7A68] italic">
-                    {isTelugu ? 'మరిన్ని పాటలు లోడ్ అవుతున్నాయి...' : 'Loading more songs...'}
-                  </p>
-                </div>
-              )
             )}
             </>
           ) : (
