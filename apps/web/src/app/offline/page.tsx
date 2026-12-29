@@ -48,6 +48,29 @@ export default function OfflinePage() {
         if (active) {
           setSongs(savedSongs);
           setError('');
+
+          // Offline deep link: when the service worker serves this
+          // library shell for a /songs/<id> URL (airplane mode), open
+          // that downloaded song straight away.
+          const fromPath =
+            window.location.pathname.match(/^\/songs\/([^/]+)$/)?.[1];
+          const fromQuery = new URLSearchParams(
+            window.location.search
+          ).get('song');
+          const wantedId = fromPath
+            ? decodeURIComponent(fromPath)
+            : fromQuery;
+          if (
+            wantedId &&
+            savedSongs.some((song) => song.id === wantedId)
+          ) {
+            setExpandedId(wantedId);
+            requestAnimationFrame(() => {
+              document
+                .getElementById(`offline-song-${wantedId}`)
+                ?.scrollIntoView({ block: 'start' });
+            });
+          }
         }
       } catch {
         if (active) {
@@ -278,7 +301,8 @@ export default function OfflinePage() {
               {filteredSongs.map((song, index) => (
                 <li
                   key={song.id}
-                  className="border-b border-[#E7DCC8] py-4"
+                  id={`offline-song-${song.id}`}
+                  className="scroll-mt-24 border-b border-[#E7DCC8] py-4"
                 >
                   <div className="flex flex-wrap items-start gap-x-3 gap-y-3 sm:flex-nowrap sm:items-center sm:gap-6">
                     <span className="w-8 shrink-0 pt-1 text-right font-serif text-sm sm:w-10 text-[#A87F35] italic tabular-nums sm:pt-0">
