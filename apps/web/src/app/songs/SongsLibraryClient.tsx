@@ -165,6 +165,9 @@ export default function SongsLibraryClient({
   const moreRef = useRef<HTMLDivElement>(null);
   const [suggestOpen, setSuggestOpen] = useState(false);
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
+  // Default home view stops at the first 10 newest songs until the
+  // reader taps "View all songs"; only then does scrolling load more.
+  const [showAllSongs, setShowAllSongs] = useState(false);
   const loadMoreRef = useRef<HTMLDivElement>(null);
   const songListRef = useRef<HTMLDivElement>(null);
   const searchRef = useRef<HTMLDivElement>(null);
@@ -437,18 +440,32 @@ export default function SongsLibraryClient({
     return sorted;
   }, [searchFilteredSongs, selectedLetter, christmasOnly, selectedCategory, chordsOnly, sortMode, isTelugu]);
 
-  // Any search/filter/sort change starts again from the first page.
+  // Any search/filter/sort change starts again from the first page,
+  // and the default view goes back behind the "View all songs" button.
   useEffect(() => {
     setVisibleCount(PAGE_SIZE);
+    setShowAllSongs(false);
   }, [manualSearch, selectedLetter, christmasOnly, selectedCategory, chordsOnly, sortMode, language]);
+
+  // The button gate applies only to the untouched default home view.
+  // Search, category, letter and other filters show their songs directly.
+  const isDefaultView =
+    !manualSearch.trim() &&
+    !selectedLetter &&
+    !christmasOnly &&
+    !selectedCategory &&
+    !chordsOnly &&
+    sortMode === 'latest';
+  const viewAllGateActive = isDefaultView && !showAllSongs;
 
   const visibleSongs = filteredSongs.slice(0, visibleCount);
   const hasMoreSongs = visibleCount < filteredSongs.length;
 
   // Load the next page as the end of the list scrolls into view.
+  // Behind the gate, scrolling must not load beyond the first 10.
   useEffect(() => {
     const sentinel = loadMoreRef.current;
-    if (!sentinel || !hasMoreSongs) return;
+    if (!sentinel || !hasMoreSongs || viewAllGateActive) return;
     const observer = new IntersectionObserver(
       (entries) => {
         if (entries.some((entry) => entry.isIntersecting)) {
@@ -459,7 +476,7 @@ export default function SongsLibraryClient({
     );
     observer.observe(sentinel);
     return () => observer.disconnect();
-  }, [hasMoreSongs, visibleCount]);
+  }, [hasMoreSongs, visibleCount, viewAllGateActive]);
 
   // Load cached songs first, then refresh from Supabase.
   useEffect(() => {
@@ -1135,12 +1152,29 @@ export default function SongsLibraryClient({
                 );
               })}
             </ol>
-            {hasMoreSongs && (
-              <div ref={loadMoreRef} className="py-8 text-center">
-                <p className="font-serif text-sm text-[#8A7A68] italic">
-                  {isTelugu ? 'మరిన్ని పాటలు లోడ్ అవుతున్నాయి...' : 'Loading more songs...'}
-                </p>
+            {viewAllGateActive && hasMoreSongs ? (
+              <div className="py-8 text-center">
+                <button
+                  type="button"
+                  onClick={() => setShowAllSongs(true)}
+                  className="min-h-[48px] border border-[#2E1537] bg-[#2E1537] px-8 py-3 font-serif text-base font-bold text-[#FAF6EE] hover:bg-[#6B2D4F] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#A87F35]"
+                >
+                  {isTelugu ? 'అన్ని పాటలు చూడండి' : 'View all songs'}
+                  <span className="mt-0.5 block text-[11px] font-semibold tracking-[0.14em] text-[#D4AF37] uppercase">
+                    {isTelugu
+                      ? `View all songs · ${filteredSongs.length} పాటలు`
+                      : `${filteredSongs.length} songs`}
+                  </span>
+                </button>
               </div>
+            ) : (
+              hasMoreSongs && (
+                <div ref={loadMoreRef} className="py-8 text-center">
+                  <p className="font-serif text-sm text-[#8A7A68] italic">
+                    {isTelugu ? 'మరిన్ని పాటలు లోడ్ అవుతున్నాయి...' : 'Loading more songs...'}
+                  </p>
+                </div>
+              )
             )}
             </>
           ) : (

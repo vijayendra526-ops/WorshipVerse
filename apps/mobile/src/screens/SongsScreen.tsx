@@ -91,6 +91,8 @@ export default function SongsScreen({ language = 'te', initialSearch = '', onBac
   const [menuOpen, setMenuOpen] = useState(false);
   const [requestVersion, setRequestVersion] = useState(0);
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
+  // Default view stops at the first 10 newest until "View all songs".
+  const [showAllSongs, setShowAllSongs] = useState(false);
   const scrollRef = useRef<ScrollViewInstance | null>(null);
   const songListY = useRef(0);
   const verse = useMemo(() => verseOfTheDay(), []);
@@ -175,7 +177,12 @@ export default function SongsScreen({ language = 'te', initialSearch = '', onBac
   // Any search/filter/sort change starts again from the first page.
   useEffect(() => {
     setVisibleCount(PAGE_SIZE);
+    setShowAllSongs(false);
   }, [search, category, chordsOnly, letter, sort, activeLanguage]);
+
+  const isDefaultView =
+    !search.trim() && category === 'All' && !chordsOnly && !letter && sort === 'latest';
+  const viewAllGateActive = isDefaultView && !showAllSongs;
 
   const visibleSongs = filtered.slice(0, visibleCount);
   const hasMoreSongs = visibleCount < filtered.length;
@@ -210,7 +217,7 @@ export default function SongsScreen({ language = 'te', initialSearch = '', onBac
         scrollEventThrottle={200}
         onScroll={(event) => {
           const { contentOffset, contentSize, layoutMeasurement } = event.nativeEvent;
-          if (hasMoreSongs &&
+          if (hasMoreSongs && !viewAllGateActive &&
               contentOffset.y + layoutMeasurement.height >= contentSize.height - 600) {
             setVisibleCount((count) => count + PAGE_SIZE);
           }
@@ -371,11 +378,23 @@ export default function SongsScreen({ language = 'te', initialSearch = '', onBac
           </View>
         )}
 
-        {!loading && !error && hasMoreSongs && (
+        {!loading && !error && viewAllGateActive && hasMoreSongs ? (
+          <TouchableOpacity style={styles.viewAllBtn} activeOpacity={0.85}
+            accessibilityRole="button"
+            accessibilityLabel={isTe ? 'అన్ని పాటలు చూడండి' : 'View all songs'}
+            onPress={() => setShowAllSongs(true)}>
+            <Text style={styles.viewAllText}>
+              {isTe ? 'అన్ని పాటలు చూడండి' : 'View all songs'}
+            </Text>
+            <Text style={styles.viewAllSub}>
+              {isTe ? `VIEW ALL SONGS · ${filtered.length} పాటలు` : `${filtered.length} SONGS`}
+            </Text>
+          </TouchableOpacity>
+        ) : !loading && !error && hasMoreSongs ? (
           <Text style={styles.loadingMore}>
             {isTe ? 'మరిన్ని పాటలు లోడ్ అవుతున్నాయి...' : 'Loading more songs...'}
           </Text>
-        )}
+        ) : null}
 
         <View style={styles.footer}>
           <Text style={styles.footerBrand}>WorshipVerse</Text>
@@ -494,6 +513,12 @@ const styles = StyleSheet.create({
   skeletonIcon: { width: 36, height: 36, backgroundColor: theme.border },
   skeletonLine: { height: 13, backgroundColor: theme.border, marginTop: 12 },
   loadingMore: { textAlign: 'center', color: theme.muted, fontSize: 13, marginTop: 20 },
+  viewAllBtn: {
+    alignSelf: 'center', backgroundColor: theme.plum, marginTop: 24,
+    paddingHorizontal: 32, paddingVertical: 14, alignItems: 'center', minHeight: 48,
+  },
+  viewAllText: { fontFamily: theme.serif, fontSize: 16, fontWeight: '700', color: theme.ivory },
+  viewAllSub: { fontSize: 10, letterSpacing: 1.5, color: theme.gold, marginTop: 3, fontWeight: '700' },
   footer: { alignItems: 'center', marginTop: 36 },
   footerBrand: { fontFamily: theme.serif, fontSize: 18, color: theme.plum, fontWeight: '700' },
   footerSub: { fontSize: 9, letterSpacing: 2, color: theme.gold, marginTop: 4 },
