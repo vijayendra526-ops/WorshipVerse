@@ -1130,7 +1130,7 @@ export default function SongsLibraryClient({
                     type="button"
                     onClick={() => setSortMode(option.mode)}
                     aria-pressed={sortMode === option.mode}
-                    className={`min-h-[40px] font-serif text-base ${
+                    className={`min-h-[44px] min-w-[44px] px-1.5 font-serif text-base ${
                       sortMode === option.mode
                         ? 'font-bold text-[#2E1537] underline decoration-[#A87F35] decoration-2 underline-offset-6'
                         : 'text-[#8A7A68] hover:text-[#2E1537]'

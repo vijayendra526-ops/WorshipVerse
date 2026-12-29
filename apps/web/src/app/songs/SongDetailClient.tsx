@@ -560,7 +560,7 @@ export default function SongDetailClient({ id }: Props) {
   return (
     <main className="min-h-screen bg-[#FAF6EE] text-[#2E1537]">
       {/* Masthead */}
-      <header className="sticky top-0 z-30 border-b border-[#DDD2BE]/70 bg-[#FAF6EE]/90 backdrop-blur-md">
+      <header className="wv-header sticky top-0 z-30 backdrop-blur-md">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-5 py-3.5 sm:px-8">
           <Link
             href={`/songs?language=${song.language}`}
@@ -575,7 +575,7 @@ export default function SongDetailClient({ id }: Props) {
             className={`shrink-0 text-right font-serif text-xl font-bold tracking-tight ${focusClass}`}
           >
             WorshipVerse
-            <span className="mt-0.5 block font-sans text-[9px] font-medium tracking-[0.28em] text-[#A87F35] uppercase">
+            <span className="mt-0.5 block font-sans text-[9px] font-medium tracking-[0.28em] text-[#8A6524] uppercase">
               Sharon A.G. Church
             </span>
           </Link>
