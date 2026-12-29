@@ -73,6 +73,16 @@ function matches(song: Song, terms: string[]): boolean {
   return terms.some((t) => hay.includes(t));
 }
 
+// Monogram for song-card icon blocks: first letter (or digit) of the
+// title, skipping leading spaces, quotes and brackets.
+function monogramLetter(title: string): string {
+  const cleaned = title
+    .normalize('NFC')
+    .replace(/^[\s"'“”‘’«»()[\]{}<>|/\\\-–—:;,.!?]+/u, '');
+  const match = cleaned.match(/[\p{L}\p{N}]/u);
+  return match ? match[0].toUpperCase() : '♪';
+}
+
 const CATEGORIES = ['All', 'Christmas', 'Praise', 'Worship'];
 
 // Songs shown at first, and added each time the reader scrolls
@@ -351,7 +361,7 @@ export default function SongsScreen({ language = 'te', initialSearch = '', onBac
                 <TouchableOpacity key={song.id} style={styles.trendCard} activeOpacity={0.8}
                   accessibilityRole="button" accessibilityLabel={song.title}
                   onPress={() => { Keyboard.dismiss(); setSelectedSong(song); }}>
-                  <View style={styles.songIcon}><Text style={styles.songIconText}>♪</Text></View>
+                  <View style={styles.songIcon}><Text style={styles.songIconText}>{monogramLetter(song.title)}</Text></View>
                   <Text style={styles.songTitle} numberOfLines={2}>{song.title}</Text>
                   <Text style={styles.newPill}>NEW</Text>
                 </TouchableOpacity>
@@ -481,7 +491,8 @@ export default function SongsScreen({ language = 'te', initialSearch = '', onBac
                 <TouchableOpacity key={song.id} style={styles.songCard} activeOpacity={0.8}
                   accessibilityRole="button" accessibilityLabel={song.title}
                   onPress={() => { Keyboard.dismiss(); setSelectedSong(song); }}>
-                  <View style={styles.songIcon}><Text style={styles.songIconText}>♪</Text></View>
+                  <View style={styles.songIcon}><Text style={styles.songIconText}>{monogramLetter(song.title)}</Text></View>
+                  <View style={styles.songCardBody}>
                   <Text style={styles.songTitle} numberOfLines={2}>{song.title}</Text>
                   {!!artistLine && (
                     <Text style={styles.songSub} numberOfLines={1}>{artistLine}</Text>
@@ -492,6 +503,7 @@ export default function SongsScreen({ language = 'te', initialSearch = '', onBac
                     {!!song.category && (
                       <Text style={styles.songMeta} numberOfLines={1}>{song.category.toUpperCase()}</Text>
                     )}
+                  </View>
                   </View>
                 </TouchableOpacity>
               );
@@ -615,22 +627,23 @@ function makeStyles(t: Palette) {
   retry: { borderWidth: 1, borderColor: t.plum, paddingHorizontal: 18, paddingVertical: 9 },
   retryText: { color: t.plum, fontWeight: '700' },
   emptyTitle: { fontFamily: t.serif, fontSize: 18, color: t.plum },
-  songGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 14 },
+  songGrid: { flexDirection: 'column', gap: 10, marginTop: 14 },
   songCard: {
-    width: '48.5%', borderWidth: 1, borderColor: t.border,
-    backgroundColor: t.white, padding: 12, minHeight: 158,
+    width: '100%', flexDirection: 'row', gap: 12, borderWidth: 1,
+    borderColor: t.border, backgroundColor: t.white, padding: 12,
   },
+  songCardBody: { flex: 1, minWidth: 0 },
   songIcon: {
     width: 36, height: 36, backgroundColor: t.plum,
     alignItems: 'center', justifyContent: 'center',
   },
-  songIconText: { fontFamily: t.serif, fontSize: 18, color: t.gold },
+  songIconText: { fontFamily: t.serif, fontSize: 18, fontWeight: '700', color: t.gold },
   songTitle: {
     fontFamily: t.serif, fontSize: 15, color: t.ink,
-    lineHeight: 20, fontWeight: '700', marginTop: 10, minHeight: 40,
+    lineHeight: 20, fontWeight: '700',
   },
   songSub: { fontSize: 11, color: t.muted, marginTop: 4, textTransform: 'uppercase', letterSpacing: 0.5 },
-  cardFooter: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 6, marginTop: 'auto', paddingTop: 12 },
+  cardFooter: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 6, paddingTop: 8 },
   langPill: {
     fontSize: 8, letterSpacing: 1.2, color: t.plum, fontWeight: '700',
     borderWidth: 1, borderColor: t.border, paddingHorizontal: 5, paddingVertical: 2,

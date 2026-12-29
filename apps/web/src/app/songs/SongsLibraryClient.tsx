@@ -54,6 +54,17 @@ function firstLetter(title: string) {
   return [...trimmed][0].toUpperCase();
 }
 
+// Monogram for song-card icon blocks: first letter (or digit) of the
+// title, skipping leading spaces, quotes and brackets. Telugu titles
+// show their Telugu letter; falls back to a music note.
+function monogramLetter(title: string) {
+  const cleaned = title
+    .normalize('NFC')
+    .replace(/^[\s"'“”‘’«»()[\]{}<>|/\\\-–—:;,.!?]+/u, '');
+  const match = cleaned.match(/[\p{L}\p{N}]/u);
+  return match ? match[0].toUpperCase() : '♪';
+}
+
 // Roman (transliterated) title for display, e.g. చుక్క పుట్టింది ->
 // "Chukka Puttindi". Empty for titles already in Roman script.
 function romanTitle(title: string) {
@@ -953,9 +964,9 @@ export default function SongsLibraryClient({
                 >
                   <span
                     aria-hidden="true"
-                    className="flex h-9 w-9 items-center justify-center bg-[#2E1537] font-serif text-lg text-[#D4AF37]"
+                    className="flex h-9 w-9 items-center justify-center bg-[#2E1537] font-serif text-lg font-bold text-[#D4AF37]"
                   >
-                    ♪
+                    {monogramLetter(song.title)}
                   </span>
                   <Link
                     href={`/songs/${song.id}`}
@@ -1232,7 +1243,7 @@ export default function SongsLibraryClient({
               <span className="sr-only">Loading songs...</span>
               <div
                 aria-hidden="true"
-                className="grid grid-cols-2 gap-2.5 sm:gap-4 lg:grid-cols-3"
+                className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3"
               >
                 {Array.from({ length: 10 }).map((_, index) => (
                   <div
@@ -1254,7 +1265,7 @@ export default function SongsLibraryClient({
             </div>
           ) : filteredSongs.length > 0 ? (
             <>
-            <ol className="grid grid-cols-2 gap-2.5 sm:gap-4 lg:grid-cols-3">
+            <ol className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
               {visibleSongs.map((song, index) => {
                 const artistLine = isGenericArtist(song.artist)
                   ? romanTitle(song.title) || song.artist || 'WorshipVerse'
@@ -1262,15 +1273,15 @@ export default function SongsLibraryClient({
                 return (
                 <li
                   key={song.id}
-                  className="wv-card flex min-w-0 flex-col border border-[#DDD2BE] bg-[#FFFDF8] p-3 [contain-intrinsic-size:auto_168px] [content-visibility:auto] hover:border-[#2E1537] sm:p-4"
+                  className="wv-card flex min-w-0 gap-3 border border-[#DDD2BE] bg-[#FFFDF8] p-3 [contain-intrinsic-size:auto_96px] [content-visibility:auto] hover:border-[#2E1537] sm:flex-col sm:gap-0 sm:p-4 sm:[contain-intrinsic-size:auto_168px]"
                   style={{ animationDelay: `${(index % PAGE_SIZE) * 40}ms` }}
                 >
-                  <div className="flex items-start justify-between gap-2">
+                  <div className="flex shrink-0 flex-col items-center gap-1.5 sm:flex-row sm:items-start sm:justify-between sm:gap-2">
                     <span
                       aria-hidden="true"
-                      className="flex h-9 w-9 shrink-0 items-center justify-center bg-[#2E1537] font-serif text-lg text-[#D4AF37] sm:h-10 sm:w-10"
+                      className="flex h-9 w-9 shrink-0 items-center justify-center bg-[#2E1537] font-serif text-lg font-bold text-[#D4AF37] sm:h-10 sm:w-10"
                     >
-                      ♪
+                      {monogramLetter(song.title)}
                     </span>
                     <span className="flex shrink-0 items-center gap-1.5">
                       <span className="hidden font-serif text-xs text-[#A87F35] italic tabular-nums sm:inline">
@@ -1281,9 +1292,9 @@ export default function SongsLibraryClient({
                   </div>
                   <Link
                     href={`/songs/${song.id}`}
-                    className="group mt-3 flex min-w-0 flex-1 flex-col focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#A87F35]"
+                    className="group flex min-w-0 flex-1 flex-col focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#A87F35] sm:mt-3"
                   >
-                    <span className="line-clamp-2 min-h-[2.6em] font-serif text-[15px] leading-snug font-bold break-words group-hover:text-[#6B2D4F] group-hover:underline group-hover:underline-offset-4 sm:text-lg">
+                    <span className="line-clamp-2 font-serif text-base leading-snug font-bold break-words group-hover:text-[#6B2D4F] group-hover:underline group-hover:underline-offset-4 sm:min-h-[2.6em] sm:text-lg">
                       {song.title}
                     </span>
                     <span className="mt-1 block truncate text-[11px] tracking-[0.06em] text-[#8A7A68] uppercase sm:text-xs">
