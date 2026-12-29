@@ -748,11 +748,11 @@ export default function SongsLibraryClient({
   return (
     <main className="min-h-screen bg-[#FAF6EE] text-[#2E1537]">
       {/* Masthead */}
-      <header className="sticky top-0 z-30 border-b border-[#DDD2BE]/70 bg-[#FAF6EE]/90 backdrop-blur-md">
+      <header className="wv-header sticky top-0 z-30 backdrop-blur-md">
         <div className="mx-auto flex max-w-5xl items-start justify-between gap-4 px-5 py-3.5 sm:px-8">
           <Link href="/" className="font-serif text-xl font-bold tracking-tight">
             WorshipVerse
-            <span className="mt-0.5 block text-[9px] font-sans font-medium tracking-[0.28em] text-[#A87F35] uppercase">
+            <span className="mt-0.5 block text-[9px] font-sans font-medium tracking-[0.28em] text-[#8A6524] uppercase">
               Sharon A.G. Church
             </span>
           </Link>

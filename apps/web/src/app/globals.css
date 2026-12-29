@@ -330,3 +330,16 @@ input {
 .wv-category:active { transform: scale(.97); }
 @media (hover:hover){ .wv-category:hover{ transform: translateY(-3px); box-shadow:0 14px 30px rgba(36,16,63,.28);} }
 @media (prefers-reduced-motion: reduce){ .wv-card:active,.wv-press:active,.wv-category:active{transform:none} }
+
+/* ---- Header: theme-consistent in both modes (2026-12-29 fix) ----
+   Opacity-variant Tailwind classes (bg-[#FAF6EE]/90) were not matched
+   by the dark overrides above, leaving a cream header in dark mode. */
+.wv-header {
+  background: rgba(250, 246, 238, 0.9);
+  border-bottom: 1px solid rgba(221, 210, 190, 0.7);
+}
+[data-theme="dark"] .wv-header {
+  background: rgba(24, 14, 33, 0.92);
+  border-bottom-color: rgba(61, 42, 82, 0.85);
+}
+[data-theme="dark"] [class~="text-[#8A6524]"] { color: #D8B66C; }
