@@ -11,3 +11,19 @@ export const theme = {
   white: '#FFFFFF',
   serif: 'serif',
 } as const;
+
+// Dark editorial palette: deep plum ground, ivory text, gold kept.
+export const darkTheme = {
+  ivory: '#180E21',
+  plum: '#4A2A63',
+  deepPlum: '#120A1A',
+  gold: '#D8B66C',
+  goldLight: '#D8B66C',
+  ink: '#F3EAD8',
+  muted: '#B3A1BE',
+  border: '#3D2A52',
+  white: '#241631',
+  serif: 'serif',
+} as const;
+
+export type Palette = { [K in keyof typeof theme]: string };

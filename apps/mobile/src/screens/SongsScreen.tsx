@@ -1,15 +1,17 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   View, Text, ScrollView, StyleSheet, TouchableOpacity, TextInput,
-  Keyboard, ActivityIndicator, Alert, Modal,
+  Keyboard, ActivityIndicator, Alert, Modal, Animated, AccessibilityInfo,
+  useColorScheme,
   type ScrollViewInstance,
 } from 'react-native';
+import * as SecureStore from 'expo-secure-store';
 import {
   ExpoSpeechRecognitionModule, useSpeechRecognitionEvent,
 } from 'expo-speech-recognition';
 import Sanscript from '@indic-transliteration/sanscript';
 import { getOfflineSongs, syncOfflineSongs } from '../lib/offlineSongs';
-import { theme } from '../lib/theme';
+import { theme, darkTheme, type Palette } from '../lib/theme';
 import { verseOfTheDay } from '../lib/verses';
 import SongDetailsScreen from './SongDetailsScreen';
 
@@ -35,6 +37,8 @@ type Props = {
   initialSearch?: string;
   onBack?: () => void;
   menuItems?: { label: string; onPress: () => void }[];
+  // Increment to focus the search box (bottom-nav Search).
+  focusSearchSignal?: number;
 };
 
 function normalize(value: string): string {
@@ -75,7 +79,7 @@ const CATEGORIES = ['All', 'Christmas', 'Praise', 'Worship'];
 // near the end of the list.
 const PAGE_SIZE = 10;
 
-export default function SongsScreen({ language = 'te', initialSearch = '', onBack, menuItems }: Props) {
+export default function SongsScreen({ language = 'te', initialSearch = '', onBack, menuItems, focusSearchSignal = 0 }: Props) {
   const [activeLanguage, setActiveLanguage] = useState<Language>(language);
   const [songs, setSongs] = useState<Song[]>([]);
   const [search, setSearch] = useState(initialSearch);
@@ -86,6 +90,7 @@ export default function SongsScreen({ language = 'te', initialSearch = '', onBac
   const [isListening, setIsListening] = useState(false);
   const [sort, setSort] = useState<'latest' | 'az'>('latest');
   const [category, setCategory] = useState('All');
+  const [artist, setArtist] = useState<string | null>(null);
   const [chordsOnly, setChordsOnly] = useState(false);
   const [letter, setLetter] = useState<string | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -96,6 +101,40 @@ export default function SongsScreen({ language = 'te', initialSearch = '', onBac
   const scrollRef = useRef<ScrollViewInstance | null>(null);
   const songListY = useRef(0);
   const verse = useMemo(() => verseOfTheDay(), []);
+  const systemScheme = useColorScheme();
+  const [dark, setDark] = useState(systemScheme === 'dark');
+  useEffect(() => {
+    SecureStore.getItemAsync('wv-theme')
+      .then((saved) => {
+        if (saved === 'dark' || saved === 'light') setDark(saved === 'dark');
+      })
+      .catch(() => {});
+  }, []);
+  const palette: Palette = dark ? darkTheme : theme;
+  const styles = useMemo(() => makeStyles(palette), [palette]);
+  const searchInputRef = useRef<{ focus: () => void } | null>(null);
+  useEffect(() => {
+    if (focusSearchSignal > 0) {
+      scrollRef.current?.scrollTo({ y: 0, animated: true });
+      const t = setTimeout(() => searchInputRef.current?.focus(), 350);
+      return () => clearTimeout(t);
+    }
+  }, [focusSearchSignal]);
+  // Subtle section fade-in, skipped with reduced motion.
+  const fade = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    let cancelled = false;
+    AccessibilityInfo.isReduceMotionEnabled()
+      .then((reduced) => {
+        if (cancelled) return;
+        if (reduced) { fade.setValue(1); return; }
+        Animated.timing(fade, {
+          toValue: 1, duration: 450, useNativeDriver: true,
+        }).start();
+      })
+      .catch(() => fade.setValue(1));
+    return () => { cancelled = true; };
+  }, [fade]);
   const isTe = activeLanguage === 'te';
 
   useSpeechRecognitionEvent('result', (event) => {
@@ -163,25 +202,49 @@ export default function SongsScreen({ language = 'te', initialSearch = '', onBac
 
   const hasChords = useMemo(() => songs.some((s) => !!s.chords), [songs]);
 
+  // Trending: no view counts exist, so newest additions (30 days).
+  const trending = useMemo(() => {
+    const byNewest = [...songs].sort(
+      (a, b) => (b.created_at ?? '').localeCompare(a.created_at ?? ''));
+    const recent = byNewest.filter(
+      (s) => !!s.created_at &&
+        Date.now() - new Date(s.created_at).getTime() < 30 * 86400000);
+    return (recent.length >= 6 ? recent : byNewest).slice(0, 12);
+  }, [songs]);
+
+  const artists = useMemo(() => {
+    const counts = new Map<string, number>();
+    songs.forEach((s) => {
+      const name = s.artist?.trim();
+      if (!name || /^(worship\s?verse|sharon a\.?g\.? church)$/i.test(name)) return;
+      counts.set(name, (counts.get(name) ?? 0) + 1);
+    });
+    return [...counts.entries()]
+      .map(([name, count]) => ({ name, count }))
+      .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name))
+      .slice(0, 12);
+  }, [songs]);
+
   const filtered = useMemo(() => {
     let list = songs;
     if (search.trim()) list = list.filter((s) => matches(s, terms));
     if (category !== 'All') list = list.filter((s) => s.category === category);
+    if (artist) list = list.filter((s) => s.artist?.trim() === artist);
     if (chordsOnly) list = list.filter((s) => !!s.chords);
     if (letter) list = list.filter((s) => s.title.trim()[0]?.toUpperCase() === letter);
     return [...list].sort((a, b) => sort === 'az'
       ? a.title.localeCompare(b.title)
       : (b.created_at ?? '').localeCompare(a.created_at ?? ''));
-  }, [songs, search, terms, category, chordsOnly, letter, sort]);
+  }, [songs, search, terms, category, artist, chordsOnly, letter, sort]);
 
   // Any search/filter/sort change starts again from the first page.
   useEffect(() => {
     setVisibleCount(PAGE_SIZE);
     setShowAllSongs(false);
-  }, [search, category, chordsOnly, letter, sort, activeLanguage]);
+  }, [search, category, artist, chordsOnly, letter, sort, activeLanguage]);
 
   const isDefaultView =
-    !search.trim() && category === 'All' && !chordsOnly && !letter && sort === 'latest';
+    !search.trim() && category === 'All' && !artist && !chordsOnly && !letter && sort === 'latest';
   const viewAllGateActive = isDefaultView && !showAllSongs;
 
   const visibleSongs = filtered.slice(0, visibleCount);
@@ -224,9 +287,10 @@ export default function SongsScreen({ language = 'te', initialSearch = '', onBac
         }}>
         <View style={styles.searchRow}>
           <TextInput
+            ref={(instance) => { searchInputRef.current = instance; }}
             style={styles.searchInput}
             placeholder={isTe ? 'పాట పేరు వెతకండి...' : 'Search songs by title...'}
-            placeholderTextColor={theme.muted}
+            placeholderTextColor={palette.muted}
             value={search}
             onChangeText={(v) => { setSearch(v); setSuggestOpen(true); }}
             onFocus={() => setSuggestOpen(true)}
@@ -275,6 +339,63 @@ export default function SongsScreen({ language = 'te', initialSearch = '', onBac
           <Text style={styles.verseEn}>{verse.text}</Text>
           <Text style={styles.verseRef}>{verse.reference}</Text>
         </View>
+
+        {!loading && isDefaultView && trending.length > 0 && (
+          <Animated.View style={{ opacity: fade }}>
+            <View style={styles.sectionHead}>
+              <Text style={styles.smallCaps}>{isTe ? 'ట్రెండింగ్ పాటలు' : 'TRENDING SONGS'}</Text>
+              <Text style={styles.sectionSub}>{isTe ? 'కొత్తగా చేరినవి' : 'Newest additions'}</Text>
+            </View>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.chipScroll}>
+              {trending.map((song) => (
+                <TouchableOpacity key={song.id} style={styles.trendCard} activeOpacity={0.8}
+                  accessibilityRole="button" accessibilityLabel={song.title}
+                  onPress={() => { Keyboard.dismiss(); setSelectedSong(song); }}>
+                  <View style={styles.songIcon}><Text style={styles.songIconText}>♪</Text></View>
+                  <Text style={styles.songTitle} numberOfLines={2}>{song.title}</Text>
+                  <Text style={styles.newPill}>NEW</Text>
+                </TouchableOpacity>
+              ))}
+            </ScrollView>
+          </Animated.View>
+        )}
+
+        {!loading && isDefaultView && artists.length > 0 && (
+          <Animated.View style={{ opacity: fade }}>
+            <View style={styles.sectionHead}>
+              <Text style={styles.smallCaps}>{isTe ? 'గాయకులు' : 'ARTISTS'}</Text>
+            </View>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.chipScroll}>
+              {artists.map((a) => (
+                <TouchableOpacity key={a.name} style={styles.artistCard} activeOpacity={0.8}
+                  accessibilityRole="button" accessibilityLabel={a.name}
+                  onPress={() => {
+                    setArtist(a.name);
+                    scrollRef.current?.scrollTo({ y: songListY.current, animated: true });
+                  }}>
+                  <View style={styles.artistAvatar}>
+                    <Text style={styles.artistInitial}>{a.name.trim().charAt(0).toUpperCase()}</Text>
+                  </View>
+                  <Text style={styles.artistName} numberOfLines={1}>{a.name}</Text>
+                  <Text style={styles.artistCount}>
+                    {a.count} {isTe ? 'పాటలు' : a.count === 1 ? 'SONG' : 'SONGS'}
+                  </Text>
+                </TouchableOpacity>
+              ))}
+            </ScrollView>
+          </Animated.View>
+        )}
+
+        {!!artist && (
+          <View style={styles.artistFilterRow}>
+            <Text style={styles.artistFilterText}>
+              {isTe ? 'గాయకుడు: ' : 'Artist: '}{artist} · {filtered.length}
+            </Text>
+            <TouchableOpacity style={styles.chip} onPress={() => setArtist(null)}>
+              <Text style={styles.chipText}>{isTe ? 'తొలగించండి' : 'Clear'} ×</Text>
+            </TouchableOpacity>
+          </View>
+        )}
 
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.chipScroll}>
           {CATEGORIES.map((c) => (
@@ -330,7 +451,7 @@ export default function SongsScreen({ language = 'te', initialSearch = '', onBac
               ))}
             </View>
             <View style={styles.status}>
-              <ActivityIndicator size="large" color={theme.plum} />
+              <ActivityIndicator size="large" color={palette.gold} />
               <Text style={styles.statusText}>{isTe ? 'పాటలు లోడ్ అవుతున్నాయి...' : 'Loading songs...'}</Text>
             </View>
           </View>
@@ -408,6 +529,16 @@ export default function SongsScreen({ language = 'te', initialSearch = '', onBac
           onPress={() => setMenuOpen(false)}>
           <View style={styles.menuSheet}>
             <Text style={styles.smallCaps}>MENU</Text>
+            <TouchableOpacity style={styles.menuRow}
+              accessibilityRole="button"
+              accessibilityLabel={dark ? 'Switch to light mode' : 'Switch to dark mode'}
+              onPress={() => {
+                const next = !dark;
+                setDark(next);
+                SecureStore.setItemAsync('wv-theme', next ? 'dark' : 'light').catch(() => {});
+              }}>
+              <Text style={styles.menuLabel}>{dark ? '☀  Light mode' : '☾  Dark mode'}</Text>
+            </TouchableOpacity>
             {(menuItems ?? []).map((item) => (
               <TouchableOpacity key={item.label} style={styles.menuRow}
                 onPress={() => { setMenuOpen(false); item.onPress(); }}>
@@ -421,113 +552,139 @@ export default function SongsScreen({ language = 'te', initialSearch = '', onBac
   );
 }
 
-const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: theme.ivory },
+function makeStyles(t: Palette) {
+  return StyleSheet.create({
+  screen: { flex: 1, backgroundColor: t.ivory },
   header: {
     paddingTop: 48, paddingBottom: 14, paddingHorizontal: 20,
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
   },
   headerSpacer: { width: 28 },
-  headerAction: { color: theme.plum, fontSize: 22, width: 28, textAlign: 'center' },
+  headerAction: { color: t.plum, fontSize: 22, width: 28, textAlign: 'center' },
   brand: { alignItems: 'center' },
-  brandName: { fontFamily: theme.serif, fontSize: 24, fontWeight: '700', color: theme.plum },
+  brandName: { fontFamily: t.serif, fontSize: 24, fontWeight: '700', color: t.plum },
   brandSub: {
-    fontFamily: 'serif', fontSize: 9, letterSpacing: 2, color: theme.gold, marginTop: 2 },
-  goldRule: { height: 2, backgroundColor: theme.gold, marginHorizontal: 20 },
-  content: { paddingHorizontal: 20, paddingTop: 16, paddingBottom: 32 },
+    fontFamily: 'serif', fontSize: 9, letterSpacing: 2, color: t.gold, marginTop: 2 },
+  goldRule: { height: 2, backgroundColor: t.gold, marginHorizontal: 20 },
+  content: { paddingHorizontal: 20, paddingTop: 16, paddingBottom: 110 },
   searchRow: {
     flexDirection: 'row', alignItems: 'center',
-    borderWidth: 1, borderColor: theme.border, backgroundColor: theme.white,
+    borderWidth: 1, borderColor: t.border, backgroundColor: t.white,
   },
-  searchInput: { flex: 1, paddingHorizontal: 14, paddingVertical: 12, fontSize: 16, color: theme.ink },
+  searchInput: { flex: 1, paddingHorizontal: 14, paddingVertical: 12, fontSize: 16, color: t.ink },
   clearBtn: { paddingHorizontal: 10 },
-  clearText: { color: theme.muted, fontSize: 15 },
+  clearText: { color: t.muted, fontSize: 15 },
   voiceBtn: { paddingHorizontal: 12, paddingVertical: 10 },
   voiceText: { fontSize: 17 },
-  listening: { color: theme.plum, fontSize: 13, marginTop: 8 },
-  suggestBox: { borderWidth: 1, borderTopWidth: 0, borderColor: theme.border, backgroundColor: theme.white },
-  suggestRow: { paddingHorizontal: 14, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: theme.border },
+  listening: { color: t.plum, fontSize: 13, marginTop: 8 },
+  suggestBox: { borderWidth: 1, borderTopWidth: 0, borderColor: t.border, backgroundColor: t.white },
+  suggestRow: { paddingHorizontal: 14, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: t.border },
   suggestTitle: {
-    fontFamily: 'serif', fontSize: 16, color: theme.ink },
-  suggestSub: { fontSize: 12, color: theme.muted, marginTop: 2 },
-  suggestEmpty: { padding: 14, color: theme.muted, fontSize: 14 },
-  tabs: { flexDirection: 'row', marginTop: 16, borderWidth: 1, borderColor: theme.plum },
+    fontFamily: 'serif', fontSize: 16, color: t.ink },
+  suggestSub: { fontSize: 12, color: t.muted, marginTop: 2 },
+  suggestEmpty: { padding: 14, color: t.muted, fontSize: 14 },
+  tabs: { flexDirection: 'row', marginTop: 16, borderWidth: 1, borderColor: t.plum },
   tab: { flex: 1, paddingVertical: 10, alignItems: 'center' },
-  tabActive: { backgroundColor: theme.plum },
-  tabText: { fontSize: 15, color: theme.plum, fontWeight: '600' },
-  tabTextActive: { color: theme.ivory },
+  tabActive: { backgroundColor: t.plum },
+  tabText: { fontSize: 15, color: t.plum, fontWeight: '600' },
+  tabTextActive: { color: t.ivory },
   verseBox: {
-    marginTop: 18, borderWidth: 1, borderColor: theme.border,
-    borderTopWidth: 2, borderTopColor: theme.gold,
-    backgroundColor: theme.white, padding: 16,
+    marginTop: 18, borderWidth: 1, borderColor: t.border,
+    borderTopWidth: 2, borderTopColor: t.gold,
+    backgroundColor: t.white, padding: 16,
   },
-  smallCaps: { fontSize: 10, letterSpacing: 2, color: theme.gold, fontWeight: '700' },
-  verseTe: { fontFamily: theme.serif, fontSize: 16, lineHeight: 25, color: theme.ink, marginTop: 10 },
-  verseEn: { fontFamily: theme.serif, fontSize: 14, lineHeight: 21, color: theme.muted, marginTop: 8 },
-  verseRef: { fontSize: 11, letterSpacing: 1, color: theme.plum, marginTop: 10, fontWeight: '700' },
+  smallCaps: { fontSize: 10, letterSpacing: 2, color: t.gold, fontWeight: '700' },
+  verseTe: { fontFamily: t.serif, fontSize: 16, lineHeight: 25, color: t.ink, marginTop: 10 },
+  verseEn: { fontFamily: t.serif, fontSize: 14, lineHeight: 21, color: t.muted, marginTop: 8 },
+  verseRef: { fontSize: 11, letterSpacing: 1, color: t.plum, marginTop: 10, fontWeight: '700' },
   chipScroll: { marginTop: 14 },
   chip: {
-    borderWidth: 1, borderColor: theme.border, backgroundColor: theme.white,
+    borderWidth: 1, borderColor: t.border, backgroundColor: t.white,
     paddingHorizontal: 14, paddingVertical: 7, marginRight: 8,
   },
-  chipActive: { backgroundColor: theme.plum, borderColor: theme.plum },
-  chipText: { fontSize: 13, color: theme.plum, fontWeight: '600' },
-  chipTextActive: { color: theme.ivory },
+  chipActive: { backgroundColor: t.plum, borderColor: t.plum },
+  chipText: { fontSize: 13, color: t.plum, fontWeight: '600' },
+  chipTextActive: { color: t.ivory },
   letter: {
-    borderWidth: 1, borderColor: theme.border, backgroundColor: theme.white,
+    borderWidth: 1, borderColor: t.border, backgroundColor: t.white,
     minWidth: 36, paddingVertical: 7, marginRight: 6, alignItems: 'center',
   },
   status: { alignItems: 'center', paddingVertical: 40, gap: 12 },
-  statusText: { color: theme.muted, fontSize: 14 },
+  statusText: { color: t.muted, fontSize: 14 },
   errorText: { color: '#A33B3B', fontSize: 14, textAlign: 'center' },
-  retry: { borderWidth: 1, borderColor: theme.plum, paddingHorizontal: 18, paddingVertical: 9 },
-  retryText: { color: theme.plum, fontWeight: '700' },
-  emptyTitle: { fontFamily: theme.serif, fontSize: 18, color: theme.plum },
+  retry: { borderWidth: 1, borderColor: t.plum, paddingHorizontal: 18, paddingVertical: 9 },
+  retryText: { color: t.plum, fontWeight: '700' },
+  emptyTitle: { fontFamily: t.serif, fontSize: 18, color: t.plum },
   songGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 14 },
   songCard: {
-    width: '48.5%', borderWidth: 1, borderColor: theme.border,
-    backgroundColor: theme.white, padding: 12, minHeight: 158,
+    width: '48.5%', borderWidth: 1, borderColor: t.border,
+    backgroundColor: t.white, padding: 12, minHeight: 158,
   },
   songIcon: {
-    width: 36, height: 36, backgroundColor: theme.plum,
+    width: 36, height: 36, backgroundColor: t.plum,
     alignItems: 'center', justifyContent: 'center',
   },
-  songIconText: { fontFamily: theme.serif, fontSize: 18, color: theme.gold },
+  songIconText: { fontFamily: t.serif, fontSize: 18, color: t.gold },
   songTitle: {
-    fontFamily: theme.serif, fontSize: 15, color: theme.ink,
+    fontFamily: t.serif, fontSize: 15, color: t.ink,
     lineHeight: 20, fontWeight: '700', marginTop: 10, minHeight: 40,
   },
-  songSub: { fontSize: 11, color: theme.muted, marginTop: 4, textTransform: 'uppercase', letterSpacing: 0.5 },
+  songSub: { fontSize: 11, color: t.muted, marginTop: 4, textTransform: 'uppercase', letterSpacing: 0.5 },
   cardFooter: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 6, marginTop: 'auto', paddingTop: 12 },
   langPill: {
-    fontSize: 8, letterSpacing: 1.2, color: theme.plum, fontWeight: '700',
-    borderWidth: 1, borderColor: theme.border, paddingHorizontal: 5, paddingVertical: 2,
+    fontSize: 8, letterSpacing: 1.2, color: t.plum, fontWeight: '700',
+    borderWidth: 1, borderColor: t.border, paddingHorizontal: 5, paddingVertical: 2,
     overflow: 'hidden',
   },
   newPill: {
-    fontSize: 8, letterSpacing: 1.2, color: theme.white, fontWeight: '800',
-    backgroundColor: theme.gold, paddingHorizontal: 5, paddingVertical: 3, overflow: 'hidden',
+    fontSize: 8, letterSpacing: 1.2, color: t.white, fontWeight: '800',
+    backgroundColor: t.gold, paddingHorizontal: 5, paddingVertical: 3, overflow: 'hidden',
   },
-  songMeta: { fontSize: 8, letterSpacing: 1.2, color: theme.gold, fontWeight: '700', flexShrink: 1 },
+  songMeta: { fontSize: 8, letterSpacing: 1.2, color: t.gold, fontWeight: '700', flexShrink: 1 },
   skeletonCard: { opacity: 0.65 },
-  skeletonIcon: { width: 36, height: 36, backgroundColor: theme.border },
-  skeletonLine: { height: 13, backgroundColor: theme.border, marginTop: 12 },
-  loadingMore: { textAlign: 'center', color: theme.muted, fontSize: 13, marginTop: 20 },
+  skeletonIcon: { width: 36, height: 36, backgroundColor: t.border },
+  skeletonLine: { height: 13, backgroundColor: t.border, marginTop: 12 },
+  loadingMore: { textAlign: 'center', color: t.muted, fontSize: 13, marginTop: 20 },
   viewAllBtn: {
-    alignSelf: 'center', backgroundColor: theme.plum, marginTop: 24,
+    alignSelf: 'center', backgroundColor: t.plum, marginTop: 24,
     paddingHorizontal: 32, paddingVertical: 14, alignItems: 'center', minHeight: 48,
   },
-  viewAllText: { fontFamily: theme.serif, fontSize: 16, fontWeight: '700', color: theme.ivory },
-  viewAllSub: { fontSize: 10, letterSpacing: 1.5, color: theme.gold, marginTop: 3, fontWeight: '700' },
+  viewAllText: { fontFamily: t.serif, fontSize: 16, fontWeight: '700', color: t.ivory },
+  viewAllSub: { fontSize: 10, letterSpacing: 1.5, color: t.gold, marginTop: 3, fontWeight: '700' },
   footer: { alignItems: 'center', marginTop: 36 },
-  footerBrand: { fontFamily: theme.serif, fontSize: 18, color: theme.plum, fontWeight: '700' },
-  footerSub: { fontSize: 9, letterSpacing: 2, color: theme.gold, marginTop: 4 },
+  footerBrand: { fontFamily: t.serif, fontSize: 18, color: t.plum, fontWeight: '700' },
+  footerSub: { fontSize: 9, letterSpacing: 2, color: t.gold, marginTop: 4 },
   menuBackdrop: { flex: 1, backgroundColor: 'rgba(36,16,63,0.45)', justifyContent: 'flex-start' },
   menuSheet: {
-    backgroundColor: theme.ivory, marginTop: 90, marginHorizontal: 20,
-    borderWidth: 1, borderColor: theme.border, borderTopWidth: 2, borderTopColor: theme.gold,
+    backgroundColor: t.ivory, marginTop: 90, marginHorizontal: 20,
+    borderWidth: 1, borderColor: t.border, borderTopWidth: 2, borderTopColor: t.gold,
     padding: 18,
   },
-  menuRow: { paddingVertical: 13, borderBottomWidth: 1, borderBottomColor: theme.border },
-  menuLabel: { fontSize: 16, color: theme.ink },
+  menuRow: { paddingVertical: 13, borderBottomWidth: 1, borderBottomColor: t.border },
+  menuLabel: { fontSize: 16, color: t.ink },
+  sectionHead: {
+    flexDirection: 'row', justifyContent: 'space-between',
+    alignItems: 'baseline', marginTop: 20,
+  },
+  sectionSub: { fontFamily: t.serif, fontSize: 12, color: t.muted, fontStyle: 'italic' },
+  trendCard: {
+    width: 150, borderWidth: 1, borderColor: t.border,
+    backgroundColor: t.white, padding: 12, marginRight: 10, minHeight: 132,
+  },
+  artistCard: {
+    width: 132, borderWidth: 1, borderColor: t.border,
+    backgroundColor: t.white, padding: 12, marginRight: 10,
+  },
+  artistAvatar: {
+    width: 40, height: 40, borderRadius: 20, backgroundColor: t.plum,
+    alignItems: 'center', justifyContent: 'center',
+  },
+  artistInitial: { fontFamily: t.serif, fontSize: 16, fontWeight: '700', color: t.gold },
+  artistName: { fontFamily: t.serif, fontSize: 14, fontWeight: '700', color: t.ink, marginTop: 8 },
+  artistCount: { fontSize: 9, letterSpacing: 1.2, color: t.gold, fontWeight: '700', marginTop: 3 },
+  artistFilterRow: {
+    flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 16,
+  },
+  artistFilterText: { fontFamily: t.serif, fontSize: 15, color: t.ink, flexShrink: 1 },
 });
+}

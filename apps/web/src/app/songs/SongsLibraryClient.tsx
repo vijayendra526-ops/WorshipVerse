@@ -21,6 +21,7 @@ import {
 } from '@/lib/recently-viewed';
 
 import VoiceSearchForm from './VoiceSearchForm';
+import ThemeToggle from '@/components/ThemeToggle';
 import FavouriteButton from './FavouriteButton';
 
 type Props = {
@@ -153,6 +154,7 @@ export default function SongsLibraryClient({
   const [sortMode, setSortMode] = useState<SortMode>('latest');
   const [christmasOnly, setChristmasOnly] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState('');
+  const [selectedArtist, setSelectedArtist] = useState('');
   const [chordsOnly, setChordsOnly] = useState(false);
   const [installPrompt, setInstallPrompt] =
     useState<BeforeInstallPromptEvent | null>(null);
@@ -296,6 +298,13 @@ export default function SongsLibraryClient({
     window.location.href = '/';
   }
 
+  // Bottom-nav Search lands here with ?focus=search.
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get('focus') === 'search') {
+      document.getElementById('manual-song-search')?.focus();
+    }
+  }, []);
+
   // Keep search synchronized with URL updates.
   useEffect(() => {
     setManualSearch(search);
@@ -306,6 +315,7 @@ export default function SongsLibraryClient({
     setSelectedLetter('');
     setChristmasOnly(false);
     setSelectedCategory('');
+    setSelectedArtist('');
     setChordsOnly(false);
   }, [language]);
 
@@ -403,6 +413,38 @@ export default function SongsLibraryClient({
     [songs]
   );
 
+  // Trending: no view/favourite counts exist in the schema
+  // (favourites are private per user), so this is honestly the
+  // newest additions from the last 30 days, newest first.
+  const trendingSongs = useMemo(() => {
+    const recent = songs
+      .filter((song) => isNewSong(song.created_at))
+      .sort(
+        (a, b) =>
+          (songTime(b.created_at) ?? 0) - (songTime(a.created_at) ?? 0)
+      );
+    const pool = recent.length >= 6 ? recent : [...songs].sort(
+      (a, b) =>
+        (songTime(b.created_at) ?? 0) - (songTime(a.created_at) ?? 0)
+    );
+    return pool.slice(0, 12);
+  }, [songs]);
+
+  // Artists with song counts, most songs first. Generic/empty
+  // artist values are skipped.
+  const artists = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const song of songs) {
+      const artist = song.artist?.trim();
+      if (!artist || isGenericArtist(artist)) continue;
+      counts.set(artist, (counts.get(artist) ?? 0) + 1);
+    }
+    return [...counts.entries()]
+      .map(([name, count]) => ({ name, count }))
+      .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name))
+      .slice(0, 12);
+  }, [songs]);
+
   const filteredSongs = useMemo(() => {
     let result = searchFilteredSongs;
     if (selectedLetter) {
@@ -416,6 +458,11 @@ export default function SongsLibraryClient({
     if (selectedCategory) {
       result = result.filter(
         (song) => song.category?.trim() === selectedCategory
+      );
+    }
+    if (selectedArtist) {
+      result = result.filter(
+        (song) => song.artist?.trim() === selectedArtist
       );
     }
     if (chordsOnly) {
@@ -438,14 +485,14 @@ export default function SongsLibraryClient({
       });
     }
     return sorted;
-  }, [searchFilteredSongs, selectedLetter, christmasOnly, selectedCategory, chordsOnly, sortMode, isTelugu]);
+  }, [searchFilteredSongs, selectedLetter, christmasOnly, selectedCategory, selectedArtist, chordsOnly, sortMode, isTelugu]);
 
   // Any search/filter/sort change starts again from the first page,
   // and the default view goes back behind the "View all songs" button.
   useEffect(() => {
     setVisibleCount(PAGE_SIZE);
     setShowAllSongs(false);
-  }, [manualSearch, selectedLetter, christmasOnly, selectedCategory, chordsOnly, sortMode, language]);
+  }, [manualSearch, selectedLetter, christmasOnly, selectedCategory, selectedArtist, chordsOnly, sortMode, language]);
 
   // The button gate applies only to the untouched default home view.
   // Search, category, letter and other filters show their songs directly.
@@ -454,6 +501,7 @@ export default function SongsLibraryClient({
     !selectedLetter &&
     !christmasOnly &&
     !selectedCategory &&
+    !selectedArtist &&
     !chordsOnly &&
     sortMode === 'latest';
   const viewAllGateActive = isDefaultView && !showAllSongs;
@@ -676,6 +724,8 @@ export default function SongsLibraryClient({
             </span>
           </Link>
 
+          <div className="flex shrink-0 items-start gap-2">
+            <ThemeToggle />
           {/* More menu */}
           <div ref={moreRef} className="relative shrink-0">
             <button
@@ -742,6 +792,7 @@ export default function SongsLibraryClient({
                 )}
               </nav>
             )}
+          </div>
           </div>
         </div>
       </header>
@@ -878,9 +929,114 @@ export default function SongsLibraryClient({
         </div>
 
         {/* Verse of the Day */}
-        <div className="mt-6">
+        <div className="wv-animate-in mt-6">
         <VerseOfDay />
         </div>
+
+        {/* Trending: newest additions (no view counts in schema) */}
+        {!loading && isDefaultView && trendingSongs.length > 0 && (
+          <section aria-label="Trending songs" className="wv-animate-in mt-10">
+            <div className="flex flex-wrap items-baseline justify-between gap-x-4">
+              <p className="text-[11px] font-semibold tracking-[0.22em] text-[#A87F35] uppercase">
+                {isTelugu ? 'ట్రెండింగ్ పాటలు' : 'Trending songs'}
+              </p>
+              <p className="font-serif text-sm text-[#8A7A68] italic">
+                {isTelugu ? 'కొత్తగా చేరిన పాటలు' : 'Newest additions'}
+              </p>
+            </div>
+            <ol className="wv-no-scrollbar -mx-5 mt-3 flex snap-x gap-2.5 overflow-x-auto px-5 pb-1 sm:-mx-8 sm:gap-4 sm:px-8">
+              {trendingSongs.map((song, index) => (
+                <li
+                  key={song.id}
+                  className="wv-card w-40 shrink-0 snap-start border border-[#DDD2BE] bg-[#FFFDF8] p-3 hover:border-[#2E1537] sm:w-52 sm:p-4"
+                  style={{ animationDelay: `${Math.min(index, 9) * 40}ms` }}
+                >
+                  <span
+                    aria-hidden="true"
+                    className="flex h-9 w-9 items-center justify-center bg-[#2E1537] font-serif text-lg text-[#D4AF37]"
+                  >
+                    ♪
+                  </span>
+                  <Link
+                    href={`/songs/${song.id}`}
+                    className="group mt-3 block focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#A87F35]"
+                  >
+                    <span className="line-clamp-2 min-h-[2.6em] font-serif text-[15px] leading-snug font-bold break-words group-hover:text-[#6B2D4F] group-hover:underline group-hover:underline-offset-4 sm:text-base">
+                      {song.title}
+                    </span>
+                    <span className="mt-1 block truncate text-[11px] tracking-[0.06em] text-[#8A7A68] uppercase">
+                      {isGenericArtist(song.artist)
+                        ? romanTitle(song.title) || 'WorshipVerse'
+                        : song.artist}
+                    </span>
+                    <span className="mt-3 inline-block bg-[#A87F35] px-1.5 py-0.5 text-[9px] font-semibold tracking-[0.14em] text-[#FFFDF8] uppercase">
+                      New
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ol>
+          </section>
+        )}
+
+        {/* Artists */}
+        {!loading && isDefaultView && artists.length > 0 && (
+          <section aria-label="Artists" className="wv-animate-in mt-8">
+            <p className="text-[11px] font-semibold tracking-[0.22em] text-[#A87F35] uppercase">
+              {isTelugu ? 'గాయకులు' : 'Artists'}
+            </p>
+            <div className="wv-no-scrollbar -mx-5 mt-3 flex snap-x gap-2.5 overflow-x-auto px-5 pb-1 sm:-mx-8 sm:gap-4 sm:px-8">
+              {artists.map((artist, index) => (
+                <button
+                  key={artist.name}
+                  type="button"
+                  onClick={() => {
+                    setSelectedArtist(artist.name);
+                    requestAnimationFrame(() =>
+                      songListRef.current?.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start',
+                      })
+                    );
+                  }}
+                  className="wv-card w-36 shrink-0 snap-start border border-[#C9B995] bg-[#FFFDF8] p-3 text-left hover:border-[#2E1537] sm:w-44 sm:p-4"
+                  style={{ animationDelay: `${Math.min(index, 9) * 40}ms` }}
+                >
+                  <span
+                    aria-hidden="true"
+                    className="flex h-10 w-10 items-center justify-center rounded-full bg-[#2E1537] font-serif text-base font-bold text-[#D4AF37]"
+                  >
+                    {artist.name.trim().charAt(0).toUpperCase()}
+                  </span>
+                  <span className="mt-2.5 block truncate font-serif text-base font-bold">
+                    {artist.name}
+                  </span>
+                  <span className="mt-0.5 block text-[11px] font-semibold tracking-[0.14em] text-[#A87F35] uppercase">
+                    {artist.count} {isTelugu ? 'పాటలు' : artist.count === 1 ? 'song' : 'songs'}
+                  </span>
+                </button>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* Active artist filter */}
+        {selectedArtist && (
+          <div className="mt-8 flex flex-wrap items-center gap-3">
+            <p className="font-serif text-base">
+              {isTelugu ? 'గాయకుడు: ' : 'Artist: '}
+              <strong>{selectedArtist}</strong>
+              <span className="text-[#8A7A68]"> · {filteredSongs.length}</span>
+            </p>
+            <button
+              type="button"
+              onClick={() => setSelectedArtist('')}
+              className="min-h-[40px] border border-[#C9B995] bg-[#FFFDF8] px-3 text-sm font-semibold hover:border-[#2E1537]"
+            >
+              {isTelugu ? 'తొలగించండి' : 'Clear'} ×
+            </button>
+          </div>
+        )}
 
 
         {/* Recently viewed (this device) */}
@@ -1106,7 +1262,8 @@ export default function SongsLibraryClient({
                 return (
                 <li
                   key={song.id}
-                  className="flex min-w-0 flex-col border border-[#DDD2BE] bg-[#FFFDF8] p-3 [contain-intrinsic-size:auto_168px] [content-visibility:auto] hover:border-[#2E1537] sm:p-4"
+                  className="wv-card flex min-w-0 flex-col border border-[#DDD2BE] bg-[#FFFDF8] p-3 [contain-intrinsic-size:auto_168px] [content-visibility:auto] hover:border-[#2E1537] sm:p-4"
+                  style={{ animationDelay: `${(index % PAGE_SIZE) * 40}ms` }}
                 >
                   <div className="flex items-start justify-between gap-2">
                     <span
@@ -1187,7 +1344,7 @@ export default function SongsLibraryClient({
                   ? 'No songs found. Try another search.'
                   : 'No downloaded songs are available in this language.'}
               </p>
-              {(manualSearch || selectedLetter || christmasOnly || selectedCategory || chordsOnly) && (
+              {(manualSearch || selectedLetter || christmasOnly || selectedCategory || selectedArtist || chordsOnly) && (
                 <button
                   type="button"
                   onClick={() => {
@@ -1195,6 +1352,7 @@ export default function SongsLibraryClient({
                     setSelectedLetter('');
                     setChristmasOnly(false);
                     setSelectedCategory('');
+                    setSelectedArtist('');
                     setChordsOnly(false);
                   }}
                   className="mt-6 border border-[#2E1537] px-5 py-2.5 text-sm font-semibold hover:bg-[#F3ECDD]"
