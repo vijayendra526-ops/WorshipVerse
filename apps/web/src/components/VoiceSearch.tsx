@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
@@ -24,12 +23,14 @@ type RecognitionInstance = {
   lang: string;
   interimResults: boolean;
   continuous: boolean;
+  maxAlternatives: number;
   onstart: (() => void) | null;
   onresult: ((event: RecognitionEvent) => void) | null;
   onerror: ((event: RecognitionErrorEvent) => void) | null;
   onend: (() => void) | null;
   start: () => void;
   stop: () => void;
+  abort: () => void;
 };
 
 type SpeechWindow = Window & {
@@ -42,10 +43,21 @@ type Props = {
   onTranscript: (transcript: string, isFinal: boolean) => void;
 };
 
-export default function VoiceSearch({
-  language,
-  onTranscript,
-}: Props) {
+function isIOSDevice() {
+  if (typeof navigator === 'undefined') return false;
+  return (
+    /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+  );
+}
+
+const IOS_BLOCKED_MESSAGE =
+  'iPhone voice search blocked. Settings → General → Keyboard → Enable Dictation ON cheyyandi, mariyu microphone permission ivvandi. Leda search box tap chesi keyboard mic 🎤 tho matladandi — adi iPhone lo pani chestundi.';
+
+const IOS_UNAVAILABLE_MESSAGE =
+  'Ee iPhone browser lo voice search ledu. Search box tap chesi keyboard mic 🎤 tho matladandi — adi pani chestundi. (Tap the search box and use the keyboard microphone.)';
+
+export default function VoiceSearch({ language, onTranscript }: Props) {
   const [listening, setListening] = useState(false);
   const [message, setMessage] = useState('');
 
@@ -53,45 +65,59 @@ export default function VoiceSearch({
   const transcriptRef = useRef('');
   const submittedRef = useRef(false);
   const errorRef = useRef('');
+  // Once mic permission is granted on iOS, later starts must stay
+  // synchronous inside the tap gesture, so we only prime once.
+  const micPrimedRef = useRef(false);
+  const attemptsRef = useRef<string[]>([]);
+  const retryingRef = useRef(false);
 
   useEffect(() => {
     return () => {
-      recognitionRef.current?.stop();
+      recognitionRef.current?.abort();
       recognitionRef.current = null;
     };
   }, []);
 
-  function startVoiceSearch() {
-    if (listening) return;
-
-    if (!window.isSecureContext) {
-      setMessage('Voice search requires HTTPS or localhost.');
-      return;
+  function errorMessage(error: string, ios: boolean): string {
+    if (ios && (error === 'not-allowed' || error === 'service-not-allowed')) {
+      return IOS_BLOCKED_MESSAGE;
     }
+    const messages: Record<string, string> = {
+      'not-allowed':
+        'Microphone access is blocked. Allow microphone permission in your browser.',
+      'service-not-allowed':
+        'Speech recognition is blocked by your browser or device.',
+      'no-speech':
+        language === 'te'
+          ? 'మాటలు వినబడలేదు. మళ్లీ ప్రయత్నించండి. (No speech heard, try again.)'
+          : 'No speech detected. Please try speaking again.',
+      network:
+        'Speech recognition network error. Check your internet connection.',
+      'audio-capture':
+        'No microphone detected. Check your microphone settings.',
+      'language-not-supported':
+        'Telugu or English recognition is not supported by this device.',
+      aborted: 'Voice search was stopped.',
+    };
+    return (
+      messages[error] ||
+      `Voice search failed (${error}). Please try again.`
+    );
+  }
 
-    const speechWindow = window as SpeechWindow;
-
-    const SpeechRecognition =
-      speechWindow.SpeechRecognition ||
-      speechWindow.webkitSpeechRecognition;
-
-    if (!SpeechRecognition) {
-      setMessage(
-        'Voice search is not supported in this browser. Please try Google Chrome.'
-      );
-      return;
-    }
+  function startAttempt(
+    SpeechRecognition: new () => RecognitionInstance,
+    ios: boolean
+  ) {
+    const lang = attemptsRef.current.shift();
+    if (!lang) return;
 
     try {
       const recognition = new SpeechRecognition();
-
-      transcriptRef.current = '';
-      submittedRef.current = false;
-      errorRef.current = '';
-
-      recognition.lang = language === 'te' ? 'te-IN' : 'en-IN';
+      recognition.lang = lang;
       recognition.interimResults = true;
       recognition.continuous = false;
+      recognition.maxAlternatives = 1;
 
       recognition.onstart = () => {
         setListening(true);
@@ -109,22 +135,14 @@ export default function VoiceSearch({
         for (let i = 0; i < event.results.length; i++) {
           const result = event.results[i];
           const text = result[0]?.transcript?.trim();
-
           if (!text) continue;
-
-          if (result.isFinal) {
-            finalParts.push(text);
-          } else {
-            interimParts.push(text);
-          }
+          if (result.isFinal) finalParts.push(text);
+          else interimParts.push(text);
         }
 
-        const finalTranscript = finalParts.join(' ').trim();
-        const interimTranscript = interimParts.join(' ').trim();
-
         const displayTranscript = [
-          finalTranscript,
-          interimTranscript,
+          finalParts.join(' ').trim(),
+          interimParts.join(' ').trim(),
         ]
           .filter(Boolean)
           .join(' ')
@@ -133,12 +151,8 @@ export default function VoiceSearch({
         if (!displayTranscript) return;
 
         transcriptRef.current = displayTranscript;
-
-        const isFinal =
-          finalParts.length > 0 && interimParts.length === 0;
-
+        const isFinal = finalParts.length > 0 && interimParts.length === 0;
         onTranscript(displayTranscript, isFinal);
-
         setMessage(
           isFinal
             ? language === 'te'
@@ -148,49 +162,45 @@ export default function VoiceSearch({
               ? 'మీ మాటలను గుర్తిస్తున్నాను...'
               : 'Recognizing your words...'
         );
-
-        if (isFinal) {
-          submittedRef.current = true;
-        }
+        if (isFinal) submittedRef.current = true;
       };
 
       recognition.onerror = (event) => {
+        // iOS Safari often rejects te-IN (language-not-supported /
+        // service-not-allowed) even though en-IN works. Retry the next
+        // language in the queue before showing any error.
+        const retryable =
+          ios &&
+          (event.error === 'language-not-supported' ||
+            event.error === 'service-not-allowed') &&
+          attemptsRef.current.length > 0 &&
+          !transcriptRef.current;
+
+        if (retryable) {
+          retryingRef.current = true;
+          errorRef.current = '';
+          return;
+        }
+
         errorRef.current = event.error;
-
-        const messages: Record<string, string> = {
-          'not-allowed':
-            'Microphone access is blocked. Allow microphone permission in your browser.',
-          'service-not-allowed':
-            'Speech recognition is blocked by your browser or device.',
-          'no-speech':
-            'No speech detected. Please try speaking again.',
-          network:
-            'Speech recognition network error. Check your internet connection.',
-          'audio-capture':
-            'No microphone detected. Check your microphone settings.',
-          'language-not-supported':
-            'Telugu or English recognition is not supported by this device.',
-          aborted: 'Voice search was stopped.',
-        };
-
-        setMessage(
-          messages[event.error] ||
-            `Voice search failed (${event.error}). Please try again.`
-        );
+        setMessage(errorMessage(event.error, ios));
       };
 
       recognition.onend = () => {
-        setListening(false);
         recognitionRef.current = null;
 
+        if (retryingRef.current) {
+          retryingRef.current = false;
+          startAttempt(SpeechRecognition, ios);
+          return;
+        }
+
+        setListening(false);
         const finalTranscript = transcriptRef.current.trim();
 
-        // Submit the last recognized words if the browser ended
-        // recognition before sending a final result event.
         if (finalTranscript && !submittedRef.current) {
           submittedRef.current = true;
           onTranscript(finalTranscript, true);
-
           setMessage(
             language === 'te'
               ? 'పాట కోసం వెతుకుతున్నాను...'
@@ -211,21 +221,74 @@ export default function VoiceSearch({
       recognitionRef.current = recognition;
       recognition.start();
     } catch {
-      setListening(false);
       recognitionRef.current = null;
-      setMessage('Unable to start voice search. Please try again.');
+      setListening(false);
+      setMessage(ios ? IOS_BLOCKED_MESSAGE : 'Unable to start voice search. Please try again.');
     }
+  }
+
+  async function startVoiceSearch() {
+    if (listening) return;
+
+    if (!window.isSecureContext) {
+      setMessage('Voice search requires HTTPS or localhost.');
+      return;
+    }
+
+    const ios = isIOSDevice();
+    const speechWindow = window as SpeechWindow;
+    const SpeechRecognition =
+      speechWindow.SpeechRecognition || speechWindow.webkitSpeechRecognition;
+
+    if (!SpeechRecognition) {
+      setMessage(
+        ios
+          ? IOS_UNAVAILABLE_MESSAGE
+          : 'Voice search is not supported in this browser. Please try Google Chrome.'
+      );
+      return;
+    }
+
+    transcriptRef.current = '';
+    submittedRef.current = false;
+    errorRef.current = '';
+    retryingRef.current = false;
+
+    // Android/Chrome: single attempt, behaviour unchanged.
+    // iOS: te-IN -> en-IN -> te fallback chain.
+    attemptsRef.current = ios
+      ? language === 'te'
+        ? ['te-IN', 'en-IN', 'te']
+        : ['en-IN', 'en-US']
+      : [language === 'te' ? 'te-IN' : 'en-IN'];
+
+    // iOS: prime microphone permission first (once). Tracks are stopped
+    // immediately so the speech service can use the mic. After priming,
+    // permission is granted and future starts stay synchronous in the
+    // tap gesture, which iOS requires.
+    if (ios && !micPrimedRef.current && navigator.mediaDevices?.getUserMedia) {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+          audio: true,
+        });
+        stream.getTracks().forEach((track) => track.stop());
+        micPrimedRef.current = true;
+      } catch {
+        setMessage(IOS_BLOCKED_MESSAGE);
+        return;
+      }
+    }
+
+    startAttempt(SpeechRecognition, ios);
   }
 
   function stopVoiceSearch() {
     if (!recognitionRef.current) return;
-
     setMessage(
       language === 'te'
         ? 'విన్న మాటలను పూర్తి చేస్తున్నాను...'
         : 'Finishing your voice search...'
     );
-
     recognitionRef.current.stop();
   }
 
