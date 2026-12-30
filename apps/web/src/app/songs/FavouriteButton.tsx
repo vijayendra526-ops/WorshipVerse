@@ -20,6 +20,7 @@ function loadSharedState(
 ) {
   if (!sharedState) {
     sharedState = (async () => {
+     try {
       const {
         data: { user },
       } = await supabase.auth.getUser();
@@ -34,6 +35,10 @@ function loadSharedState(
           (data ?? []).map((row) => row.song_id as string)
         ),
       };
+     } catch {
+      // Offline: heart still shows (same look), just disabled.
+      return { userId: null, favouriteIds: new Set<string>() };
+     }
     })();
   }
   return sharedState;

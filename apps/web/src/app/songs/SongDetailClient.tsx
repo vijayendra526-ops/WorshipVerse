@@ -16,6 +16,10 @@ import FavouriteButton from './FavouriteButton';
 
 type Props = {
   id: string;
+  // When rendered inside the offline library (same component, same look),
+  // back / related-song taps stay in-page instead of navigating.
+  onBack?: () => void;
+  onOpenSong?: (id: string) => void;
 };
 
 // OfflineSong plus the optional admin-features columns (present only after
@@ -118,7 +122,7 @@ function getSafeYouTubeUrl(value?: string | null): string | null {
   }
 }
 
-export default function SongDetailClient({ id }: Props) {
+export default function SongDetailClient({ id, onBack, onOpenSong }: Props) {
   const [song, setSong] = useState<SongDetail | null>(null);
   const [loading, setLoading] = useState(true);
   const [offline, setOffline] = useState(false);
@@ -562,13 +566,24 @@ export default function SongDetailClient({ id }: Props) {
       {/* Masthead */}
       <header className="wv-header sticky top-0 z-30 backdrop-blur-md">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-5 py-3.5 sm:px-8">
-          <Link
-            href={`/songs?language=${song.language}`}
-            className={`flex min-h-[40px] items-center gap-2 text-sm font-medium hover:text-[#6B2D4F] ${focusClass}`}
-          >
-            <span aria-hidden="true">←</span>
-            <span>{isTelugu ? 'తిరిగి వెళ్లండి' : 'Back to Songs'}</span>
-          </Link>
+          {onBack ? (
+            <button
+              type="button"
+              onClick={onBack}
+              className={`flex min-h-[40px] items-center gap-2 text-sm font-medium hover:text-[#6B2D4F] ${focusClass}`}
+            >
+              <span aria-hidden="true">←</span>
+              <span>{isTelugu ? 'తిరిగి వెళ్లండి' : 'Back to Songs'}</span>
+            </button>
+          ) : (
+            <Link
+              href={`/songs?language=${song.language}`}
+              className={`flex min-h-[40px] items-center gap-2 text-sm font-medium hover:text-[#6B2D4F] ${focusClass}`}
+            >
+              <span aria-hidden="true">←</span>
+              <span>{isTelugu ? 'తిరిగి వెళ్లండి' : 'Back to Songs'}</span>
+            </Link>
+          )}
 
           <Link
             href="/"
@@ -602,7 +617,6 @@ export default function SongDetailClient({ id }: Props) {
             {song.artist || 'WorshipVerse'}
             {'  ·  '}
             {isTelugu ? 'తెలుగు' : 'English'}
-            {offline ? '  ·  Available offline' : ''}
           </p>
 
           {(song.category?.trim() || song.musical_key?.trim()) && (
@@ -619,7 +633,7 @@ export default function SongDetailClient({ id }: Props) {
           )}
 
           <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
-            {!offline && <FavouriteButton songId={song.id} />}
+            <FavouriteButton songId={song.id} />
             <button
               type="button"
               onClick={handleShare}
@@ -861,6 +875,23 @@ export default function SongDetailClient({ id }: Props) {
                   <span className="w-8 shrink-0 text-right font-serif text-sm text-[#A87F35] italic tabular-nums">
                     {String(index + 1).padStart(2, '0')}
                   </span>
+                  {onOpenSong ? (
+                    <button
+                      type="button"
+                      onClick={() => onOpenSong(item.id)}
+                      className="group min-w-0 flex-1 text-left"
+                    >
+                      <span className="block font-serif text-lg leading-snug font-bold break-words group-hover:text-[#6B2D4F] group-hover:underline group-hover:underline-offset-4">
+                        {item.title}
+                      </span>
+                      <span className="mt-0.5 block truncate text-xs tracking-[0.08em] text-[#8A7A68] uppercase">
+                        {item.artist || 'WorshipVerse'}
+                        {item.category?.trim()
+                          ? `  ·  ${item.category.trim()}`
+                          : ''}
+                      </span>
+                    </button>
+                  ) : (
                   <Link href={`/songs/${item.id}`} className="group min-w-0 flex-1">
                     <span className="block font-serif text-lg leading-snug font-bold break-words group-hover:text-[#6B2D4F] group-hover:underline group-hover:underline-offset-4">
                       {item.title}
@@ -872,6 +903,7 @@ export default function SongDetailClient({ id }: Props) {
                         : ''}
                     </span>
                   </Link>
+                  )}
                 </li>
               ))}
             </ol>

@@ -7,6 +7,7 @@ import {
   removeAllOfflineSongs,
   type OfflineSong,
 } from '@/lib/offline/song-storage';
+import SongDetailClient from '../songs/SongDetailClient';
 
 type LanguageFilter = 'all' | 'te' | 'en';
 
@@ -29,7 +30,9 @@ export default function OfflinePage() {
   const [loading, setLoading] = useState(true);
   const [removing, setRemoving] = useState(false);
   const [error, setError] = useState('');
-  const [expandedId, setExpandedId] =
+  // Selected song opens in the SAME song-page UI as online
+  // (SongDetailClient), reading from downloaded data offline.
+  const [selectedId, setSelectedId] =
     useState<string | null>(null);
 
   useEffect(() => {
@@ -64,12 +67,7 @@ export default function OfflinePage() {
             wantedId &&
             savedSongs.some((song) => song.id === wantedId)
           ) {
-            setExpandedId(wantedId);
-            requestAnimationFrame(() => {
-              document
-                .getElementById(`offline-song-${wantedId}`)
-                ?.scrollIntoView({ block: 'start' });
-            });
+            setSelectedId(wantedId);
           }
         }
       } catch {
@@ -145,12 +143,33 @@ export default function OfflinePage() {
     try {
       await removeAllOfflineSongs();
       setSongs([]);
-      setExpandedId(null);
+      setSelectedId(null);
     } catch {
       setError('Unable to remove offline songs.');
     } finally {
       setRemoving(false);
     }
+  }
+
+  if (selectedId) {
+    return (
+      <SongDetailClient
+        key={selectedId}
+        id={selectedId}
+        onBack={() => {
+          setSelectedId(null);
+          try {
+            window.history.pushState(null, '', '/offline');
+          } catch {
+            // URL update is cosmetic; the library still shows.
+          }
+        }}
+        onOpenSong={(nextId) => {
+          setSelectedId(nextId);
+          window.scrollTo({ top: 0 });
+        }}
+      />
+    );
   }
 
   return (
@@ -311,7 +330,16 @@ export default function OfflinePage() {
 
                     <div className="min-w-0 flex-1 basis-[calc(100%-2.75rem)] sm:basis-auto">
                       <h2 className="font-serif text-lg leading-snug font-bold break-words sm:text-xl">
-                        {song.title}
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setSelectedId(song.id);
+                            window.scrollTo({ top: 0 });
+                          }}
+                          className="text-left hover:text-[#6B2D4F] hover:underline hover:underline-offset-4"
+                        >
+                          {song.title}
+                        </button>
                       </h2>
 
                       <p className="mt-0.5 truncate text-xs tracking-[0.08em] text-[#8A7A68] uppercase">
@@ -326,44 +354,16 @@ export default function OfflinePage() {
 
                     <button
                       type="button"
-                      onClick={() =>
-                        setExpandedId(
-                          expandedId === song.id
-                            ? null
-                            : song.id
-                        )
-                      }
-                      aria-expanded={expandedId === song.id}
+                      onClick={() => {
+                        setSelectedId(song.id);
+                        window.scrollTo({ top: 0 });
+                      }}
                       className="ml-11 min-h-[40px] shrink-0 border border-[#2E1537] px-4 py-2 text-sm font-semibold sm:ml-0 hover:bg-[#F3ECDD] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#A87F35]"
                     >
-                      {expandedId === song.id
-                        ? 'Hide Lyrics'
-                        : 'View Lyrics'}
+                      View Lyrics
                     </button>
                   </div>
 
-                  {expandedId === song.id && (
-                    <div className="mt-4 border border-[#DDD2BE] bg-[#FFFDF8] p-5 sm:ml-16 sm:p-6">
-                      <h3 className="text-[11px] font-semibold tracking-[0.22em] text-[#A87F35] uppercase">
-                        Song Lyrics
-                      </h3>
-
-                      <p className="mt-4 font-serif text-base leading-8 break-words whitespace-pre-wrap text-[#2E1537]">
-                        {song.lyrics}
-                      </p>
-
-                      {song.youtube_url && (
-                        <a
-                          href={song.youtube_url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="mt-5 inline-flex min-h-[40px] items-center text-sm font-semibold text-[#6B2D4F] underline underline-offset-4 hover:text-[#2E1537] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#A87F35]"
-                        >
-                          Watch on YouTube (requires internet)
-                        </a>
-                      )}
-                    </div>
-                  )}
                 </li>
               ))}
             </ol>

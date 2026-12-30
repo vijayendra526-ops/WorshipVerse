@@ -1,5 +1,5 @@
 /*
- * WorshipVerse service worker — v5 (2026-12-29)
+ * WorshipVerse service worker — v6 (2026-12-30)
  *
  * Offline is the main feature: after ONE online visit the whole app
  * shell (HTML + JS/CSS/font chunks) must open in airplane mode, and
@@ -32,7 +32,7 @@
  *    is left alone; song data lives in IndexedDB.
  */
 
-const VERSION = "v5-2026-12-29";
+const VERSION = "v6-2026-12-30";
 const SHELL_CACHE = `worshipverse-shell-${VERSION}`;
 const STATIC_CACHE = `worshipverse-static-${VERSION}`;
 const PAGES_CACHE = `worshipverse-pages-${VERSION}`;
@@ -182,7 +182,8 @@ async function navigationFallback(pathname) {
   if (exact) return { response: exact, fromCache: true };
 
   // Song pages and every other route: the offline library shell reads
-  // the song id from the URL and opens that downloaded song.
+  // the song id from the URL and renders the same song-page UI as
+  // online from the downloaded data.
   const offline = await shell.match("/offline");
   if (offline) return { response: offline, fromCache: true };
 

@@ -15,6 +15,7 @@ import {
 } from 'react-native';
 
 import { supabase } from '../lib/supabase';
+import { getOfflineSongs } from '../lib/offlineSongs';
 
 type Song = {
   id: string;
@@ -142,8 +143,30 @@ function SongDetailsInner({
         .order('created_at', { ascending: false })
         .limit(20);
       if (song.category) query = query.eq('category', song.category);
-      const { data } = await query;
-      if (active) setRelated(((data ?? []) as Song[]).slice(0, 5));
+      const { data, error } = await query;
+      if (!error && data && data.length > 0) {
+        if (active) setRelated((data as Song[]).slice(0, 5));
+        return;
+      }
+      // Offline (or empty online result): related songs come from the
+      // downloaded library so the page looks the same offline.
+      try {
+        const cached = await getOfflineSongs(
+          song.language === 'en' ? 'en' : 'te'
+        );
+        const others = cached.filter((item) => item.id !== song.id);
+        const sameCategory = song.category
+          ? others.filter((item) => item.category === song.category)
+          : [];
+        const rest = others.filter((item) => !sameCategory.includes(item));
+        if (active) {
+          setRelated(
+            ([...sameCategory, ...rest] as Song[]).slice(0, 5)
+          );
+        }
+      } catch {
+        if (active) setRelated([]);
+      }
     })();
     return () => { active = false; };
   }, [song.id, song.language, song.category]);
