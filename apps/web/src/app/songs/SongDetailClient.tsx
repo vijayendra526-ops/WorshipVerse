@@ -729,15 +729,6 @@ export default function SongDetailClient({ id, onBack, onOpenSong }: Props) {
           )}
 
           <div className="wv-no-print mt-5 flex flex-wrap items-center justify-center gap-3">
-            {youtubeVideoId && !offline && (
-              <button
-                type="button"
-                onClick={() => { setPlayerLoaded(true); playerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }); }}
-                className={`wv-press inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[#9B2C2C] bg-[#9B2C2C] px-6 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-[#7E2323] ${focusClass}`}
-              >
-                ▶ {isTelugu ? 'పాట వినండి' : 'Play Song'}
-              </button>
-            )}
             <FavouriteButton
               songId={song.id}
               song={{
@@ -778,75 +769,6 @@ export default function SongDetailClient({ id, onBack, onOpenSong }: Props) {
             </a>
           </div>
         </div>
-
-        {/* In-app audio/video player — above lyrics, tap to play */}
-        {youtubeVideoId && !offline && (
-          <section ref={playerRef} className="wv-no-print mx-auto mt-10 w-full max-w-3xl scroll-mt-24">
-            <div className="flex items-center justify-between gap-3">
-              <h2 className={labelClass}>
-                {isTelugu ? '▶ పాట వినండి' : '▶ Play Audio / Video'}
-              </h2>
-              <span className="text-[11px] font-semibold tracking-[0.18em] text-[#8A7A68] uppercase">YouTube</span>
-            </div>
-            <div className="mt-4 aspect-video w-full overflow-hidden rounded-2xl border border-[#DDD2BE] bg-black shadow-lg">
-              {playerLoaded ? (
-                <iframe
-                  key={youtubeVideoId}
-                  src={`https://www.youtube-nocookie.com/embed/${youtubeVideoId}?rel=0&autoplay=1&playsinline=1`}
-                  title={`YouTube video for ${song.title}`}
-                  className="h-full w-full border-0"
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                  referrerPolicy="strict-origin-when-cross-origin"
-                  allowFullScreen
-                />
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => setPlayerLoaded(true)}
-                  aria-label={isTelugu ? 'పాట play చేయండి' : 'Play this song'}
-                  className="group relative block h-full w-full"
-                >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={`https://i.ytimg.com/vi/${youtubeVideoId}/hqdefault.jpg`}
-                    alt=""
-                    className="h-full w-full object-cover opacity-90"
-                    loading="lazy"
-                  />
-                  <span className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-black/35 text-white">
-                    <span className="flex h-16 w-16 items-center justify-center rounded-full bg-[#9B2C2C] text-2xl shadow-xl transition group-hover:scale-105">▶</span>
-                    <span className="px-4 text-center text-sm font-semibold drop-shadow">
-                      {isTelugu ? 'App లోనే పాట వినడానికి tap చేయండి' : 'Tap to listen in the app'}
-                    </span>
-                  </span>
-                </button>
-              )}
-            </div>
-            {safeYouTubeUrl && (
-              <p className="mt-3 text-sm text-[#5C4A63]">
-                {isTelugu ? 'ఇక్కడ play కాకపోతే, ' : 'If it cannot play here, '}
-                <a href={safeYouTubeUrl} target="_blank" rel="noopener noreferrer" className={`font-semibold text-[#6B2D4F] underline underline-offset-4 hover:text-[#2E1537] ${focusClass}`}>
-                  {isTelugu ? 'YouTube లో వినండి' : 'watch it on YouTube'}
-                </a>.
-              </p>
-            )}
-          </section>
-        )}
-        {!youtubeVideoId && safeYouTubeUrl && !offline && (
-          <div className="wv-no-print mx-auto mt-10 w-full max-w-3xl border border-[#DDD2BE] bg-[#FFFDF8] px-6 py-8 text-center">
-            <p className="font-serif text-lg text-[#5C4A63] italic">
-              {isTelugu ? 'ఈ పాటను YouTube లో వినండి' : 'Listen to this song on YouTube'}
-            </p>
-            <a href={safeYouTubeUrl} target="_blank" rel="noopener noreferrer" className={`mt-5 inline-flex min-h-[44px] items-center justify-center border border-[#2E1537] px-6 py-3 text-sm font-semibold hover:bg-[#F3ECDD] ${focusClass}`}>
-              ▶ Watch on YouTube
-            </a>
-          </div>
-        )}
-        {offline && song.youtube_url && (
-          <p className="wv-no-print mx-auto mt-10 w-full max-w-3xl rounded-2xl border border-[#DDD2BE] bg-[#F3ECDD] px-5 py-4 text-center text-sm leading-6 text-[#5C4A63]">
-            ▶ Internet unte audio vastundi. Lyrics offline lo kuda unnayi.
-          </p>
-        )}
 
         {/* Lyrics */}
         <div className="mx-auto mt-12 w-full max-w-3xl">
@@ -1033,6 +955,86 @@ export default function SongDetailClient({ id, onBack, onOpenSong }: Props) {
             )}
           </div>
         </div>
+
+        {youtubeVideoId && !offline && (
+          <div className="wv-no-print mx-auto mt-10 flex w-full max-w-3xl justify-center">
+            <button
+              type="button"
+              onClick={() => { setPlayerLoaded(true); playerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }); }}
+              className={`wv-press inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[#9B2C2C] bg-[#9B2C2C] px-6 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-[#7E2323] ${focusClass}`}
+            >
+              ▶ {isTelugu ? 'పాట వినండి' : 'Play Song'}
+            </button>
+          </div>
+        )}
+        {/* In-app audio/video player — after lyrics, tap to play */}
+        {youtubeVideoId && !offline && (
+          <section ref={playerRef} className="wv-no-print mx-auto mt-6 w-full max-w-3xl scroll-mt-24">
+            <div className="flex items-center justify-between gap-3">
+              <h2 className={labelClass}>
+                {isTelugu ? '▶ పాట వినండి' : '▶ Play Audio / Video'}
+              </h2>
+              <span className="text-[11px] font-semibold tracking-[0.18em] text-[#8A7A68] uppercase">YouTube</span>
+            </div>
+            <div className="mt-4 aspect-video w-full overflow-hidden rounded-2xl border border-[#DDD2BE] bg-black shadow-lg">
+              {playerLoaded ? (
+                <iframe
+                  key={youtubeVideoId}
+                  src={`https://www.youtube-nocookie.com/embed/${youtubeVideoId}?rel=0&autoplay=1&playsinline=1`}
+                  title={`YouTube video for ${song.title}`}
+                  className="h-full w-full border-0"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                  referrerPolicy="strict-origin-when-cross-origin"
+                  allowFullScreen
+                />
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setPlayerLoaded(true)}
+                  aria-label={isTelugu ? 'పాట play చేయండి' : 'Play this song'}
+                  className="group relative block h-full w-full"
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={`https://i.ytimg.com/vi/${youtubeVideoId}/hqdefault.jpg`}
+                    alt=""
+                    className="h-full w-full object-cover opacity-90"
+                    loading="lazy"
+                  />
+                  <span className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-black/35 text-white">
+                    <span className="flex h-16 w-16 items-center justify-center rounded-full bg-[#9B2C2C] text-2xl shadow-xl transition group-hover:scale-105">▶</span>
+                    <span className="px-4 text-center text-sm font-semibold drop-shadow">
+                      {isTelugu ? 'App లోనే పాట వినడానికి tap చేయండి' : 'Tap to listen in the app'}
+                    </span>
+                  </span>
+                </button>
+              )}
+            </div>
+            {safeYouTubeUrl && (
+              <p className="mt-3 text-sm text-[#5C4A63]">
+                {isTelugu ? 'ఇక్కడ play కాకపోతే, ' : 'If it cannot play here, '}
+                <a href={safeYouTubeUrl} target="_blank" rel="noopener noreferrer" className={`font-semibold text-[#6B2D4F] underline underline-offset-4 hover:text-[#2E1537] ${focusClass}`}>
+                  {isTelugu ? 'YouTube లో వినండి' : 'watch it on YouTube'}
+                </a>.
+              </p>
+            )}
+          </section>
+        )}
+        {!youtubeVideoId && safeYouTubeUrl && !offline && (
+          <div className="wv-no-print mx-auto mt-10 w-full max-w-3xl border border-[#DDD2BE] bg-[#FFFDF8] px-6 py-8 text-center">
+            <p className="font-serif text-lg text-[#5C4A63] italic">
+              {isTelugu ? 'ఈ పాటను YouTube లో వినండి' : 'Listen to this song on YouTube'}
+            </p>
+            <a href={safeYouTubeUrl} target="_blank" rel="noopener noreferrer" className={`mt-5 inline-flex min-h-[44px] items-center justify-center border border-[#2E1537] px-6 py-3 text-sm font-semibold hover:bg-[#F3ECDD] ${focusClass}`}>
+              ▶ Watch on YouTube
+            </a>
+          </div>
+        )}
+        {offline && song.youtube_url && (
+          <p className="wv-no-print mx-auto mt-10 w-full max-w-3xl rounded-2xl border border-[#DDD2BE] bg-[#F3ECDD] px-5 py-4 text-center text-sm leading-6 text-[#5C4A63]">
+            ▶ Internet unte audio vastundi. Lyrics offline lo kuda unnayi.
+          </p>
+        )}
 
         {/* Chords */}
         {song.chords?.trim() && (
