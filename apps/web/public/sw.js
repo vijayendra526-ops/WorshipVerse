@@ -1,5 +1,5 @@
 /*
- * WorshipVerse service worker — v7 (2026-12-30)
+ * WorshipVerse service worker — v8 (2026-12-30)
  *
  * Offline is the main feature: after ONE online visit the whole app
  * shell (HTML + JS/CSS/font chunks) must open in airplane mode, and
@@ -32,7 +32,7 @@
  *    is left alone; song data lives in IndexedDB.
  */
 
-const VERSION = "v7-2026-12-30";
+const VERSION = "v8-2026-12-30";
 const SHELL_CACHE = `worshipverse-shell-${VERSION}`;
 const STATIC_CACHE = `worshipverse-static-${VERSION}`;
 const PAGES_CACHE = `worshipverse-pages-${VERSION}`;
@@ -360,6 +360,46 @@ self.addEventListener("message", (event) => {
           await warmPage(shell, statics, parsed.pathname);
         })
       );
+    })()
+  );
+});
+
+// Daily verse web-push (no login). Payload: {title, body, url}.
+self.addEventListener("push", (event) => {
+  let data = {};
+  try {
+    data = event.data ? event.data.json() : {};
+  } catch {
+    data = { body: event.data ? event.data.text() : "" };
+  }
+  const title = data.title || "నేటి వాక్యము · WorshipVerse";
+  event.waitUntil(
+    self.registration.showNotification(title, {
+      body: data.body || "",
+      icon: "/icons/icon-192.png",
+      badge: "/icons/icon-192.png",
+      data: { url: data.url || "/" },
+    })
+  );
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const url = (event.notification.data && event.notification.data.url) || "/";
+  event.waitUntil(
+    (async () => {
+      const windows = await self.clients.matchAll({
+        type: "window",
+        includeUncontrolled: true,
+      });
+      for (const client of windows) {
+        if (new URL(client.url).origin === self.location.origin) {
+          await client.focus();
+          if ("navigate" in client) await client.navigate(url);
+          return;
+        }
+      }
+      await self.clients.openWindow(url);
     })()
   );
 });

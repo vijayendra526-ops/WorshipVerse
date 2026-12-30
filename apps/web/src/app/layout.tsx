@@ -6,6 +6,7 @@ import ServiceWorkerRegistration from "./ServiceWorkerRegistration";
 import BottomNav from "@/components/BottomNav";
 import AutoDownloadSongs from "@/components/AutoDownloadSongs";
 import IosInstallGuide from "@/components/IosInstallGuide";
+import DailyVerseNotifications from "@/components/DailyVerseNotifications";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -130,6 +131,7 @@ export default function RootLayout({
         />
         <ServiceWorkerRegistration />
         {children}
+        <div className="px-4 pb-24"><DailyVerseNotifications /></div>
         <AutoDownloadSongs />
         <IosInstallGuide />
         <BottomNav />
