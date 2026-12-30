@@ -130,8 +130,8 @@ export default function RootLayout({
           }}
         />
         <ServiceWorkerRegistration />
+        <div className="px-4"><DailyVerseNotifications /></div>
         {children}
-        <div className="px-4 pb-24"><DailyVerseNotifications /></div>
         <AutoDownloadSongs />
         <IosInstallGuide />
         <BottomNav />

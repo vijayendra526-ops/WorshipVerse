@@ -42,6 +42,9 @@ export default function DailyVerseNotifications() {
   const [dismissed, setDismissed] = useState(true);
 
   useEffect(() => {
+    if (new URLSearchParams(window.location.search).has('notifications')) {
+      localStorage.removeItem(DISMISS_KEY);
+    }
     const dismissedAt = Number(localStorage.getItem(DISMISS_KEY) || 0);
     setDismissed(Date.now() - dismissedAt < DISMISS_DAYS * 86400000);
 
