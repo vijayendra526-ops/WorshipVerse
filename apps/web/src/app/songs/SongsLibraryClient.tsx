@@ -22,6 +22,11 @@ import {
 } from '@/lib/recently-viewed';
 
 import VoiceSearchForm from './VoiceSearchForm';
+import {
+  findLyricsMatch,
+  fuzzyTitleMatches,
+  type LyricsMatch,
+} from '@/lib/lyrics-search';
 import ThemeToggle from '@/components/ThemeToggle';
 import FavouriteButton from './FavouriteButton';
 
@@ -182,6 +187,12 @@ export default function SongsLibraryClient({
   const [suggestOpen, setSuggestOpen] = useState(false);
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const [reloadKey, setReloadKey] = useState(0);
+  // Full downloaded songs (with lyrics) for lyrics-line search.
+  const [offlineFullSongs, setOfflineFullSongs] = useState<OfflineSong[]>([]);
+  // Lyrics matches fetched online (before download finishes).
+  const [onlineLyricsMatches, setOnlineLyricsMatches] = useState<
+    Map<string, LyricsMatch>
+  >(new Map());
   const loadMoreRef = useRef<HTMLDivElement>(null);
   const songListRef = useRef<HTMLDivElement>(null);
   // Set when a category/artist card is tapped; the effect below
@@ -358,7 +369,23 @@ export default function SongsLibraryClient({
       .filter(Boolean);
   }, [manualSearch, language]);
 
-  // Search Telugu song titles and Roman-English versions.
+  // Lyrics-line matches (pallavi search) over downloaded songs,
+  // merged with online matches. Snippet shown in results.
+  const lyricsMatches = useMemo(() => {
+    const matches = new Map<string, LyricsMatch>(onlineLyricsMatches);
+    if (searchCandidates.length === 0) return matches;
+    for (const song of offlineFullSongs) {
+      const match = findLyricsMatch(song, searchCandidates);
+      if (!match) continue;
+      const existing = matches.get(song.id);
+      if (!existing || match.score > existing.score) {
+        matches.set(song.id, match);
+      }
+    }
+    return matches;
+  }, [offlineFullSongs, onlineLyricsMatches, searchCandidates]);
+
+  // Search titles (incl. fuzzy spelling), then lyrics lines.
   const searchFilteredSongs = useMemo(() => {
     if (searchCandidates.length === 0) {
       return songs;
@@ -387,15 +414,30 @@ export default function SongsLibraryClient({
             romanTitle.includes(candidate)
         );
 
+        const fuzzyMatch =
+          !exactMatch &&
+          !partialMatch &&
+          fuzzyTitleMatches(song.title, romanTitle, normalizedCandidates);
+
+        const lyricsMatch = lyricsMatches.get(song.id);
+
         return {
           song,
-          score: exactMatch ? 2 : partialMatch ? 1 : 0,
+          score: exactMatch
+            ? 100
+            : partialMatch
+              ? 80
+              : fuzzyMatch
+                ? 60
+                : lyricsMatch
+                  ? lyricsMatch.score
+                  : 0,
         };
       })
       .filter((item) => item.score > 0)
       .sort((a, b) => b.score - a.score)
       .map((item) => item.song);
-  }, [songs, searchCandidates]);
+  }, [songs, searchCandidates, lyricsMatches]);
 
   // Distinct first letters present in the loaded titles.
   const letters = useMemo(() => {
@@ -566,6 +608,80 @@ export default function SongsLibraryClient({
     return () => cancelAnimationFrame(frame);
   }, [selectedCategory, selectedArtist]);
 
+  // Keep the lyrics-search corpus fresh as auto-download runs.
+  useEffect(() => {
+    let active = true;
+    const refresh = () => {
+      void getAllOfflineSongs()
+        .then((cached) => {
+          if (active) {
+            setOfflineFullSongs(
+              cached.filter((song) => song.language === language)
+            );
+          }
+        })
+        .catch(() => undefined);
+    };
+    window.addEventListener('wv-offline-updated', refresh);
+    return () => {
+      active = false;
+      window.removeEventListener('wv-offline-updated', refresh);
+    };
+  }, [language]);
+
+  // Online lyrics search (exact lines from Supabase) so pallavi
+  // search works even before the offline download has finished.
+  // Offline, the downloaded corpus below covers it.
+  useEffect(() => {
+    const query = manualSearch.trim();
+    if (query.length < 3 || !navigator.onLine) {
+      setOnlineLyricsMatches(new Map());
+      return;
+    }
+    let active = true;
+    const timer = window.setTimeout(() => {
+      void (async () => {
+        try {
+          const supabase = createClient();
+          const terms = [
+            ...new Set(
+              [query, language === 'te' ? toTeluguSearchQuery(query) : query]
+                .map((term) => term.replace(/[%_,()]/g, ' ').trim())
+                .filter((term) => term.length >= 3)
+            ),
+          ];
+          if (terms.length === 0) return;
+          const filters = terms
+            .flatMap((term) => [
+              `lyrics.ilike.%${term}%`,
+              `lyrics_transliteration.ilike.%${term}%`,
+            ])
+            .join(',');
+          const { data } = await supabase
+            .from('songs')
+            .select('id, title, lyrics, lyrics_transliteration')
+            .eq('language', language)
+            .eq('status', 'published')
+            .or(filters)
+            .limit(60);
+          if (!active || !data) return;
+          const matches = new Map<string, LyricsMatch>();
+          for (const row of data) {
+            const match = findLyricsMatch(row, terms);
+            if (match) matches.set(row.id as string, match);
+          }
+          setOnlineLyricsMatches(matches);
+        } catch {
+          // Offline corpus search still applies.
+        }
+      })();
+    }, 350);
+    return () => {
+      active = false;
+      window.clearTimeout(timer);
+    };
+  }, [manualSearch, language]);
+
   // Load cached songs first, then refresh from Supabase.
   useEffect(() => {
     let active = true;
@@ -583,6 +699,9 @@ export default function SongsLibraryClient({
         cachedSongs = await getAllOfflineSongs();
 
         if (active) {
+          setOfflineFullSongs(
+            cachedSongs.filter((song) => song.language === language)
+          );
           setSongs(
             cachedSongs
               .filter((song) => song.language === language)
@@ -799,7 +918,7 @@ export default function SongsLibraryClient({
               >
                 {[
                   { label: 'Favourites', href: '/favourites' },
-                  { label: 'Playlists', href: '/playlists' },
+                  { label: 'Playlists & Setlist', href: '/playlists' },
                   { label: 'Download App', href: '/download' },
                   userEmail
                     ? { label: 'My Account', href: '/profile' }
@@ -854,7 +973,7 @@ export default function SongsLibraryClient({
             htmlFor="manual-song-search"
             className="block text-[11px] font-semibold tracking-[0.22em] text-[#A87F35] uppercase"
           >
-            {isTelugu ? 'పాట పేరు టైప్ చేయండి' : 'Search songs by title'}
+            {isTelugu ? 'పాట పేరు లేదా సాహిత్యం వెతకండి' : 'Search title or lyrics'}
           </label>
 
           <div className="relative mt-2.5 flex items-center gap-3 rounded-2xl border border-[#C9B995] bg-[#FFFDF8] px-4 py-2 shadow-[0_10px_28px_rgba(46,21,55,0.08)] transition focus-within:border-[#2E1537] focus-within:shadow-[0_14px_34px_rgba(46,21,55,0.13)]">
@@ -870,7 +989,7 @@ export default function SongsLibraryClient({
                 if (manualSearch.trim()) setSuggestOpen(true);
               }}
               placeholder={
-                isTelugu ? 'పాట పేరు టైప్ చేయండి...' : 'Type a song title...'
+                isTelugu ? 'పాట పేరు లేదా పల్లవి లైన్...' : 'Song title or a lyrics line...'
               }
               className="min-w-0 flex-1 bg-transparent py-1.5 font-serif text-lg text-[#2E1537] outline-none placeholder:text-[#B4A68E] [&::-webkit-search-cancel-button]:hidden"
               autoComplete="off"
@@ -929,6 +1048,11 @@ export default function SongsLibraryClient({
                                   {roman}
                                 </span>
                               )}
+                              {lyricsMatches.get(song.id) && (
+                                <span className="mt-1 block truncate font-serif text-sm text-[#5C4A63] italic">
+                                  “{lyricsMatches.get(song.id)?.snippet}”
+                                </span>
+                              )}
                             </Link>
                           </li>
                         );
@@ -947,8 +1071,8 @@ export default function SongsLibraryClient({
 
           <p className="mt-2 text-xs leading-5 text-[#8A7A68]">
             {isTelugu
-              ? 'తెలుగు లేదా English అక్షరాలతో పాట పేరు వెతకండి. మైక్రోఫోన్ ద్వారా కూడా వెతకవచ్చు.'
-              : 'Search using song titles or the microphone.'}
+              ? 'పాట పేరు లేదా గుర్తున్న పల్లవి లైన్ టైప్ చేయండి — తెలుగు లేదా English అక్షరాలతో. మైక్రోఫోన్ ద్వారా కూడా వెతకవచ్చు.'
+              : 'Type a song title or a lyrics line you remember — or use the microphone.'}
           </p>
         </div>
 
@@ -1357,7 +1481,15 @@ export default function SongsLibraryClient({
                       <span className="hidden font-serif text-xs text-[#A87F35] italic tabular-nums sm:inline">
                         {String(index + 1).padStart(2, '0')}
                       </span>
-                      <FavouriteButton songId={song.id} />
+                      <FavouriteButton
+                        songId={song.id}
+                        song={{
+                          id: song.id,
+                          title: song.title,
+                          artist: song.artist,
+                          language: song.language,
+                        }}
+                      />
                     </span>
                   </div>
                   <Link
@@ -1370,6 +1502,11 @@ export default function SongsLibraryClient({
                     <span className="mt-1 block truncate text-[11px] tracking-[0.06em] text-[#8A7A68] uppercase sm:text-xs">
                       {artistLine}
                     </span>
+                    {manualSearch.trim() && lyricsMatches.get(song.id) && (
+                      <span className="mt-1.5 line-clamp-2 font-serif text-sm leading-snug text-[#5C4A63] italic">
+                        “{lyricsMatches.get(song.id)?.snippet}”
+                      </span>
+                    )}
                     <span className="mt-auto flex flex-wrap items-center gap-1.5 pt-3">
                       <span className="rounded-full border border-[#C9B995] px-2 py-0.5 text-[9px] font-semibold tracking-[0.14em] text-[#6B2D4F] uppercase">
                         {song.language === 'te' ? 'Telugu' : 'English'}
@@ -1451,7 +1588,7 @@ export default function SongsLibraryClient({
           {[
             { label: 'Songs', href: '/' },
             { label: 'Favourites', href: '/favourites' },
-            { label: 'Playlists', href: '/playlists' },
+            { label: 'Playlists & Setlist', href: '/playlists' },
             { label: 'Download', href: '/download' },
             userEmail
               ? { label: 'My Account', href: '/profile' }

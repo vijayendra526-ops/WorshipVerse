@@ -12,7 +12,8 @@ const features = [
   },
   {
     title: 'Your Favourites',
-    description: 'Keep the songs you love together in one place.',
+    description:
+      'Keep the songs you love together in one place — no login needed on the website.',
   },
   {
     title: 'Offline Access',
@@ -115,11 +116,14 @@ export default function DownloadPage() {
             </a>
 
             <p className="mt-5 text-[11px] font-semibold tracking-[0.18em] text-[#5C4A63] uppercase">
-              Android APK · Version 1.1.0
+              Android APK · Version 1.1.0 (current download)
             </p>
 
-            <p className="mt-2 text-xs text-[#8A7A68]">
-              Direct download from the WorshipVerse website
+            <p className="mt-2 max-w-md text-xs leading-5 text-[#8A7A68]">
+              A newer version is coming soon on the PhonePe Appstore.
+              Until then, the website has every latest feature —
+              offline songs, favourites and setlists without login —
+              and works like an app from your home screen.
             </p>
           </div>
 

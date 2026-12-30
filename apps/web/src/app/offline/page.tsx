@@ -8,6 +8,8 @@ import {
   type OfflineSong,
 } from '@/lib/offline/song-storage';
 import SongDetailClient from '../songs/SongDetailClient';
+import { findLyricsMatch } from '@/lib/lyrics-search';
+import { toTeluguSearchQuery } from '@/lib/indic-transliteration';
 
 type LanguageFilter = 'all' | 'te' | 'en';
 
@@ -103,22 +105,35 @@ export default function OfflinePage() {
     };
   }, []);
 
-  const filteredSongs = useMemo(() => {
-    const term = search.trim().toLowerCase();
-
-    return songs.filter((song) => {
-      const matchesLanguage =
-        language === 'all' || song.language === language;
-
-      const matchesSearch =
-        !term ||
-        song.title.toLowerCase().includes(term) ||
-        (song.artist ?? '').toLowerCase().includes(term) ||
-        song.lyrics.toLowerCase().includes(term);
-
-      return matchesLanguage && matchesSearch;
-    });
+  // Title, artist and lyrics-line (pallavi) search over the
+  // downloaded songs, with fuzzy Roman spelling variants.
+  const searchResults = useMemo(() => {
+    const term = search.trim();
+    const candidates = term
+      ? [...new Set([term, toTeluguSearchQuery(term)])]
+      : [];
+    return songs
+      .filter((song) => language === 'all' || song.language === language)
+      .map((song) => {
+        if (!term) return { song, snippet: null as string | null, score: 0 };
+        const lower = term.toLowerCase();
+        const titleMatch =
+          song.title.toLowerCase().includes(lower) ||
+          (song.artist ?? '').toLowerCase().includes(lower);
+        const lyricsMatch = findLyricsMatch(song, candidates);
+        return {
+          song,
+          snippet: lyricsMatch?.snippet ?? null,
+          score: titleMatch ? 100 : (lyricsMatch?.score ?? 0),
+        };
+      })
+      .filter((item) => !term || item.score > 0)
+      .sort((a, b) => b.score - a.score);
   }, [songs, search, language]);
+  const filteredSongs = searchResults.map((item) => item.song);
+  const snippetById = new Map(
+    searchResults.map((item) => [item.song.id, item.snippet])
+  );
 
   const teluguCount = songs.filter(
     (song) => song.language === 'te'
@@ -350,6 +365,11 @@ export default function OfflinePage() {
                           ? 'తెలుగు'
                           : 'English'}
                       </p>
+                      {search.trim() && snippetById.get(song.id) && (
+                        <p className="mt-1.5 font-serif text-sm leading-snug text-[#5C4A63] italic">
+                          “{snippetById.get(song.id)}”
+                        </p>
+                      )}
                     </div>
 
                     <button

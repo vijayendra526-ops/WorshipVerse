@@ -13,6 +13,8 @@ import {
 } from '@/lib/offline/song-storage';
 import { recordRecentlyViewed } from '@/lib/recently-viewed';
 import FavouriteButton from './FavouriteButton';
+import AddToPlaylistButton from './AddToPlaylistButton';
+import { transposeChordsText, transposeKeyLabel } from '@/lib/chords';
 
 type Props = {
   id: string;
@@ -40,9 +42,11 @@ type RelatedSong = {
 
 const DEFAULT_FONT_SIZE = 22;
 const MIN_FONT_SIZE = 14;
-const MAX_FONT_SIZE = 34;
+const MAX_FONT_SIZE = 44;
 const FONT_SIZE_STEP = 2;
 const FONT_STORAGE_KEY = 'worshipverse-lyrics-font-size';
+const BOLD_STORAGE_KEY = 'worshipverse-lyrics-bold';
+const SCROLL_SPEED_KEY = 'worshipverse-autoscroll-speed';
 
 const YOUTUBE_HOSTS = [
   'youtube.com',
@@ -134,6 +138,10 @@ export default function SongDetailClient({ id, onBack, onOpenSong }: Props) {
   const [linkCopied, setLinkCopied] = useState(false);
 
   const [fontSize, setFontSize] = useState(DEFAULT_FONT_SIZE);
+  const [lyricsBold, setLyricsBold] = useState(false);
+  const [transpose, setTranspose] = useState(0);
+  const [autoScrolling, setAutoScrolling] = useState(false);
+  const [scrollSpeed, setScrollSpeed] = useState(2);
   const [fontControlsOpen, setFontControlsOpen] = useState(false);
   const [fontPreferenceLoaded, setFontPreferenceLoaded] = useState(false);
 
@@ -251,6 +259,90 @@ export default function SongDetailClient({ id, onBack, onOpenSong }: Props) {
     }
   }, []);
 
+  // Load bold + auto-scroll speed preferences.
+  useEffect(() => {
+    try {
+      setLyricsBold(localStorage.getItem(BOLD_STORAGE_KEY) === '1');
+      const savedSpeed = Number(localStorage.getItem(SCROLL_SPEED_KEY));
+      if (savedSpeed >= 1 && savedSpeed <= 5) setScrollSpeed(savedSpeed);
+    } catch {
+      // Preferences are optional.
+    }
+  }, []);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(BOLD_STORAGE_KEY, lyricsBold ? '1' : '0');
+    } catch {}
+  }, [lyricsBold]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(SCROLL_SPEED_KEY, String(scrollSpeed));
+    } catch {}
+  }, [scrollSpeed]);
+
+  // New song: start untransposed, not scrolling.
+  useEffect(() => {
+    setTranspose(0);
+    setAutoScrolling(false);
+  }, [id]);
+
+  // Keep the screen awake while a song is open (singing in church).
+  useEffect(() => {
+    if (!song) return;
+    type WakeLockSentinel = { release: () => Promise<void> };
+    let sentinel: WakeLockSentinel | null = null;
+    let cancelled = false;
+    async function acquire() {
+      try {
+        const nav = navigator as Navigator & {
+          wakeLock?: {
+            request: (type: 'screen') => Promise<WakeLockSentinel>;
+          };
+        };
+        if (!nav.wakeLock || document.visibilityState !== 'visible') return;
+        sentinel = await nav.wakeLock.request('screen');
+        if (cancelled) void sentinel.release().catch(() => undefined);
+      } catch {
+        // Wake lock unsupported/denied: screen may sleep, lyrics fine.
+      }
+    }
+    void acquire();
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible') void acquire();
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      cancelled = true;
+      document.removeEventListener('visibilitychange', onVisibility);
+      void sentinel?.release().catch(() => undefined);
+    };
+  }, [song?.id]);
+
+  // Auto-scroll the lyrics at the chosen speed; stops at the bottom.
+  useEffect(() => {
+    if (!autoScrolling) return;
+    let frame = 0;
+    let last = performance.now();
+    const step = (now: number) => {
+      const elapsed = (now - last) / 1000;
+      last = now;
+      const pixelsPerSecond = 12 + scrollSpeed * 14;
+      window.scrollBy(0, pixelsPerSecond * elapsed);
+      const atBottom =
+        window.innerHeight + window.scrollY >=
+        document.documentElement.scrollHeight - 4;
+      if (atBottom) {
+        setAutoScrolling(false);
+        return;
+      }
+      frame = requestAnimationFrame(step);
+    };
+    frame = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(frame);
+  }, [autoScrolling, scrollSpeed]);
+
   // Save the font size whenever it changes.
   useEffect(() => {
     if (!fontPreferenceLoaded) return;
@@ -330,6 +422,7 @@ export default function SongDetailClient({ id, onBack, onOpenSong }: Props) {
   const lyricsStyle = {
     fontSize: `${fontSize}px`,
     lineHeight: `${Math.round(fontSize * 1.9)}px`,
+    fontWeight: lyricsBold ? 700 : 400,
   };
 
   // Load the song from offline storage first, then refresh from Supabase.
@@ -562,9 +655,9 @@ export default function SongDetailClient({ id, onBack, onOpenSong }: Props) {
   const safeYouTubeUrl = getSafeYouTubeUrl(song.youtube_url);
 
   return (
-    <main className="min-h-screen bg-[#FAF6EE] text-[#2E1537]">
+    <main className="wv-song-page min-h-screen bg-[#FAF6EE] text-[#2E1537]">
       {/* Masthead */}
-      <header className="wv-header sticky top-0 z-30 backdrop-blur-md">
+      <header className="wv-header wv-no-print sticky top-0 z-30 backdrop-blur-md">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-5 py-3.5 sm:px-8">
           {onBack ? (
             <button
@@ -624,7 +717,7 @@ export default function SongDetailClient({ id, onBack, onOpenSong }: Props) {
               {[
                 song.category?.trim(),
                 song.musical_key?.trim()
-                  ? `Key ${song.musical_key.trim()}`
+                  ? `Key ${transposeKeyLabel(song.musical_key, transpose)}`
                   : null,
               ]
                 .filter(Boolean)
@@ -632,8 +725,24 @@ export default function SongDetailClient({ id, onBack, onOpenSong }: Props) {
             </p>
           )}
 
-          <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
-            <FavouriteButton songId={song.id} />
+          <div className="wv-no-print mt-5 flex flex-wrap items-center justify-center gap-3">
+            <FavouriteButton
+              songId={song.id}
+              song={{
+                id: song.id,
+                title: song.title,
+                artist: song.artist,
+                language: song.language,
+              }}
+            />
+            <AddToPlaylistButton
+              song={{
+                id: song.id,
+                title: song.title,
+                artist: song.artist,
+                language: song.language,
+              }}
+            />
             <button
               type="button"
               onClick={handleShare}
@@ -666,7 +775,7 @@ export default function SongDetailClient({ id, onBack, onOpenSong }: Props) {
             </h2>
 
             {/* Lyrics Font Controls */}
-            <div ref={fontControlsRef} className="relative">
+            <div ref={fontControlsRef} className="wv-no-print relative">
               <button
                 type="button"
                 onClick={() => setFontControlsOpen((open) => !open)}
@@ -715,6 +824,17 @@ export default function SongDetailClient({ id, onBack, onOpenSong }: Props) {
 
                   <button
                     type="button"
+                    onClick={() => setLyricsBold((current) => !current)}
+                    aria-pressed={lyricsBold}
+                    aria-label="Toggle bold lyrics"
+                    title="Bold lyrics"
+                    className={`flex h-10 w-10 items-center justify-center border font-serif text-base font-bold hover:bg-[#F3ECDD] ${lyricsBold ? 'border-[#2E1537] bg-[#F3ECDD]' : 'border-[#DDD2BE]'} ${focusClass}`}
+                  >
+                    B
+                  </button>
+
+                  <button
+                    type="button"
                     onClick={() => setFontControlsOpen(false)}
                     aria-label="Close font settings"
                     className={`flex h-10 w-10 items-center justify-center text-[#8A7A68] hover:bg-[#F3ECDD] hover:text-[#2E1537] ${focusClass}`}
@@ -756,7 +876,55 @@ export default function SongDetailClient({ id, onBack, onOpenSong }: Props) {
             </div>
           )}
 
-          <div className="wv-animate-in mt-6 rounded-3xl border border-[#E7DCC8] bg-[#FFFDF8] px-5 py-8 shadow-[0_14px_36px_rgba(46,21,55,0.07)] sm:px-9 sm:py-10">
+          {/* Auto-scroll + print toolbar */}
+          <div className="wv-no-print mt-5 flex flex-wrap items-center justify-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => setAutoScrolling((current) => !current)}
+              aria-pressed={autoScrolling}
+              className={`wv-press inline-flex min-h-[44px] items-center rounded-full border px-5 py-2.5 text-sm font-semibold shadow-sm ${autoScrolling ? 'border-[#2E1537] bg-[#2E1537] text-[#FAF6EE]' : 'border-[#C9B995] bg-[#FFFDF8] hover:bg-[#F3ECDD]'} ${focusClass}`}
+            >
+              {autoScrolling
+                ? isTelugu
+                  ? '⏸ ఆపండి'
+                  : '⏸ Stop scroll'
+                : isTelugu
+                  ? '▶ Auto-scroll'
+                  : '▶ Auto-scroll'}
+            </button>
+            <span className="inline-flex items-center gap-1 rounded-full border border-[#C9B995] bg-[#FFFDF8] px-2 py-1 shadow-sm">
+              <button
+                type="button"
+                aria-label="Slower auto-scroll"
+                disabled={scrollSpeed <= 1}
+                onClick={() => setScrollSpeed((v) => Math.max(1, v - 1))}
+                className="flex h-9 w-9 items-center justify-center font-bold disabled:opacity-30"
+              >
+                −
+              </button>
+              <span className="min-w-14 text-center text-xs font-semibold text-[#8A7A68]">
+                {isTelugu ? 'వేగం' : 'Speed'} {scrollSpeed}
+              </span>
+              <button
+                type="button"
+                aria-label="Faster auto-scroll"
+                disabled={scrollSpeed >= 5}
+                onClick={() => setScrollSpeed((v) => Math.min(5, v + 1))}
+                className="flex h-9 w-9 items-center justify-center font-bold disabled:opacity-30"
+              >
+                +
+              </button>
+            </span>
+            <button
+              type="button"
+              onClick={() => window.print()}
+              className={`wv-press inline-flex min-h-[44px] items-center rounded-full border border-[#C9B995] bg-[#FFFDF8] px-5 py-2.5 text-sm font-semibold shadow-sm hover:bg-[#F3ECDD] ${focusClass}`}
+            >
+              {isTelugu ? 'Print / PDF' : 'Print / PDF'}
+            </button>
+          </div>
+
+          <div className="wv-lyrics-card wv-animate-in mt-6 rounded-3xl border border-[#E7DCC8] bg-[#FFFDF8] px-5 py-8 shadow-[0_14px_36px_rgba(46,21,55,0.07)] sm:px-9 sm:py-10">
             {isTelugu ? (
               lyricsView === 'te' ? (
                 <p
@@ -788,16 +956,50 @@ export default function SongDetailClient({ id, onBack, onOpenSong }: Props) {
         {/* Chords */}
         {song.chords?.trim() && (
           <section className="mx-auto mt-2 w-full max-w-3xl pb-10">
-            <h2 className={labelClass}>Chords</h2>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h2 className={labelClass}>
+                Chords
+                {transpose !== 0
+                  ? ` · ${transpose > 0 ? '+' : ''}${transpose}`
+                  : ''}
+              </h2>
+              <span className="wv-no-print inline-flex items-center gap-1 rounded-full border border-[#C9B995] bg-[#FFFDF8] px-2 py-1 shadow-sm">
+                <button
+                  type="button"
+                  aria-label="Transpose down one semitone"
+                  onClick={() => setTranspose((v) => Math.max(-11, v - 1))}
+                  className="flex h-9 w-9 items-center justify-center font-bold"
+                >
+                  −
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setTranspose(0)}
+                  className="min-w-16 px-1 text-center text-xs font-semibold text-[#8A7A68]"
+                >
+                  {transpose === 0
+                    ? 'Transpose'
+                    : `${transpose > 0 ? '+' : ''}${transpose} · Reset`}
+                </button>
+                <button
+                  type="button"
+                  aria-label="Transpose up one semitone"
+                  onClick={() => setTranspose((v) => Math.min(11, v + 1))}
+                  className="flex h-9 w-9 items-center justify-center font-bold"
+                >
+                  +
+                </button>
+              </span>
+            </div>
             <pre className="mt-4 overflow-x-auto rounded-2xl border border-[#DDD2BE] bg-[#FFFDF8] px-5 py-5 shadow-sm font-mono text-sm leading-6 whitespace-pre-wrap text-[#2E1537]">
-              {song.chords.trim()}
+              {transposeChordsText(song.chords.trim(), transpose)}
             </pre>
           </section>
         )}
 
         {/* YouTube Player */}
         {youtubeVideoId && !offline && (
-          <section className="mx-auto w-full max-w-3xl border-t border-[#DDD2BE] pt-10">
+          <section className="wv-no-print mx-auto w-full max-w-3xl border-t border-[#DDD2BE] pt-10">
             <p className={labelClass}>WorshipVerse</p>
             <h2 className="mt-2 font-serif text-2xl font-bold">
               {isTelugu ? 'పాట వినండి' : 'Watch & Listen'}
@@ -862,7 +1064,7 @@ export default function SongDetailClient({ id, onBack, onOpenSong }: Props) {
 
         {/* More songs */}
         {relatedSongs.length > 0 && (
-          <section className="mx-auto mt-12 w-full max-w-3xl">
+          <section className="wv-no-print mx-auto mt-12 w-full max-w-3xl">
             <h2 className={labelClass}>
               {isTelugu ? 'ఇంకా పాటలు' : 'More songs'}
             </h2>
@@ -911,7 +1113,7 @@ export default function SongDetailClient({ id, onBack, onOpenSong }: Props) {
         )}
 
         {/* Footer */}
-        <footer className="mt-auto pt-14 text-center">
+        <footer className="wv-no-print mt-auto pt-14 text-center">
           <div className="border-t border-[#DDD2BE] pt-8">
             <p className="font-serif text-lg font-bold">WorshipVerse</p>
             <p className="mt-1 font-serif text-sm text-[#5C4A63] italic">

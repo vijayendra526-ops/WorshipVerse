@@ -1,5 +1,5 @@
 /*
- * WorshipVerse service worker — v6 (2026-12-30)
+ * WorshipVerse service worker — v7 (2026-12-30)
  *
  * Offline is the main feature: after ONE online visit the whole app
  * shell (HTML + JS/CSS/font chunks) must open in airplane mode, and
@@ -32,13 +32,13 @@
  *    is left alone; song data lives in IndexedDB.
  */
 
-const VERSION = "v6-2026-12-30";
+const VERSION = "v7-2026-12-30";
 const SHELL_CACHE = `worshipverse-shell-${VERSION}`;
 const STATIC_CACHE = `worshipverse-static-${VERSION}`;
 const PAGES_CACHE = `worshipverse-pages-${VERSION}`;
 const KNOWN_CACHES = [SHELL_CACHE, STATIC_CACHE, PAGES_CACHE];
 
-const CORE_PAGES = ["/", "/songs", "/offline"];
+const CORE_PAGES = ["/", "/songs", "/offline", "/favourites", "/playlists"];
 const CORE_ASSETS = [
   "/manifest.webmanifest",
   "/icons/icon-192.png",
