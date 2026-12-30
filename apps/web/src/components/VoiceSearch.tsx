@@ -60,6 +60,11 @@ const IOS_UNAVAILABLE_MESSAGE =
 export default function VoiceSearch({ language, onTranscript }: Props) {
   const [listening, setListening] = useState(false);
   const [message, setMessage] = useState('');
+  const [isIOS, setIsIOS] = useState(false);
+
+  useEffect(() => {
+    setIsIOS(isIOSDevice());
+  }, []);
 
   const recognitionRef = useRef<RecognitionInstance | null>(null);
   const transcriptRef = useRef('');
@@ -340,6 +345,14 @@ export default function VoiceSearch({ language, onTranscript }: Props) {
             />
           ))}
         </div>
+      )}
+
+      {isIOS && !listening && (
+        <p className="max-w-[180px] text-center text-[11px] leading-4 text-[#5C4A63] dark:text-[#C9B8D4]">
+          {language === 'te'
+            ? 'iPhone lo search box tap chesi keyboard mic tho cheppandi 🎤'
+            : 'On iPhone, tap the search box and speak with the keyboard mic 🎤'}
+        </p>
       )}
 
       {message && (
