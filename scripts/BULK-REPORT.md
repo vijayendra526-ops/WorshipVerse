@@ -168,3 +168,27 @@ avoiding ranges already added via Olive Lyrics batches.
   the run, so the rise is 647 -> 761 = 100 bulk + 14 modern).
   Final verified via Supabase REST: Telugu 761, English 20, total 781.
   All 100 new titles present live, 0 missing.
+
+## Bulk batch 007 (2026-12-31, daily-100 run) — AKK exhausted
+- Live before batch: Telugu 767, English 20 (787 total), verified via Supabase REST
+  (761 Telugu after batch 006 + 6 modern songs added 2026-12-30).
+- `supabase/seed-bulk-007-1.sql` .. `-4.sql` — 20+20+20+1 = 61 new Telugu songs,
+  the final AKK leftover hymns 245–305 (`scripts/bulk-extracted-007.json`).
+  Deduped against live titles: 0 duplicates. Categories: Worship 51, Praise 10.
+- Only 61 added, not 100: this was the last of the AKK English-script hymnal.
+  A check for another lawful bulk Telugu hymnal source on 2026-12-31 found only
+  the same AKK hymnal (Telugu-script and English-script editions) on UECF;
+  no other lawful bulk source was available, and modern songs need
+  songwriter/publisher permission or lyrics supplied by Vijay/church/Tony.
+  AKK is now exhausted; 3000+ needs other hymnals/permissions/submissions.
+- Pushed to GitHub main via GitHub connector (commit
+  3c6358be5292c2c2816f4c1c89c23ba70d5def76; direct git push had no credentials).
+- RUN 2026-12-31: all 4 files ran in Supabase SQL Editor (raw GitHub files
+  fetched via pg_net as separate queries, rids 31–34, HTTP 200 each, then
+  executed by request id). Counts after each file: Telugu 787, 807, 827, 828.
+  Final verified via Supabase REST: Telugu 828, English 20, total 848.
+  All 61 new titles present live, 0 missing. Website loads (200).
+- Next: no AKK hymns remain. Further daily batches need a new lawful source:
+  Hosanna/other ministry written permission, church songbooks, songwriter
+  submissions via Request a Song, or lyrics Vijay/church/Tony supply
+  (21 modern-list songs still await lyrics).
