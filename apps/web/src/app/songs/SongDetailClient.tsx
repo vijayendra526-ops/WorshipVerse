@@ -15,6 +15,7 @@ import { recordRecentlyViewed } from '@/lib/recently-viewed';
 import FavouriteButton from './FavouriteButton';
 import AddToPlaylistButton from './AddToPlaylistButton';
 import { transposeChordsText, transposeKeyLabel } from '@/lib/chords';
+import { Pause, Play, X } from 'lucide-react';
 
 type Props = {
   id: string;
@@ -604,7 +605,7 @@ export default function SongDetailClient({ id, onBack, onOpenSong }: Props) {
         <div>
           <Link
             href="/songs"
-            className={`mt-4 inline-flex min-h-[40px] items-center border-b border-[#A87F35] pb-0.5 text-sm font-medium hover:text-[#6B2D4F] ${focusClass}`}
+            className={`mt-4 inline-flex min-h-[44px] items-center border-b border-[#A87F35] pb-0.5 text-sm font-medium hover:text-[#6B2D4F] ${focusClass}`}
           >
             ← Back to Songs
           </Link>
@@ -660,13 +661,13 @@ export default function SongDetailClient({ id, onBack, onOpenSong }: Props) {
   return (
     <main className="wv-song-page min-h-screen bg-[#FAF6EE] text-[#2E1537]">
       {/* Masthead */}
-      <header className="wv-header wv-no-print sticky top-0 z-30 backdrop-blur-md">
+      <header className="wv-header wv-glass wv-no-print sticky top-0 z-30">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-5 py-3.5 sm:px-8">
           {onBack ? (
             <button
               type="button"
               onClick={onBack}
-              className={`flex min-h-[40px] items-center gap-2 text-sm font-medium hover:text-[#6B2D4F] ${focusClass}`}
+              className={`flex min-h-[44px] items-center gap-2 text-sm font-medium hover:text-[#6B2D4F] ${focusClass}`}
             >
               <span aria-hidden="true">←</span>
               <span>{isTelugu ? 'తిరిగి వెళ్లండి' : 'Back to Songs'}</span>
@@ -674,7 +675,7 @@ export default function SongDetailClient({ id, onBack, onOpenSong }: Props) {
           ) : (
             <Link
               href={`/songs?language=${song.language}`}
-              className={`flex min-h-[40px] items-center gap-2 text-sm font-medium hover:text-[#6B2D4F] ${focusClass}`}
+              className={`flex min-h-[44px] items-center gap-2 text-sm font-medium hover:text-[#6B2D4F] ${focusClass}`}
             >
               <span aria-hidden="true">←</span>
               <span>{isTelugu ? 'తిరిగి వెళ్లండి' : 'Back to Songs'}</span>
@@ -796,7 +797,7 @@ export default function SongDetailClient({ id, onBack, onOpenSong }: Props) {
                     onClick={decreaseFontSize}
                     disabled={fontSize <= MIN_FONT_SIZE}
                     aria-label="Decrease lyrics font size"
-                    className={`flex h-10 w-10 items-center justify-center border border-[#DDD2BE] font-serif text-base font-bold hover:bg-[#F3ECDD] disabled:cursor-not-allowed disabled:opacity-30 ${focusClass}`}
+                    className={`flex h-11 w-11 items-center justify-center border border-[#DDD2BE] font-serif text-base font-bold hover:bg-[#F3ECDD] disabled:cursor-not-allowed disabled:opacity-30 ${focusClass}`}
                   >
                     A−
                   </button>
@@ -810,7 +811,7 @@ export default function SongDetailClient({ id, onBack, onOpenSong }: Props) {
                     onClick={increaseFontSize}
                     disabled={fontSize >= MAX_FONT_SIZE}
                     aria-label="Increase lyrics font size"
-                    className={`flex h-10 w-10 items-center justify-center border border-[#DDD2BE] font-serif text-base font-bold hover:bg-[#F3ECDD] disabled:cursor-not-allowed disabled:opacity-30 ${focusClass}`}
+                    className={`flex h-11 w-11 items-center justify-center border border-[#DDD2BE] font-serif text-base font-bold hover:bg-[#F3ECDD] disabled:cursor-not-allowed disabled:opacity-30 ${focusClass}`}
                   >
                     A+
                   </button>
@@ -820,7 +821,7 @@ export default function SongDetailClient({ id, onBack, onOpenSong }: Props) {
                     onClick={resetFontSize}
                     aria-label="Reset lyrics font size"
                     title="Reset font size"
-                    className={`min-h-[40px] px-2 text-xs font-semibold text-[#6B2D4F] hover:underline hover:underline-offset-4 ${focusClass}`}
+                    className={`min-h-[44px] px-2 text-xs font-semibold text-[#6B2D4F] hover:underline hover:underline-offset-4 ${focusClass}`}
                   >
                     Reset
                   </button>
@@ -831,7 +832,7 @@ export default function SongDetailClient({ id, onBack, onOpenSong }: Props) {
                     aria-pressed={lyricsBold}
                     aria-label="Toggle bold lyrics"
                     title="Bold lyrics"
-                    className={`flex h-10 w-10 items-center justify-center border font-serif text-base font-bold hover:bg-[#F3ECDD] ${lyricsBold ? 'border-[#2E1537] bg-[#F3ECDD]' : 'border-[#DDD2BE]'} ${focusClass}`}
+                    className={`flex h-11 w-11 items-center justify-center border font-serif text-base font-bold hover:bg-[#F3ECDD] ${lyricsBold ? 'border-[#2E1537] bg-[#F3ECDD]' : 'border-[#DDD2BE]'} ${focusClass}`}
                   >
                     B
                   </button>
@@ -840,9 +841,9 @@ export default function SongDetailClient({ id, onBack, onOpenSong }: Props) {
                     type="button"
                     onClick={() => setFontControlsOpen(false)}
                     aria-label="Close font settings"
-                    className={`flex h-10 w-10 items-center justify-center text-[#8A7A68] hover:bg-[#F3ECDD] hover:text-[#2E1537] ${focusClass}`}
+                    className={`flex h-11 w-11 items-center justify-center text-[#8A7A68] hover:bg-[#F3ECDD] hover:text-[#2E1537] ${focusClass}`}
                   >
-                    ✕
+                    <X aria-hidden="true" size={24} strokeWidth={1.5} />
                   </button>
                 </div>
               )}
@@ -880,20 +881,23 @@ export default function SongDetailClient({ id, onBack, onOpenSong }: Props) {
           )}
 
           {/* Auto-scroll + print toolbar */}
-          <div className="wv-no-print mt-5 flex flex-wrap items-center justify-center gap-2.5">
+          <div className="wv-no-print mt-5 flex flex-wrap items-center justify-center gap-2">
             <button
               type="button"
               onClick={() => setAutoScrolling((current) => !current)}
               aria-pressed={autoScrolling}
               className={`wv-press inline-flex min-h-[44px] items-center rounded-full border px-5 py-2.5 text-sm font-semibold shadow-sm ${autoScrolling ? 'border-[#2E1537] bg-[#2E1537] text-[#FAF6EE]' : 'border-[#C9B995] bg-[#FFFDF8] hover:bg-[#F3ECDD]'} ${focusClass}`}
             >
+              {autoScrolling ? (
+                <Pause aria-hidden="true" size={24} strokeWidth={1.5} />
+              ) : (
+                <Play aria-hidden="true" size={24} strokeWidth={1.5} />
+              )}
               {autoScrolling
                 ? isTelugu
-                  ? '⏸ ఆపండి'
-                  : '⏸ Stop scroll'
-                : isTelugu
-                  ? '▶ Auto-scroll'
-                  : '▶ Auto-scroll'}
+                  ? 'ఆపండి'
+                  : 'Stop scroll'
+                : 'Auto-scroll'}
             </button>
             <span className="inline-flex items-center gap-1 rounded-full border border-[#C9B995] bg-[#FFFDF8] px-2 py-1 shadow-sm">
               <button
@@ -901,7 +905,7 @@ export default function SongDetailClient({ id, onBack, onOpenSong }: Props) {
                 aria-label="Slower auto-scroll"
                 disabled={scrollSpeed <= 1}
                 onClick={() => setScrollSpeed((v) => Math.max(1, v - 1))}
-                className="flex h-9 w-9 items-center justify-center font-bold disabled:opacity-30"
+                className="flex h-11 w-11 items-center justify-center font-bold disabled:opacity-30"
               >
                 −
               </button>
@@ -913,7 +917,7 @@ export default function SongDetailClient({ id, onBack, onOpenSong }: Props) {
                 aria-label="Faster auto-scroll"
                 disabled={scrollSpeed >= 5}
                 onClick={() => setScrollSpeed((v) => Math.min(5, v + 1))}
-                className="flex h-9 w-9 items-center justify-center font-bold disabled:opacity-30"
+                className="flex h-11 w-11 items-center justify-center font-bold disabled:opacity-30"
               >
                 +
               </button>
@@ -927,7 +931,7 @@ export default function SongDetailClient({ id, onBack, onOpenSong }: Props) {
             </button>
           </div>
 
-          <div className="wv-lyrics-card wv-animate-in mt-6 rounded-3xl border border-[#E7DCC8] bg-[#FFFDF8] px-5 py-8 shadow-[0_14px_36px_rgba(46,21,55,0.07)] sm:px-9 sm:py-10">
+          <div className="wv-lyrics-card wv-animate-in mt-6 rounded-3xl border border-[#E7DCC8] bg-[#FFFDF8] px-4 py-8 sm:px-8 sm:py-10">
             {isTelugu ? (
               lyricsView === 'te' ? (
                 <p
@@ -963,7 +967,7 @@ export default function SongDetailClient({ id, onBack, onOpenSong }: Props) {
               onClick={() => { setPlayerLoaded(true); playerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }); }}
               className={`wv-press inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[#9B2C2C] bg-[#9B2C2C] px-6 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-[#7E2323] ${focusClass}`}
             >
-              ▶ {isTelugu ? 'పాట వినండి' : 'Play Song'}
+              <Play aria-hidden="true" size={24} strokeWidth={1.5} /> {isTelugu ? 'పాట వినండి' : 'Play Song'}
             </button>
           </div>
         )}
@@ -972,7 +976,7 @@ export default function SongDetailClient({ id, onBack, onOpenSong }: Props) {
           <section ref={playerRef} className="wv-no-print mx-auto mt-6 w-full max-w-3xl scroll-mt-24">
             <div className="flex items-center justify-between gap-3">
               <h2 className={labelClass}>
-                {isTelugu ? '▶ పాట వినండి' : '▶ Play Audio / Video'}
+                {isTelugu ? 'పాట వినండి' : 'Play Audio / Video'}
               </h2>
               <span className="text-[11px] font-semibold tracking-[0.18em] text-[#8A7A68] uppercase">YouTube</span>
             </div>
@@ -1002,7 +1006,7 @@ export default function SongDetailClient({ id, onBack, onOpenSong }: Props) {
                     loading="lazy"
                   />
                   <span className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-black/35 text-white">
-                    <span className="flex h-16 w-16 items-center justify-center rounded-full bg-[#9B2C2C] text-2xl shadow-xl transition group-hover:scale-105">▶</span>
+                    <span className="flex h-16 w-16 items-center justify-center rounded-full bg-[#9B2C2C] transition group-hover:scale-105"><Play aria-hidden="true" size={24} strokeWidth={1.5} /></span>
                     <span className="px-4 text-center text-sm font-semibold drop-shadow">
                       {isTelugu ? 'App లోనే పాట వినడానికి tap చేయండి' : 'Tap to listen in the app'}
                     </span>
@@ -1026,13 +1030,13 @@ export default function SongDetailClient({ id, onBack, onOpenSong }: Props) {
               {isTelugu ? 'ఈ పాటను YouTube లో వినండి' : 'Listen to this song on YouTube'}
             </p>
             <a href={safeYouTubeUrl} target="_blank" rel="noopener noreferrer" className={`mt-5 inline-flex min-h-[44px] items-center justify-center border border-[#2E1537] px-6 py-3 text-sm font-semibold hover:bg-[#F3ECDD] ${focusClass}`}>
-              ▶ Watch on YouTube
+              <Play aria-hidden="true" size={24} strokeWidth={1.5} /> Watch on YouTube
             </a>
           </div>
         )}
         {offline && song.youtube_url && (
           <p className="wv-no-print mx-auto mt-10 w-full max-w-3xl rounded-2xl border border-[#DDD2BE] bg-[#F3ECDD] px-5 py-4 text-center text-sm leading-6 text-[#5C4A63]">
-            ▶ Internet unte audio vastundi. Lyrics offline lo kuda unnayi.
+            Internet unte audio vastundi. Lyrics offline lo kuda unnayi.
           </p>
         )}
 
@@ -1051,7 +1055,7 @@ export default function SongDetailClient({ id, onBack, onOpenSong }: Props) {
                   type="button"
                   aria-label="Transpose down one semitone"
                   onClick={() => setTranspose((v) => Math.max(-11, v - 1))}
-                  className="flex h-9 w-9 items-center justify-center font-bold"
+                  className="flex h-11 w-11 items-center justify-center font-bold"
                 >
                   −
                 </button>
@@ -1068,7 +1072,7 @@ export default function SongDetailClient({ id, onBack, onOpenSong }: Props) {
                   type="button"
                   aria-label="Transpose up one semitone"
                   onClick={() => setTranspose((v) => Math.min(11, v + 1))}
-                  className="flex h-9 w-9 items-center justify-center font-bold"
+                  className="flex h-11 w-11 items-center justify-center font-bold"
                 >
                   +
                 </button>

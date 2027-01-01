@@ -76,7 +76,7 @@ export default function DownloadPage() {
 
           <Link
             href="/"
-            className="inline-flex min-h-[40px] items-center border-b border-[#A87F35] px-1 pb-0.5 text-sm font-medium hover:text-[#6B2D4F] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#A87F35]"
+            className="inline-flex min-h-[44px] items-center border-b border-[#A87F35] px-1 pb-0.5 text-sm font-medium hover:text-[#6B2D4F] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#A87F35]"
           >
             Songs
           </Link>
@@ -252,7 +252,7 @@ export default function DownloadPage() {
       <div className="mx-auto max-w-6xl px-5 py-10 text-center sm:px-8">
         <Link
           href="/songs"
-          className="inline-flex min-h-[40px] items-center text-sm font-semibold text-[#6B2D4F] hover:underline hover:underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#A87F35]"
+          className="inline-flex min-h-[44px] items-center text-sm font-semibold text-[#6B2D4F] hover:underline hover:underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#A87F35]"
         >
           Browse Worship Songs Online
         </Link>

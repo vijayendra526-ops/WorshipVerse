@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { Bell, X } from 'lucide-react';
 
 type State =
   | 'loading'
@@ -126,16 +127,17 @@ export default function DailyVerseNotifications() {
   return (
     <section
       aria-label="Daily verse notifications"
-      className="mx-auto mt-4 w-full max-w-3xl rounded-3xl border border-[#D8B66C]/50 bg-[#FAF6EE] px-5 py-4 dark:bg-[#241331]"
+      className="mx-auto mt-4 w-full max-w-3xl rounded-3xl border border-[#D8B66C]/50 bg-[#FAF6EE] px-4 py-4 dark:bg-[#241331]"
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-sm font-semibold text-[#2E1537] dark:text-[#F7EFE0]">
-            🔔 నేటి వాక్యము · Daily verse notifications
+          <p className="flex items-center gap-2 text-sm font-semibold text-[#2E1537] dark:text-[#F7EFE0]">
+            <Bell aria-hidden="true" size={24} strokeWidth={1.5} className="shrink-0 text-[#6E5518]" />
+            నేటి వాక్యము · Daily verse notifications
           </p>
           <p className="mt-1 text-sm text-[#6B2D4F] dark:text-[#D8C9E8]">
             {state === 'subscribed'
-              ? 'On ✓ — ప్రతిరోజూ ఉదయం 6 గంటలకు వాక్యము వస్తుంది. Every morning at 6 AM.'
+              ? 'On — ప్రతిరోజూ ఉదయం 6 గంటలకు వాక్యము వస్తుంది. Every morning at 6 AM.'
               : state === 'ios-install'
                 ? 'iPhone lo mundu Share → Add to Home Screen chai, tarvata home-screen app nunchi notifications on cheyyochu.'
                 : state === 'denied'
@@ -150,7 +152,7 @@ export default function DailyVerseNotifications() {
             <button
               type="button"
               onClick={subscribe}
-              className="min-h-[40px] rounded-full bg-[#6B2D4F] px-4 py-2 text-sm font-semibold text-[#FAF6EE]"
+              className="min-h-[44px] rounded-full bg-[#6B2D4F] px-4 py-2 text-sm font-semibold text-[#FAF6EE]"
             >
               Allow notifications
             </button>
@@ -162,7 +164,7 @@ export default function DailyVerseNotifications() {
             <button
               type="button"
               onClick={unsubscribe}
-              className="min-h-[40px] rounded-full border border-[#D8B66C]/60 px-4 py-2 text-sm font-semibold text-[#6B2D4F] dark:text-[#F7EFE0]"
+              className="min-h-[44px] rounded-full border border-[#D8B66C]/60 px-4 py-2 text-sm font-semibold text-[#6B2D4F] dark:text-[#F7EFE0]"
             >
               Turn off
             </button>
@@ -172,9 +174,9 @@ export default function DailyVerseNotifications() {
               type="button"
               onClick={dismiss}
               aria-label="Dismiss"
-              className="min-h-[40px] px-2 text-lg text-[#8A7A68]"
+              className="flex min-h-[44px] min-w-[44px] items-center justify-center text-[#5C4A63]"
             >
-              ×
+              <X aria-hidden="true" size={24} strokeWidth={1.5} />
             </button>
           )}
         </div>

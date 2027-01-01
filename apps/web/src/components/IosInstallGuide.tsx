@@ -1,5 +1,7 @@
 'use client';
 
+import { Share, X } from 'lucide-react';
+
 import { useEffect, useState } from 'react';
 
 const DISMISS_KEY = 'wv-ios-install-guide-dismissed';
@@ -60,7 +62,7 @@ export default function IosInstallGuide() {
     <div
       role="note"
       aria-label="Add WorshipVerse to your Home Screen"
-      className="wv-animate-in fixed inset-x-3 bottom-[calc(76px+env(safe-area-inset-bottom))] z-40 mx-auto max-w-md rounded-2xl border border-[#C9B995] bg-[#FFFDF8] p-4 shadow-xl sm:bottom-6"
+      className="wv-glass wv-animate-in fixed inset-x-4 bottom-[calc(80px+env(safe-area-inset-bottom))] z-40 mx-auto max-w-md rounded-2xl border p-4 sm:bottom-8"
     >
       <div className="flex items-start gap-3">
         <div className="min-w-0 flex-1">
@@ -73,9 +75,7 @@ export default function IosInstallGuide() {
               Share
             </span>{' '}
             button{' '}
-            <span aria-hidden="true" className="font-semibold">
-              ⬆
-            </span>{' '}
+            <Share aria-hidden="true" size={24} strokeWidth={1.5} className="inline align-[-6px]" />{' '}
             below, then{' '}
             <span className="font-semibold text-[#2E1537]">
               “Add to Home Screen”
@@ -87,9 +87,9 @@ export default function IosInstallGuide() {
           type="button"
           onClick={dismiss}
           aria-label="Dismiss install guide"
-          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[#8A7A68] hover:bg-[#F3ECDD] hover:text-[#2E1537]"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[#8A7A68] hover:bg-[#F3ECDD] hover:text-[#2E1537]"
         >
-          ✕
+          <X aria-hidden="true" size={24} strokeWidth={1.5} />
         </button>
       </div>
     </div>

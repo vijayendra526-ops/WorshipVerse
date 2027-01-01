@@ -246,7 +246,7 @@ export default function RequestsManager({
                       type="button"
                       disabled={busy}
                       onClick={() => toggleStatus(request)}
-                      className="inline-flex min-h-[40px] items-center gap-1.5 border border-[#2E1537] px-3 py-2 text-xs font-semibold text-[#2E1537] transition-colors hover:bg-[#2E1537] hover:text-[#FAF6EE] disabled:cursor-wait disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A87F35]"
+                      className="inline-flex min-h-[44px] items-center gap-1.5 border border-[#2E1537] px-3 py-2 text-xs font-semibold text-[#2E1537] transition-colors hover:bg-[#2E1537] hover:text-[#FAF6EE] disabled:cursor-wait disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A87F35]"
                     >
                       {busy ? (
                         <LoaderCircle size={14} className="animate-spin" />
@@ -262,7 +262,7 @@ export default function RequestsManager({
                       type="button"
                       disabled={busy}
                       onClick={() => deleteRequest(request)}
-                      className="inline-flex min-h-[40px] items-center gap-1.5 border border-[#D8A7A7] px-3 py-2 text-xs font-semibold text-[#9B2C2C] transition-colors hover:bg-[#F9EFEA] disabled:cursor-wait disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A87F35]"
+                      className="inline-flex min-h-[44px] items-center gap-1.5 border border-[#D8A7A7] px-3 py-2 text-xs font-semibold text-[#9B2C2C] transition-colors hover:bg-[#F9EFEA] disabled:cursor-wait disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A87F35]"
                     >
                       <Trash2 size={14} />
                       Delete

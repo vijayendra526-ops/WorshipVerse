@@ -185,7 +185,7 @@ export default function LoginPage() {
             onClick={() =>
               setLanguage(isTelugu ? 'en' : 'te')
             }
-            className="min-h-[40px] shrink-0 border-b border-[#A87F35] px-1 pb-0.5 text-sm font-medium text-[#2E1537] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#A87F35]"
+            className="min-h-[44px] shrink-0 border-b border-[#A87F35] px-1 pb-0.5 text-sm font-medium text-[#2E1537] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#A87F35]"
           >
             {isTelugu ? 'English' : 'తెలుగు'}
           </button>
@@ -279,7 +279,7 @@ export default function LoginPage() {
                       ? 'Hide password'
                       : 'Show password'
                   }
-                  className="absolute inset-y-0 right-2 min-h-[40px] px-2 text-xs font-semibold text-[#6B2D4F] hover:underline hover:underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A87F35]"
+                  className="absolute inset-y-0 right-2 min-h-[44px] px-2 text-xs font-semibold text-[#6B2D4F] hover:underline hover:underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A87F35]"
                 >
                   {showPassword
                     ? isTelugu
@@ -367,7 +367,7 @@ export default function LoginPage() {
                 setPassword('');
                 setShowPassword(false);
               }}
-              className="inline-flex min-h-[40px] items-center font-semibold text-[#6B2D4F] hover:underline hover:underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A87F35]"
+              className="inline-flex min-h-[44px] items-center font-semibold text-[#6B2D4F] hover:underline hover:underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A87F35]"
             >
               {isSignup
                 ? isTelugu
@@ -382,7 +382,7 @@ export default function LoginPage() {
           <div className="mt-2 text-center">
             <Link
               href="/"
-              className="inline-flex min-h-[40px] items-center text-sm font-semibold text-[#6B2D4F] hover:underline hover:underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A87F35]"
+              className="inline-flex min-h-[44px] items-center text-sm font-semibold text-[#6B2D4F] hover:underline hover:underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A87F35]"
             >
               {isTelugu
                 ? 'లాగిన్ లేకుండా పాటలను చూడండి'

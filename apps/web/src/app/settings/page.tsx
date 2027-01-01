@@ -422,7 +422,7 @@ export default function SettingsPage() {
           <button
             type="button"
             onClick={() => router.back()}
-            className={`min-h-[40px] border-b border-[#A87F35] pb-0.5 text-sm font-medium hover:text-[#6B2D4F] ${focusClass}`}
+            className={`min-h-[44px] border-b border-[#A87F35] pb-0.5 text-sm font-medium hover:text-[#6B2D4F] ${focusClass}`}
           >
             ← Back
           </button>

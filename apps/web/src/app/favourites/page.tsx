@@ -207,7 +207,7 @@ export default function FavouritesPage() {
                       <div className="mt-3 flex flex-wrap items-center gap-3">
                         <Link
                           href={`/songs/${song.id}`}
-                          className={`inline-flex min-h-[40px] items-center border border-[#2E1537] px-4 py-2 text-xs font-semibold hover:bg-[#F3ECDD] ${focusClass}`}
+                          className={`inline-flex min-h-[44px] items-center border border-[#2E1537] px-4 py-2 text-xs font-semibold hover:bg-[#F3ECDD] ${focusClass}`}
                         >
                           View Lyrics
                         </Link>
@@ -219,7 +219,7 @@ export default function FavouritesPage() {
                       disabled={removingId !== null}
                       title="Remove from favourites"
                       aria-label={`Remove ${song.title} from favourites`}
-                      className={`min-h-[40px] shrink-0 border border-[#D8A7A7] px-3 py-2 text-xs font-semibold text-[#9B2C2C] hover:bg-[#F9EFEA] disabled:cursor-wait disabled:opacity-50 ${focusClass}`}
+                      className={`min-h-[44px] shrink-0 border border-[#D8A7A7] px-3 py-2 text-xs font-semibold text-[#9B2C2C] hover:bg-[#F9EFEA] disabled:cursor-wait disabled:opacity-50 ${focusClass}`}
                     >
                       {removingId === song.id ? 'Removing…' : 'Remove'}
                     </button>

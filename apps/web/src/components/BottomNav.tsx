@@ -4,6 +4,8 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useState } from 'react';
 
+import { Heart, House, Menu, Search } from 'lucide-react';
+
 import ThemeToggle from './ThemeToggle';
 
 // Mobile bottom navigation: Home, Search, Favourites, More.
@@ -15,11 +17,11 @@ export default function BottomNav() {
   if (pathname?.startsWith('/admin')) return null;
 
   const items = [
-    { label: 'Home', icon: '⌂', href: '/', active: pathname === '/' || pathname === '/songs' },
-    { label: 'Search', icon: '⌕', href: '/?focus=search', active: false },
+    { label: 'Home', Icon: House, href: '/', active: pathname === '/' || pathname === '/songs' },
+    { label: 'Search', Icon: Search, href: '/?focus=search', active: false },
     {
       label: 'Favourites',
-      icon: '♥',
+      Icon: Heart,
       href: '/favourites',
       active: pathname === '/favourites',
     },
@@ -37,7 +39,7 @@ export default function BottomNav() {
           />
           <nav
             aria-label="More"
-            className="wv-animate-in absolute inset-x-4 bottom-[calc(74px+env(safe-area-inset-bottom))] border border-[#C9B995] border-t-2 border-t-[#A87F35] bg-[#FFFDF8] p-2"
+            className="wv-glass wv-animate-in absolute inset-x-4 bottom-[calc(74px+env(safe-area-inset-bottom))] rounded-2xl border p-2"
           >
             {[
               { label: 'Playlists', href: '/playlists' },
@@ -63,7 +65,7 @@ export default function BottomNav() {
 
       <nav
         aria-label="Primary"
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-[#DDD2BE] bg-[#FAF6EE] pb-[env(safe-area-inset-bottom)] md:hidden"
+        className="wv-glass fixed inset-x-0 bottom-0 z-40 border-t pb-[env(safe-area-inset-bottom)] md:hidden"
       >
         <div className="grid grid-cols-4">
           {items.map((item) => (
@@ -78,12 +80,12 @@ export default function BottomNav() {
                   : 'text-[#8A7A68]'
               }`}
             >
-              <span
+              <item.Icon
                 aria-hidden="true"
-                className={`text-xl leading-none ${item.active ? 'text-[#A87F35]' : ''}`}
-              >
-                {item.icon}
-              </span>
+                size={24}
+                strokeWidth={1.5}
+                className={item.active ? 'text-[#A87F35]' : undefined}
+              />
               {item.label}
               <span
                 aria-hidden="true"
@@ -99,12 +101,12 @@ export default function BottomNav() {
               moreOpen ? 'text-[#2E1537]' : 'text-[#8A7A68]'
             }`}
           >
-            <span
+            <Menu
               aria-hidden="true"
-              className={`text-xl leading-none ${moreOpen ? 'text-[#A87F35]' : ''}`}
-            >
-              ☰
-            </span>
+              size={24}
+              strokeWidth={1.5}
+              className={moreOpen ? 'text-[#A87F35]' : undefined}
+            />
             More
             <span
               aria-hidden="true"

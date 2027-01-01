@@ -313,7 +313,7 @@ export default function PlaylistsPage() {
                               renameDevicePlaylist(playlist.id, name);
                             }
                           }}
-                          className={`min-h-[40px] px-2 text-xs font-semibold text-[#6B2D4F] hover:underline hover:underline-offset-4 ${focusClass}`}
+                          className={`min-h-[44px] px-2 text-xs font-semibold text-[#6B2D4F] hover:underline hover:underline-offset-4 ${focusClass}`}
                         >
                           Rename
                         </button>
@@ -329,7 +329,7 @@ export default function PlaylistsPage() {
                               }
                             }
                           }}
-                          className={`min-h-[40px] px-2 text-xs font-semibold text-[#9B2C2C] hover:underline hover:underline-offset-4 ${focusClass}`}
+                          className={`min-h-[44px] px-2 text-xs font-semibold text-[#9B2C2C] hover:underline hover:underline-offset-4 ${focusClass}`}
                         >
                           Delete
                         </button>
@@ -408,7 +408,7 @@ export default function PlaylistsPage() {
                             removeSongFromDevicePlaylist(selected.id, song.id)
                           }
                           aria-label={`Remove ${song.title} from playlist`}
-                          className={`min-h-[40px] shrink-0 border border-[#D8A7A7] px-3 py-2 text-xs font-semibold text-[#9B2C2C] hover:bg-[#F9EFEA] ${focusClass}`}
+                          className={`min-h-[44px] shrink-0 border border-[#D8A7A7] px-3 py-2 text-xs font-semibold text-[#9B2C2C] hover:bg-[#F9EFEA] ${focusClass}`}
                         >
                           Remove
                         </button>
@@ -477,7 +477,7 @@ export default function PlaylistsPage() {
                                     ? `${song.title} already added`
                                     : `Add ${song.title} to playlist`
                                 }
-                                className={`min-h-[40px] shrink-0 px-4 py-2 text-xs font-semibold ${
+                                className={`min-h-[44px] shrink-0 px-4 py-2 text-xs font-semibold ${
                                   alreadyAdded
                                     ? 'border border-[#DDD2BE] bg-[#F3ECDD] text-[#8A7A68]'
                                     : 'bg-[#2E1537] text-[#FAF6EE] hover:bg-[#43204F]'

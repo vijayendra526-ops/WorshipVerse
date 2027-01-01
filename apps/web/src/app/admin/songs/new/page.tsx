@@ -257,7 +257,7 @@ export default function NewSongPage() {
             >
               <Link
                 href="/admin"
-                className="inline-flex min-h-[40px] items-center gap-1.5 transition-colors hover:text-[#6B2D4F] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A87F35]"
+                className="inline-flex min-h-[44px] items-center gap-1.5 transition-colors hover:text-[#6B2D4F] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A87F35]"
               >
                 <LayoutDashboard size={13} />
                 Dashboard
@@ -267,7 +267,7 @@ export default function NewSongPage() {
 
               <Link
                 href="/admin/songs"
-                className="inline-flex min-h-[40px] items-center gap-1.5 transition-colors hover:text-[#6B2D4F] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A87F35]"
+                className="inline-flex min-h-[44px] items-center gap-1.5 transition-colors hover:text-[#6B2D4F] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A87F35]"
               >
                 Manage Songs
               </Link>
@@ -766,7 +766,7 @@ export default function NewSongPage() {
                     {success && (
                       <Link
                         href="/admin/songs"
-                        className="mt-1 inline-flex min-h-[40px] items-center font-semibold text-[#6B2D4F] underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A87F35]"
+                        className="mt-1 inline-flex min-h-[44px] items-center font-semibold text-[#6B2D4F] underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A87F35]"
                       >
                         View Song Library
                       </Link>

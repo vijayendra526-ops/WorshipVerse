@@ -369,3 +369,64 @@ header.sticky { padding-top: env(safe-area-inset-top); }
   .wv-song-page section { min-height: auto !important; padding-top: 0 !important; }
   a { text-decoration: none !important; }
 }
+
+/* ---- UI unslop polish (2027-01-01): tokens, type, glass, AA ----
+   60-30-10: neutral surface dominates, plum is the 30, gold the
+   single accent reserved for primary CTA / active / key data. */
+:root {
+  --surface: #FAF6EE;
+  --surface-raised: #FFFDF8;
+  --surface-muted: #F3ECDD;
+  --text-primary: #2E1537;
+  --text-secondary: #5C4A63;
+  --border: #DDD2BE;
+  --accent: #6E5518;
+  --accent-bright: #D8B66C;
+  --on-accent: #FAF6EE;
+  --space-1: 8px; --space-2: 16px; --space-3: 24px;
+  --space-4: 32px; --space-6: 48px;
+}
+[data-theme="dark"] {
+  --surface: #180E21;
+  --surface-raised: #241631;
+  --surface-muted: #2E1D3F;
+  --text-primary: #F3EAD8;
+  --text-secondary: #CBBBD6;
+  --border: #3D2A52;
+  --accent: #D8B66C;
+  --on-accent: #24103F;
+}
+/* One type scale: Title / Headline / Body / Caption. */
+.wv-title { font-size: 20px; line-height: 1.2; font-weight: 700; }
+.wv-headline { font-size: 18px; line-height: 1.35; font-weight: 700; }
+.wv-body { font-size: 16px; line-height: 1.5; }
+.wv-caption { font-size: 12px; line-height: 1.35; }
+/* Glass only on the floating layer: header, bottom nav, menus. */
+.wv-glass {
+  background: rgba(250, 246, 238, 0.82);
+  -webkit-backdrop-filter: blur(16px) saturate(1.4);
+  backdrop-filter: blur(16px) saturate(1.4);
+  border-color: rgba(201, 185, 149, 0.55);
+  box-shadow: none;
+}
+[data-theme="dark"] .wv-glass {
+  background: rgba(24, 14, 33, 0.82);
+  border-color: rgba(61, 42, 82, 0.7);
+}
+/* No decorative gradients competing with content: solid plum. */
+.wv-monogram { background: #32165C; box-shadow: inset 0 0 0 1px rgba(216,182,108,.45); }
+.wv-verse { background: #24103F; box-shadow: none; }
+.wv-card { box-shadow: none; }
+[data-theme="dark"] .wv-card { box-shadow: none; }
+/* WCAG AA: small gold/muted text darkened in light mode. */
+[class~="text-[#A87F35]"] { color: #6E5518; }
+[class~="text-[#8A7A68]"] { color: #6E5A45; }
+[class~="bg-[#A87F35]"] { background-color: #6E5518; }
+[data-theme="dark"] [class~="text-[#A87F35]"] { color: #D8B66C; }
+[data-theme="dark"] [class~="text-[#8A7A68]"] { color: #CBBBD6; }
+[data-theme="dark"] [class~="bg-[#A87F35]"] { background-color: #6E5518; }
+[data-theme="dark"] [class~="text-[#6E5518]"] { color: #D8B66C; }
+[data-theme="dark"] [class~="text-[#6E5A45]"] { color: #CBBBD6; }
+[data-theme="dark"] [class~="placeholder:text-[#6E5A45]"]::placeholder { color: #CBBBD6; }
+/* Visible keyboard focus everywhere, accent ring. */
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }

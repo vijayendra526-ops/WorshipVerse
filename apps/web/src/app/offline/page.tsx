@@ -200,7 +200,7 @@ export default function OfflinePage() {
           </Link>
           <Link
             href="/songs"
-            className="inline-flex min-h-[40px] items-center border-b border-[#A87F35] px-1 pb-0.5 text-sm font-medium hover:text-[#6B2D4F] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#A87F35]"
+            className="inline-flex min-h-[44px] items-center border-b border-[#A87F35] px-1 pb-0.5 text-sm font-medium hover:text-[#6B2D4F] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#A87F35]"
           >
             Song Library
           </Link>
@@ -226,7 +226,7 @@ export default function OfflinePage() {
 
           <span
             role="status"
-            className={`inline-flex min-h-[40px] items-center gap-2.5 border px-3.5 py-2 text-[11px] font-semibold tracking-[0.18em] uppercase ${
+            className={`inline-flex min-h-[44px] items-center gap-2.5 border px-3.5 py-2 text-[11px] font-semibold tracking-[0.18em] uppercase ${
               online
                 ? 'border-[#DDD2BE] bg-[#FFFDF8] text-[#5C4A63]'
                 : 'border-[#DDD2BE] bg-[#F3ECDD] text-[#6B2D4F]'
@@ -303,7 +303,7 @@ export default function OfflinePage() {
                 type="button"
                 onClick={() => setLanguage(option.value)}
                 aria-pressed={language === option.value}
-                className={`-mb-px min-h-[40px] border-b-2 pb-2.5 text-base focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A87F35] ${
+                className={`-mb-px min-h-[44px] border-b-2 pb-2.5 text-base focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A87F35] ${
                   language === option.value
                     ? 'border-[#A87F35] font-bold text-[#2E1537]'
                     : 'border-transparent text-[#5C4A63] hover:text-[#2E1537]'
@@ -378,7 +378,7 @@ export default function OfflinePage() {
                         setSelectedId(song.id);
                         window.scrollTo({ top: 0 });
                       }}
-                      className="ml-11 min-h-[40px] shrink-0 border border-[#2E1537] px-4 py-2 text-sm font-semibold sm:ml-0 hover:bg-[#F3ECDD] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#A87F35]"
+                      className="ml-11 min-h-[44px] shrink-0 border border-[#2E1537] px-4 py-2 text-sm font-semibold sm:ml-0 hover:bg-[#F3ECDD] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#A87F35]"
                     >
                       View Lyrics
                     </button>

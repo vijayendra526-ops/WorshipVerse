@@ -162,7 +162,7 @@ export default async function AdminPage() {
 
               <Link
                 href="/admin/songs"
-                className="mt-2 inline-flex min-h-[40px] items-center gap-2 text-sm font-semibold text-[#6B2D4F] hover:underline hover:underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A87F35]"
+                className="mt-2 inline-flex min-h-[44px] items-center gap-2 text-sm font-semibold text-[#6B2D4F] hover:underline hover:underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A87F35]"
               >
                 Explore Library
                 <ArrowRight size={15} />
@@ -341,7 +341,7 @@ export default async function AdminPage() {
 
             <Link
               href="/admin/songs"
-              className="inline-flex min-h-[40px] items-center gap-1.5 border border-[#2E1537] px-3 py-2 text-xs font-semibold text-[#2E1537] transition-colors hover:bg-[#F3ECDD] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A87F35]"
+              className="inline-flex min-h-[44px] items-center gap-1.5 border border-[#2E1537] px-3 py-2 text-xs font-semibold text-[#2E1537] transition-colors hover:bg-[#F3ECDD] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A87F35]"
             >
               View All
               <ArrowUpRight size={14} />

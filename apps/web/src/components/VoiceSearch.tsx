@@ -52,10 +52,10 @@ function isIOSDevice() {
 }
 
 const IOS_BLOCKED_MESSAGE =
-  'iPhone voice search blocked. Settings → General → Keyboard → Enable Dictation ON cheyyandi, mariyu microphone permission ivvandi. Leda search box tap chesi keyboard mic 🎤 tho matladandi — adi iPhone lo pani chestundi.';
+  'iPhone voice search blocked. Settings → General → Keyboard → Enable Dictation ON cheyyandi, mariyu microphone permission ivvandi. Leda search box tap chesi keyboard mic tho matladandi — adi iPhone lo pani chestundi.';
 
 const IOS_UNAVAILABLE_MESSAGE =
-  'Ee iPhone browser lo voice search ledu. Search box tap chesi keyboard mic 🎤 tho matladandi — adi pani chestundi. (Tap the search box and use the keyboard microphone.)';
+  'Ee iPhone browser lo voice search ledu. Search box tap chesi keyboard mic tho matladandi — adi pani chestundi. (Tap the search box and use the keyboard microphone.)';
 
 export default function VoiceSearch({ language, onTranscript }: Props) {
   const [listening, setListening] = useState(false);
@@ -304,7 +304,7 @@ export default function VoiceSearch({ language, onTranscript }: Props) {
         onClick={listening ? stopVoiceSearch : startVoiceSearch}
         aria-label={listening ? 'Stop voice search' : 'Start voice search'}
         aria-pressed={listening}
-        className={`flex min-h-[40px] items-center justify-center gap-2 border px-3.5 py-2 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A87F35] ${
+        className={`flex min-h-[44px] items-center justify-center gap-2 border px-3.5 py-2 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A87F35] ${
           listening
             ? 'border-[#9B2C2C] bg-[#9B2C2C] text-[#FAF6EE] hover:bg-[#7E2323]'
             : 'border-[#C9B995] bg-[#FAF6EE] text-[#2E1537] hover:bg-[#F3ECDD]'
@@ -350,8 +350,8 @@ export default function VoiceSearch({ language, onTranscript }: Props) {
       {isIOS && !listening && (
         <p className="max-w-[180px] text-center text-[11px] leading-4 text-[#5C4A63] dark:text-[#C9B8D4]">
           {language === 'te'
-            ? 'iPhone lo search box tap chesi keyboard mic tho cheppandi 🎤'
-            : 'On iPhone, tap the search box and speak with the keyboard mic 🎤'}
+            ? 'iPhone lo search box tap chesi keyboard mic tho cheppandi'
+            : 'On iPhone, tap the search box and speak with the keyboard mic'}
         </p>
       )}
 

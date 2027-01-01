@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { Moon, Sun } from 'lucide-react';
 
 export const THEME_STORAGE_KEY = 'wv-theme';
 
@@ -61,9 +62,13 @@ export default function ThemeToggle({
       aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'}
       aria-pressed={dark}
       title={dark ? 'Light mode' : 'Dark mode'}
-      className={`inline-flex min-h-[40px] items-center justify-center gap-2 border border-[#C9B995] bg-[#FFFDF8] px-3 text-base text-[#2E1537] hover:border-[#2E1537] ${className}`}
+      className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-2 rounded-full border border-[#C9B995] bg-[#FFFDF8] px-3 text-base text-[#2E1537] hover:border-[#2E1537] ${className}`}
     >
-      <span aria-hidden="true">{dark ? '☀' : '☾'}</span>
+      {dark ? (
+        <Sun aria-hidden="true" size={24} strokeWidth={1.5} />
+      ) : (
+        <Moon aria-hidden="true" size={24} strokeWidth={1.5} />
+      )}
       {showLabel && (
         <span className="font-serif text-base">
           {dark ? 'Light mode' : 'Dark mode'}

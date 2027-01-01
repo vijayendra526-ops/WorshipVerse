@@ -536,7 +536,7 @@ export default function SongManager({
             <button
               type="button"
               onClick={clearFilters}
-              className="inline-flex min-h-[40px] items-center gap-1.5 px-1 text-xs font-semibold text-[#6B2D4F] hover:underline hover:underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A87F35]"
+              className="inline-flex min-h-[44px] items-center gap-1.5 px-1 text-xs font-semibold text-[#6B2D4F] hover:underline hover:underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A87F35]"
             >
               <RotateCcw size={14} />
               Reset Filters
@@ -784,7 +784,7 @@ export default function SongManager({
                           href={song.youtube_url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="mt-1 inline-flex min-h-[40px] items-center gap-1.5 text-xs font-semibold text-[#6B2D4F] hover:underline hover:underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A87F35]"
+                          className="mt-1 inline-flex min-h-[44px] items-center gap-1.5 text-xs font-semibold text-[#6B2D4F] hover:underline hover:underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A87F35]"
                         >
                           <ExternalLink size={16} />
                           Watch on YouTube

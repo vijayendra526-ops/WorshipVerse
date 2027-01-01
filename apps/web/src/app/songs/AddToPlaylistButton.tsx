@@ -136,7 +136,7 @@ export default function AddToPlaylistButton({
                   type="button"
                   onClick={createAndAdd}
                   disabled={!newName.trim()}
-                  className="min-h-[40px] shrink-0 bg-[#2E1537] px-3 text-sm font-semibold text-[#FAF6EE] disabled:opacity-50"
+                  className="min-h-[44px] shrink-0 bg-[#2E1537] px-3 text-sm font-semibold text-[#FAF6EE] disabled:opacity-50"
                 >
                   Add
                 </button>

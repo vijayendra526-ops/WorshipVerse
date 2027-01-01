@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import { Heart } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import {
   DEVICE_LIBRARY_EVENT,
@@ -144,13 +145,13 @@ export default function FavouriteButton({ songId, song }: Props) {
       aria-label={favourite ? 'Remove from favourites' : 'Add to favourites'}
       aria-pressed={favourite}
       title={favourite ? 'Remove from favourites' : 'Add to favourites'}
-      className={`wv-press flex min-h-[40px] min-w-[40px] items-center justify-center rounded-full border px-3 py-1.5 text-lg shadow-sm transition ${
+      className={`wv-press flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border px-3 py-2 transition ${
         favourite
           ? 'border-red-200 bg-red-50 text-red-600'
           : 'border-[#E9E1D3] bg-white text-gray-500 hover:border-red-200 hover:text-red-500'
       }`}
     >
-      {favourite ? '♥' : '♡'}
+      <Heart aria-hidden="true" size={24} strokeWidth={1.5} fill={favourite ? 'currentColor' : 'none'} />
     </button>
   );
 }

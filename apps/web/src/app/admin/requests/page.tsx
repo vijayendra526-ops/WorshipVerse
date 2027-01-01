@@ -55,7 +55,7 @@ export default async function SongRequestsPage() {
             >
               <Link
                 href="/admin"
-                className="inline-flex min-h-[40px] items-center gap-1.5 transition-colors hover:text-[#6B2D4F] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A87F35]"
+                className="inline-flex min-h-[44px] items-center gap-1.5 transition-colors hover:text-[#6B2D4F] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A87F35]"
               >
                 <LayoutDashboard size={13} />
                 Dashboard

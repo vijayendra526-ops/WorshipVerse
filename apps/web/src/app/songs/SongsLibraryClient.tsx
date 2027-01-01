@@ -27,6 +27,7 @@ import {
   fuzzyTitleMatches,
   type LyricsMatch,
 } from '@/lib/lyrics-search';
+import { Check, ChevronDown, ChevronUp, Search, X } from 'lucide-react';
 import ThemeToggle from '@/components/ThemeToggle';
 import FavouriteButton from './FavouriteButton';
 
@@ -884,11 +885,11 @@ export default function SongsLibraryClient({
   return (
     <main className="min-h-screen bg-[#FAF6EE] text-[#2E1537]">
       {/* Masthead */}
-      <header className="wv-header sticky top-0 z-30 backdrop-blur-md">
-        <div className="mx-auto flex max-w-5xl items-start justify-between gap-4 px-5 py-3.5 sm:px-8">
-          <Link href="/" className="font-serif text-xl font-bold tracking-tight">
+      <header className="wv-header wv-glass sticky top-0 z-30">
+        <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-2 sm:px-8">
+          <Link href="/" className="wv-title flex min-h-[44px] flex-col justify-center font-serif tracking-tight">
             WorshipVerse
-            <span className="mt-0.5 block text-[9px] font-sans font-medium tracking-[0.28em] text-[#8A6524] uppercase">
+            <span className="wv-caption block font-sans font-medium tracking-[0.24em] text-[#8A6524] uppercase">
               Sharon A.G. Church
             </span>
           </Link>
@@ -902,19 +903,21 @@ export default function SongsLibraryClient({
               onClick={() => setMoreOpen((current) => !current)}
               aria-haspopup="menu"
               aria-expanded={moreOpen}
-              className="wv-press inline-flex min-h-[40px] items-center gap-2 rounded-full border border-[#C9B995] bg-[#FFFDF8] px-4 shadow-sm text-[11px] font-semibold tracking-[0.14em] text-[#2E1537] uppercase hover:border-[#2E1537]"
+              className="wv-press inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[#C9B995] bg-[#FFFDF8] px-4 shadow-sm text-[11px] font-semibold tracking-[0.14em] text-[#2E1537] uppercase hover:border-[#2E1537]"
             >
               More
-              <span aria-hidden="true" className="text-[9px] text-[#A87F35]">
-                {moreOpen ? '▲' : '▼'}
-              </span>
+              {moreOpen ? (
+                <ChevronUp aria-hidden="true" size={24} strokeWidth={1.5} className="text-[#A87F35]" />
+              ) : (
+                <ChevronDown aria-hidden="true" size={24} strokeWidth={1.5} className="text-[#A87F35]" />
+              )}
             </button>
 
             {moreOpen && (
               <nav
                 aria-label="More"
                 role="menu"
-                className="wv-animate-in absolute right-0 top-full z-40 mt-2 w-56 max-w-[calc(100vw-2.5rem)] overflow-hidden rounded-2xl border border-[#C9B995] bg-[#FFFDF8] py-1.5 shadow-xl"
+                className="wv-glass wv-animate-in absolute right-0 top-full z-40 mt-2 w-56 max-w-[calc(100vw-2rem)] overflow-hidden rounded-2xl border py-2"
               >
                 {[
                   { label: 'Favourites', href: '/favourites' },
@@ -966,17 +969,18 @@ export default function SongsLibraryClient({
         </div>
       </header>
 
-      <section className="mx-auto min-h-[75vh] max-w-5xl px-5 pt-5 pb-8 sm:px-8 sm:pt-7 sm:pb-12">
+      <section className="mx-auto min-h-[75vh] max-w-5xl px-4 pt-4 pb-8 sm:px-8 sm:pt-8 sm:pb-12">
         {/* Search */}
         <div ref={searchRef} className="relative">
           <label
             htmlFor="manual-song-search"
-            className="block text-[11px] font-semibold tracking-[0.22em] text-[#A87F35] uppercase"
+            className="wv-caption block font-semibold tracking-[0.18em] text-[#6E5518] uppercase"
           >
             {isTelugu ? 'పాట పేరు లేదా సాహిత్యం వెతకండి' : 'Search title or lyrics'}
           </label>
 
-          <div className="relative mt-2.5 flex items-center gap-3 rounded-2xl border border-[#C9B995] bg-[#FFFDF8] px-4 py-2 shadow-[0_10px_28px_rgba(46,21,55,0.08)] transition focus-within:border-[#2E1537] focus-within:shadow-[0_14px_34px_rgba(46,21,55,0.13)]">
+          <div className="relative mt-2 flex items-center gap-2 rounded-2xl border border-[#C9B995] bg-[#FFFDF8] px-4 py-2 transition focus-within:border-[#2E1537]">
+            <Search aria-hidden="true" size={24} strokeWidth={1.5} className="shrink-0 text-[#6E5518]" />
             <input
               id="manual-song-search"
               type="search"
@@ -991,7 +995,7 @@ export default function SongsLibraryClient({
               placeholder={
                 isTelugu ? 'పాట పేరు లేదా పల్లవి లైన్...' : 'Song title or a lyrics line...'
               }
-              className="min-w-0 flex-1 bg-transparent py-1.5 font-serif text-lg text-[#2E1537] outline-none placeholder:text-[#B4A68E] [&::-webkit-search-cancel-button]:hidden"
+              className="min-w-0 flex-1 bg-transparent py-1.5 font-serif text-lg text-[#2E1537] outline-none placeholder:text-[#6E5A45] [&::-webkit-search-cancel-button]:hidden"
               autoComplete="off"
             />
 
@@ -1003,9 +1007,9 @@ export default function SongsLibraryClient({
                   setSuggestOpen(false);
                 }}
                 aria-label="Clear search"
-                className="shrink-0 px-1 text-xl leading-none text-[#6B2D4F]"
+                className="flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center text-[#6B2D4F]"
               >
-                ×
+                <X aria-hidden="true" size={24} strokeWidth={1.5} />
               </button>
             )}
 
@@ -1021,7 +1025,7 @@ export default function SongsLibraryClient({
               manualSearch.trim() &&
               !loading &&
               songs.length > 0 && (
-                <div className="wv-animate-in absolute -inset-x-px top-full z-40 mt-2 overflow-hidden rounded-2xl border border-[#C9B995] bg-[#FFFDF8] shadow-xl">
+                <div className="wv-glass wv-animate-in absolute -inset-x-px top-full z-40 mt-2 overflow-hidden rounded-2xl border">
                   <p className="border-b border-[#E7DCC8] px-4 py-2 text-[11px] font-semibold tracking-[0.22em] text-[#A87F35] uppercase">
                     {searchFilteredSongs.length}{' '}
                     {isTelugu ? 'ఫలితాలు' : 'results'}
@@ -1202,7 +1206,7 @@ export default function SongsLibraryClient({
             <button
               type="button"
               onClick={() => setSelectedArtist('')}
-              className="min-h-[40px] border border-[#C9B995] bg-[#FFFDF8] px-3 text-sm font-semibold hover:border-[#2E1537]"
+              className="min-h-[44px] border border-[#C9B995] bg-[#FFFDF8] px-3 text-sm font-semibold hover:border-[#2E1537]"
             >
               {isTelugu ? 'తొలగించండి' : 'Clear'} ×
             </button>
@@ -1223,7 +1227,7 @@ export default function SongsLibraryClient({
                   clearRecentlyViewed();
                   setRecentlyViewed([]);
                 }}
-                className="min-h-[40px] text-[11px] font-semibold tracking-[0.14em] text-[#8A7A68] uppercase hover:text-[#2E1537]"
+                className="min-h-[44px] text-[11px] font-semibold tracking-[0.14em] text-[#8A7A68] uppercase hover:text-[#2E1537]"
               >
                 {isTelugu ? 'తొలగించండి' : 'Clear'}
               </button>
@@ -1233,7 +1237,7 @@ export default function SongsLibraryClient({
                 <li key={item.id}>
                   <Link
                     href={`/songs/${item.id}`}
-                    className="inline-flex min-h-[40px] items-baseline gap-2 font-serif text-base font-bold hover:text-[#6B2D4F] hover:underline hover:underline-offset-4"
+                    className="inline-flex min-h-[44px] items-baseline gap-2 font-serif text-base font-bold hover:text-[#6B2D4F] hover:underline hover:underline-offset-4"
                   >
                     <span className="text-sm text-[#A87F35] italic tabular-nums">
                       {String(index + 1).padStart(2, '0')}
@@ -1283,7 +1287,7 @@ export default function SongsLibraryClient({
                 type="button"
                 aria-pressed={chordsOnly}
                 onClick={() => setChordsOnly((current) => !current)}
-                className={`min-h-[40px] font-serif text-base ${
+                className={`min-h-[44px] font-serif text-base ${
                   chordsOnly
                     ? 'font-bold text-[#2E1537] underline decoration-[#A87F35] decoration-2 underline-offset-6'
                     : 'text-[#8A7A68] hover:text-[#2E1537]'
@@ -1305,7 +1309,7 @@ export default function SongsLibraryClient({
                   }
                   setChristmasOnly((current) => !current);
                 }}
-                className={`min-h-[40px] font-serif text-base ${
+                className={`min-h-[44px] font-serif text-base ${
                   christmasOnly
                     ? 'font-bold text-[#2E1537] underline decoration-[#A87F35] decoration-2 underline-offset-6'
                     : 'text-[#8A7A68] hover:text-[#2E1537]'
@@ -1368,9 +1372,7 @@ export default function SongsLibraryClient({
                       <span className="wv-category-label flex items-center gap-1.5 leading-snug">
                         {category}
                         {active && value !== '' && (
-                          <span aria-hidden="true" className="text-[#D4AF37]">
-                            ✓
-                          </span>
+                          <Check aria-hidden="true" size={24} strokeWidth={1.5} className="text-[#D4AF37]" />
                         )}
                       </span>
                     </button>
@@ -1392,7 +1394,7 @@ export default function SongsLibraryClient({
                 type="button"
                 onClick={() => setSelectedLetter('')}
                 aria-pressed={!selectedLetter}
-                className={`min-h-[40px] px-2.5 font-serif text-base ${
+                className={`min-h-[44px] px-2.5 font-serif text-base ${
                   !selectedLetter
                     ? 'font-bold text-[#2E1537] underline decoration-[#A87F35] decoration-2 underline-offset-6'
                     : 'text-[#8A7A68] hover:text-[#2E1537]'
@@ -1410,7 +1412,7 @@ export default function SongsLibraryClient({
                     )
                   }
                   aria-pressed={selectedLetter === letter}
-                  className={`min-h-[40px] min-w-[40px] px-1.5 font-serif text-lg ${
+                  className={`min-h-[44px] min-w-[44px] px-1.5 font-serif text-lg ${
                     selectedLetter === letter
                       ? 'font-bold text-[#2E1537] underline decoration-[#A87F35] decoration-2 underline-offset-6'
                       : 'text-[#5C4A63] hover:text-[#2E1537]'
@@ -1598,7 +1600,7 @@ export default function SongsLibraryClient({
             <Link
               key={item.href}
               href={item.href}
-              className="inline-flex min-h-[40px] items-center text-[11px] font-semibold tracking-[0.14em] text-[#8A7A68] uppercase hover:text-[#2E1537]"
+              className="inline-flex min-h-[44px] items-center text-[11px] font-semibold tracking-[0.14em] text-[#8A7A68] uppercase hover:text-[#2E1537]"
             >
               {item.label}
             </Link>
@@ -1608,7 +1610,7 @@ export default function SongsLibraryClient({
               type="button"
               onClick={handleSignOut}
               disabled={signingOut}
-              className="inline-flex min-h-[40px] items-center text-[11px] font-semibold tracking-[0.14em] text-[#8A7A68] uppercase hover:text-[#2E1537] disabled:opacity-60"
+              className="inline-flex min-h-[44px] items-center text-[11px] font-semibold tracking-[0.14em] text-[#8A7A68] uppercase hover:text-[#2E1537] disabled:opacity-60"
             >
               {signingOut ? 'Signing Out...' : 'Sign Out'}
             </button>
