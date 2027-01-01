@@ -889,7 +889,7 @@ export default function SongsLibraryClient({
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-2 sm:px-8">
           <Link href="/" className="wv-title flex min-h-[44px] flex-col justify-center font-serif tracking-tight">
             WorshipVerse
-            <span className="wv-caption block font-sans font-medium tracking-[0.24em] text-[#8A6524] uppercase">
+            <span className="wv-caption block font-sans font-medium whitespace-nowrap tracking-[0.16em] text-[#8A6524] uppercase">
               Sharon A.G. Church
             </span>
           </Link>
@@ -1122,7 +1122,7 @@ export default function SongsLibraryClient({
                 {hasViewCounts ? (isTelugu ? 'ఎక్కువగా చూసిన పాటలు' : 'Most viewed') : isTelugu ? 'కొత్తగా చేరిన పాటలు' : 'Newest additions'}
               </p>
             </div>
-            <ol className="wv-no-scrollbar -mx-5 mt-3 flex snap-x gap-2.5 overflow-x-auto px-5 pb-1 sm:-mx-8 sm:gap-4 sm:px-8">
+            <ol className="wv-no-scrollbar -mx-4 mt-4 flex snap-x gap-2 overflow-x-auto px-4 pb-1 sm:-mx-8 sm:gap-4 sm:px-8">
               {trendingSongs.map((song, index) => (
                 <li
                   key={song.id}
@@ -1165,7 +1165,7 @@ export default function SongsLibraryClient({
             <p className="text-[11px] font-semibold tracking-[0.22em] text-[#A87F35] uppercase">
               {isTelugu ? 'గాయకులు' : 'Artists'}
             </p>
-            <div className="wv-no-scrollbar -mx-5 mt-3 flex snap-x gap-2.5 overflow-x-auto px-5 pb-1 sm:-mx-8 sm:gap-4 sm:px-8">
+            <div className="wv-no-scrollbar -mx-4 mt-4 flex snap-x gap-2 overflow-x-auto px-4 pb-1 sm:-mx-8 sm:gap-4 sm:px-8">
               {artists.map((artist, index) => (
                 <button
                   key={artist.name}
