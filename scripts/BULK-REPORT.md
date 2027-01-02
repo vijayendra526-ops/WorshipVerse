@@ -192,3 +192,40 @@ avoiding ranges already added via Olive Lyrics batches.
   Hosanna/other ministry written permission, church songbooks, songwriter
   submissions via Request a Song, or lyrics Vijay/church/Tony supply
   (21 modern-list songs still await lyrics).
+
+## Daily run 2027-01-01 — no lawful source left, 0 added
+- Live count verified via Supabase REST: Telugu 828, English 20, total 848 (unchanged).
+- AKK English-script hymnal was exhausted in batch 007 (2026-12-31); no AKK hymns remain.
+- Fresh source check 2027-01-01: UECF Telugu lyrics index lists only the same AKK
+  hymnal (Telugu-script and English-script editions) as a full hymnal; its other
+  Telugu lyrics pages ("Telugu Songs in English Script", "More Telugu Lyrics") now
+  state the full lyrics were removed to respect songwriters' copyright. No other
+  lawful bulk Telugu hymnal source found. christianlyricz.com not used.
+- 0 songs added today. Further growth needs Hosanna/other ministry written
+  permission, church songbooks, songwriter submissions, or lyrics supplied by
+  Vijay/church/Tony (21 modern-list songs still await lyrics). Permission plan
+  ready, nobody contacted yet — Vijay's choice pending.
+
+## Bulk batch 008 (2027-01-02, daily-100 run) — final AKK chapter found
+- Live before batch: Telugu 828, English 20 (848 total), verified via Supabase REST.
+- Correction to batches 003–007 / 2027-01-01 notes: the AKK English-script
+  edition has a chapter 32 with hymns 768–769, missed earlier (report said it
+  ended at 767). Both were extracted today; no other lawful bulk Telugu
+  hymnal source was found in a fresh check (UECF lists only the same AKK
+  hymnal in Telugu-script and English-script editions; christianlyricz.com
+  not used). A few earlier hymns were skipped as garbled/incomplete in their
+  batches (e.g. 546, 581, 607, 617, 674, 690, 754) and 735–742 are
+  Banjara/Lambadi, not Telugu; recovering the garbled ones needs the
+  Telugu-script edition checked hymn by hymn and would yield only a handful.
+- `supabase/seed-bulk-008-1.sql` — 2 new Telugu songs (768 Praise, 769
+  Christmas), `scripts/bulk-extracted-008.json`, deduped vs live titles,
+  0 duplicates. Pushed to GitHub main (commit
+  281746e572f915ec1e736b1b147573bc885674fb).
+- RUN 2027-01-02: seed ran in Supabase SQL Editor (raw GitHub file fetched
+  via pg_net, rid 37, HTTP 200, then executed by request id).
+  Final verified via Supabase REST and SQL counts: Telugu 830, English 20,
+  total 850. Both new titles present live, published.
+- Only 2 added, not 100: no lawful bulk source remains. Further growth needs
+  Hosanna/other ministry written permission, church songbooks, songwriter
+  submissions, or lyrics supplied by Vijay/church/Tony (21 modern-list songs
+  still await lyrics). Permission plan ready, nobody contacted yet.
